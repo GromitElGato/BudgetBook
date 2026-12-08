@@ -36,15 +36,19 @@ function load(){call('getAll',[])}
 /* navigatie */
 let ry=new Date().getFullYear();/* jaar dat het rapport toont */
 const atNow=()=>view==='report'?ry>=new Date().getFullYear():key(cur)>=key(new Date());
-function mv(n){if(n>0&&atNow())return;if(view==='report')ry+=n;else cur=new Date(cur.getFullYear(),cur.getMonth()+n,1);render()}
+/* oudste datum met gegevens: verder terug bladeren kan niet */
+const firstDate=()=>D.entries.reduce((m,e)=>e.date&&e.date<m?e.date:m,todayStr());
+const atFirst=()=>view==='report'?ry<=+firstDate().slice(0,4):key(cur)<=firstDate().slice(0,7);
+function goFirst(){const[y,m]=firstDate().split('-').map(Number);if(view==='report')ry=y;else cur=new Date(y,m-1,1);render()}
+function mv(n){if(n>0&&atNow()||n<0&&atFirst())return;if(view==='report')ry+=n;else cur=new Date(cur.getFullYear(),cur.getMonth()+n,1);render()}
 function goNow(){const d=new Date();if(view==='report')ry=d.getFullYear();else cur=new Date(d.getFullYear(),d.getMonth(),1);render()}
 function tab(t){if(t==='report'&&view!=='report')ry=cur.getFullYear();view=t;show()}
-/* rechterpijl lang indrukken: terug naar de huidige maand (of het huidige jaar) */
-{const b=$('nx');let t=null,held=false;const stop=()=>clearTimeout(t);
-  b.addEventListener('pointerdown',()=>{held=false;stop();if(b.disabled)return;t=setTimeout(()=>{held=true;if(navigator.vibrate)navigator.vibrate(12);goNow()},500)});
+/* pijl lang indrukken: links naar de oudste gegevens, rechts terug naar nu */
+[['pv',goFirst],['nx',goNow]].forEach(([id,go])=>{const b=$(id);let t=null,held=false;const stop=()=>clearTimeout(t);
+  b.addEventListener('pointerdown',()=>{held=false;stop();if(b.disabled)return;t=setTimeout(()=>{held=true;if(navigator.vibrate)navigator.vibrate(12);go()},500)});
   ['pointerup','pointerleave','pointercancel'].forEach(v=>b.addEventListener(v,stop));
   b.addEventListener('click',e=>{if(held){held=false;e.stopImmediatePropagation();e.preventDefault()}},true);
-  b.addEventListener('contextmenu',e=>e.preventDefault())}
+  b.addEventListener('contextmenu',e=>e.preventDefault())});
 function toggleSearch(){if(view==='search'){view=lastView}else{lastView=view;view='search';drawSChips()}show()}
 function show(){
   ['entries','cats','report','search'].forEach(x=>$('v-'+x).classList.toggle('hide',x!==view));
@@ -58,7 +62,7 @@ function render(){
   const k=key(cur),month=D.entries.filter(e=>e.date.startsWith(k)).sort((a,b)=>b.date.localeCompare(a.date));
   const rep=view==='report',per=rep?D.entries.filter(e=>e.date.startsWith(ry+'-')):month;/* bovenaan: maand, of jaar bij het rapport */
   const inc=per.filter(e=>sgn(e)>0).reduce((s,e)=>s+e.amount,0),exp=per.filter(e=>sgn(e)<0).reduce((s,e)=>s+e.amount,0),sv=per.filter(e=>typ(e)==='Saving').reduce((s,e)=>s+e.amount,0);
-  $('mn').textContent=rep?ry:MN[cur.getMonth()]+' '+cur.getFullYear();$('nx').disabled=atNow();
+  $('mn').textContent=rep?ry:MN[cur.getMonth()]+' '+cur.getFullYear();$('nx').disabled=atNow();$('pv').disabled=atFirst();
   $('inc').textContent=eur(inc);$('exp').textContent=eur(exp);$('sv').textContent=eur(sv);fitAmts();
   if(view==='entries')entries(month);if(view==='cats')cats(month);if(view==='report')report();if(view==='search')runSearch();
 }
@@ -166,7 +170,7 @@ function report(){
   yr.forEach(e=>{const t=typ(e);if(svc(e)&&t!=='Saving')return;(t==='Income'?mi:t==='Saving'?ms:me)[+e.date.slice(5,7)-1]+=e.amount});
   const sum=a=>a.reduce((x,z)=>x+z,0),mx=Math.max(1,...mi,...me),ti=sum(mi),te=sum(me),ts=sum(ms),tb=yr.filter(e=>sgn(e)<0&&e.category===inv()).reduce((s,e)=>s+e.amount,0),ex=rows(yr.filter(x=>sgn(x)<0),'Expense');
   const line=(l,v,c)=>`<div class="item" style="box-shadow:none;padding:6px 0;margin:0;background:none;cursor:default"><div class="t"><span>${l}</span></div><div class="val ${c}">${v}</div></div>`;
-  $('v-report').innerHTML=`<div class="card"><h3>${y} in cijfers</h3>${line('Inkomsten',eur(ti),'pos')}${line('Uitgaven',eur(te-tb),'neg')}${line('Beleggingen',eur(tb),'')}${line('Gespaard',eur(ts),'sav')}${line('Spaarquote',ti?Math.round(ts/ti*100)+'%':'—','')}</div>
+  $('v-report').innerHTML=`<div class="card"><h3>${y} in cijfers</h3>${line('Inkomsten',eur(ti),'pos')}${line('Uitgaven',eur(te-tb),'neg')}${line('Beleggingen',eur(tb),'')}${line('Gespaard',eur(ts),'sav')}${line('Spaarquote',ti?Math.round(ts/ti*100)+'%':'—','')}${line('Beleggingsquote',ti?Math.round(tb/ti*100)+'%':'—','')}</div>
    <div class="card"><h3>Per maand</h3><div class="bars">${mi.map((v,i)=>`<div><div class="pair"><i style="height:${v/mx*100}%;background:var(--pos)"></i><i style="height:${me[i]/mx*100}%;background:var(--neg)"></i><i style="height:${ms[i]/mx*100}%;background:var(--acc)"></i></div><small>${MN[i][0].toUpperCase()}</small></div>`).join('')}</div></div>
    <div class="card"><h3>Uitgaven ${y}</h3>${donut(ex)}</div><div class="card"><h3>Per categorie</h3>${ex.html||'<div class="empty">—</div>'}</div>
    <div class="card"><h3>Back-up</h3><p class="sub">Download al je gegevens.</p>
