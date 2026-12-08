@@ -140,8 +140,6 @@ body.dragmode{-webkit-user-select:none;user-select:none}
 #busy{display:none!important}
 
 /* ===== ronde 4: handmatig licht/donker, themaknop, sync-icoon ===== */
-:root[data-theme="light"]{color-scheme:light;--bg:#f4f5f9;--card:#fff;--fg:#14161f;--mut:#7a8094;--line:#e8eaf1;--sh:0 1px 2px #1c20330a,0 8px 24px #1c20330d;--nav:#fff;--navbd:#c9cedd;--navfg:#4a5068}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#0e1017;--card:#171a24;--fg:#f2f3f8;--mut:#8a90a6;--line:#242836;--sh:none;--nav:#2b3147;--navbd:#4a5472;--navfg:#d5d9e8}
 .tabs .tbtn{width:38px;height:38px;padding:0;display:grid;place-items:center;margin-left:4px;flex:none}
 .tabs .tbtn svg{display:block}
 @media(max-width:400px){.tabs button{padding:10px 11px;font-size:13px}.tabs .tbtn{width:36px;height:36px;padding:0}}
@@ -152,3 +150,34 @@ body.dragmode{-webkit-user-select:none;user-select:none}
 .tabs{left:10px;right:10px;transform:none;max-width:420px;margin:0 auto;gap:2px;padding:5px}
 .tabs button{flex:1 1 auto;min-width:0;padding:10px 4px;font-size:clamp(11px,3.5vw,14px);white-space:nowrap}
 .tabs .tbtn{flex:0 0 36px;width:36px;height:36px;padding:0;margin:0;align-self:center}
+
+/* ===== ronde 6: grotere en vettere tekst; thema volgt de telefoon ===== */
+:root{color-scheme:light dark;--mut:#5c6275}
+@media(prefers-color-scheme:dark){:root{--mut:#a9afc4}}
+#ask{visibility:hidden;transition:transform .3s cubic-bezier(.2,.8,.2,1),visibility .3s}.asking #ask{visibility:visible}
+body{font-size:17px;font-weight:500;padding-bottom:200px}
+.wrap{padding:0 12px}
+button,input,select{font-family:inherit}
+.hero .two{gap:6px}.hero .two div{padding:8px}.hero .two small{font-size:14px;font-weight:600;opacity:.95}.hero .two b{font-size:19px;font-weight:800}
+.hero .mnav span{font-size:clamp(20px,6.4vw,27px);font-weight:800}
+h3{font-size:16px;font-weight:800}
+.day,.rhead{font-size:15px;font-weight:800}.rhead b{font-size:18px}
+.item{gap:10px;padding:13px 10px}.dot{width:44px;height:44px;font-size:20px;font-weight:800}
+.item .t b{font-size:18px;font-weight:700}.item .t span{font-size:15px;font-weight:600}
+.val{font-size:18px;font-weight:800;white-space:nowrap}
+.donut{flex-direction:column}.leg{width:100%;flex:none;font-size:17px;font-weight:600}.leg b{font-weight:800}
+.ring{width:160px;height:160px}.ring i{width:108px;height:108px;font-size:18px;font-weight:800}
+.crow .h{font-size:17px;font-weight:700;gap:10px}.bar{height:8px}.bars small{font-size:13px;font-weight:700}
+.tabs button{font-size:clamp(14px,4.3vw,17px);font-weight:700;padding:13px 4px}
+.f,#lcode{font-size:18px;font-weight:600}
+.lbl,.two2 label{font-size:15px;font-weight:700}
+.chint,.sub{font-size:15px}
+.seg button{font-size:17px;font-weight:800;padding:12px}
+.cbtn,.clist button{font-size:18px;font-weight:700}
+.chips button{font-size:16px;font-weight:700}
+.more,.link{font-size:17px;font-weight:700}
+.btns button{font-size:18px;font-weight:800}
+#ask h4,#ctitle{font-size:19px!important}#ask button{font-size:17px;font-weight:700}
+.vrows>div{font-size:19px;font-weight:700}.vrows em{font-size:15px}
+.empty,#offline,#stale{font-size:16px}
+.item .t b{white-space:normal;overflow-wrap:anywhere;line-height:1.25}

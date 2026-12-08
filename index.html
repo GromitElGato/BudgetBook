@@ -7,7 +7,6 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Budget Book">
-<script>try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -40,7 +39,7 @@
 </div>
 <button class="fab" onclick="openForm()" aria-label="Nieuwe transactie"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <button class="sync" id="sync" onclick="sync()" aria-label="Synchroniseren"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10a7.3 7.3 0 0 1 12.6-2.6L19 9M19 4.5V9h-4.5M19 14a7.3 7.3 0 0 1-12.6 2.6L5 15M5 19.5V15h4.5"/></svg></button>
-<div class="tabs"><button id="b-entries" class="on" onclick="tab('entries')">Transacties</button><button id="b-cats" onclick="tab('cats')">Categorieën</button><button id="b-report" onclick="tab('report')">Rapport</button><button class="tbtn" id="b-theme" onclick="toggleTheme()" aria-label="Wissel tussen licht en donker"></button></div>
+<div class="tabs"><button id="b-entries" class="on" onclick="tab('entries')">Transacties</button><button id="b-cats" onclick="tab('cats')">Categorieën</button><button id="b-report" onclick="tab('report')">Rapport</button></div>
 
 <div id="vscrim" onclick="closeView()"></div>
 <div id="vsheet"><div class="grab"></div>
@@ -56,7 +55,7 @@
   <h4 id="ctitle" style="margin:0 0 14px;text-align:center;font-size:16px"></h4>
   <span class="lbl">Naam</span><input class="f" id="cname" maxlength="30" placeholder="Bv. Kleding">
   <div class="chint hide" id="chint">Dit is je beleggingscategorie: het rapport toont ze apart als “Beleggingen”. Je kunt ze hernoemen en een andere kleur geven, maar niet verwijderen.</div>
-  <span class="lbl">Kleur</span><div class="swatches" id="cswatch"></div><div class="chint hide" id="cfile">Deze kleur pas je aan in js/kleuren.js op GitHub.</div>
+  <span class="lbl">Kleur</span><div class="swatches" id="cswatch"></div>
   <div class="btns"><button class="del hide" id="cdel" onclick="delCat()">Verwijder</button><button class="cancel" onclick="closeCat()">Annuleer</button><button class="save" onclick="saveCat()">Opslaan</button></div>
 </div>
 <div id="scrim" onclick="closeForm()"></div>
@@ -74,27 +73,6 @@
 <div id="scrim2"></div><div id="ask"><h4 id="askT"></h4><div id="askB"></div></div>
 
 
-<script>
-/* licht / donker: staat bewust in index.html zodat de knop altijd werkt */
-(function(){
-  var SUN='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg>';
-  var MOON='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.2A8.5 8.5 0 119.8 3.5a6.8 6.8 0 0010.7 10.7z"/></svg>';
-  var mq=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
-  function cur(){return document.documentElement.dataset.theme||(mq&&mq.matches?'dark':'light')}
-  function paint(manual){
-    var t=cur();
-    if(manual)document.querySelectorAll('meta[name=theme-color]').forEach(function(m){m.setAttribute('content',t==='dark'?'#0e1017':'#f4f5f9')});
-    var b=document.getElementById('b-theme');
-    if(b){b.innerHTML=t==='dark'?SUN:MOON;b.setAttribute('aria-label',t==='dark'?'Schakel naar licht':'Schakel naar donker')}}
-  window.toggleTheme=function(){
-    var t=cur()==='dark'?'light':'dark';
-    document.documentElement.dataset.theme=t;
-    try{localStorage.setItem('theme',t)}catch(e){}
-    paint(true)};
-  if(mq&&mq.addEventListener)mq.addEventListener('change',function(){if(!document.documentElement.dataset.theme)paint(false)});
-  paint(false);
-})();
-</script>
 <script src="js/config.js"></script>
 <script src="js/kleuren.js"></script>
 <script src="js/app.js"></script>

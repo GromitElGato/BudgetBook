@@ -129,7 +129,6 @@ function openCat(i){
   const c=i===undefined?null:D.categories[i];cOld=c?c.name:null;cColor=c?safe(c.color):PAL[Math.floor(Math.random()*PAL.length)];
   $('ctitle').textContent=c?'Categorie bewerken':'Nieuwe categorie';$('cname').value=c?c.name:'';
   const lock=!!cOld&&cOld===inv();$('chint').classList.toggle('hide',!lock);$('cdel').classList.toggle('hide',!cOld||lock);
-  const fix=!!c&&!!fileColor(c.name);$('cswatch').classList.toggle('hide',fix);$('cfile').classList.toggle('hide',!fix);
   drawSwatches();document.body.classList.add('cedit');if(!c)setTimeout(()=>$('cname').focus(),300)}
 function closeCat(){document.body.classList.remove('cedit')}
 function pickColor(c){cColor=c;drawSwatches()}
@@ -441,9 +440,9 @@ const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const ink=h=>1.05/(lum(h)+.05)>=3?'#fff':'#000';
 /* kleuren worden niet meer aangepast: te lichte kleuren krijgen automatisch een zwarte letter (zie ink) */
 function safe(h){return /^#[0-9a-fA-F]{6}$/.test(h||'')?h.toLowerCase():'#757575'}
-/* kleur uit js/kleuren.js (gaat voor op de kleur in de Google Sheet) */
-function fileColor(n){const K=window.KLEUREN||{},k=Object.keys(K).find(x=>x.toLowerCase()===String(n).toLowerCase());return k&&safe(K[k])}
-function fixD(d){(d.categories||[]).forEach(c=>{c.color=fileColor(c.name)||safe(c.color)});return d}
+/* de in de app gekozen kleur (uit PAL) geldt; een oudere kleur uit de Sheet krijgt de startkleur uit js/kleuren.js */
+function startColor(n){const K=window.KLEUREN||{},k=Object.keys(K).find(x=>x.toLowerCase()===String(n).toLowerCase());return k&&safe(K[k])}
+function fixD(d){(d.categories||[]).forEach(c=>{const h=safe(c.color);c.color=PAL.includes(h)?h:(startColor(c.name)||h)});return d}
 const CK='budget_cache';
 let gen=0;
 function saveCache(d){try{localStorage.setItem(CK,JSON.stringify(d))}catch(e){}}
