@@ -258,3 +258,7 @@ body{padding-top:0}
 .hero .mnav span#mn{font-size:var(--mf)}
 .hero .mnav button#pv,.hero .mnav button#nx{width:36px;height:52px}
 .hero .mnav button#pv svg,.hero .mnav button#nx svg{height:calc(var(--mf) * .76);width:calc(var(--mf) * .456)}
+
+/* ===== ronde 16: kleurkiezer in 6 kolommen (60 kleuren) ===== */
+.swatches{grid-template-columns:repeat(6,1fr);gap:12px 6px}
+.swatches button{width:40px;height:40px}
