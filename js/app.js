@@ -1,11 +1,12 @@
-
+/* clickjacking: niet in een frame van een andere site tonen */
+try{if(window.top!==window.self)window.top.location=window.self.location}catch(e){document.documentElement.innerHTML=''}
 let D={entries:[],categories:[],series:[],startBalance:0},cur=new Date(),view='entries',lastView='entries',editId=null,ftype='Expense',fcat='',lim=200;
 cur=new Date(cur.getFullYear(),cur.getMonth(),1);
 const S={q:'',from:'',to:'',cats:new Set()};
 const MN=['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'];
 const $=id=>document.getElementById(id);
 const eur=n=>'€\u00a0'+n.toLocaleString('nl-BE',{minimumFractionDigits:2,maximumFractionDigits:2});
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const fmt=d=>d.split('-').reverse().join('/');
 const cat=n=>D.categories.find(c=>c.name===n)||{type:'Expense',color:'#888'};
@@ -23,7 +24,10 @@ const dot=n=>`<div class="dot" style="background:${cat(n).color};color:${ink(cat
 const typ=e=>svc(e)?'Saving':(e.type||cat(e.category).type);/* alles in een spaarcategorie is spaargeld; anders staat het type op de transactie */
 const vc=e=>({Income:'pos',Saving:'sav'}[typ(e)]||'neg');
 const sums=l=>{const m={};l.forEach(e=>m[e.category]=(m[e.category]||0)+e.amount);return m};
-const item=(e,sd)=>`<div class="item" onclick="viewEntry('${e.id}')">${dot(e.category)}<div class="t"><b>${esc(e.title)}${e.seriesId?' <span class="rep">↻</span>':''}</b><span>${sd?fmt(e.date)+' · ':''}${esc(e.category)}</span></div><div class="val ${vc(e)}">${typ(e)==='Income'?'+':typ(e)==='Saving'?'':'−'}${eur(e.amount)}</div></div>`;
+const item=(e,sd)=>`<div class="item" data-id="${esc(e.id)}">${dot(e.category)}<div class="t"><b>${esc(e.title)}${e.seriesId?' <span class="rep">↻</span>':''}</b><span>${sd?esc(fmt(e.date))+' · ':''}${esc(e.category)}</span></div><div class="val ${vc(e)}">${typ(e)==='Income'?'+':typ(e)==='Saving'?'':'−'}${eur(e.amount)}</div></div>`;
+
+/* tik op een transactie (geen inline onclick met data uit de sheet) */
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.item[data-id]');if(t)viewEntry(t.dataset.id)});
 
 /* fouten zichtbaar tonen (anders blijft het scherm gewoon leeg) */
 function showErr(m){const b=$('v-entries');if(b)b.innerHTML='<div class="card" style="color:var(--neg);word-break:break-word"><b>Er ging iets mis</b><br>'+esc(m)+'</div>'}
@@ -179,7 +183,8 @@ function report(){
    <div class="card"><h3>Per maand</h3><div class="key"><span><em style="background:var(--pos)"></em>Inkomsten</span><span><em style="background:var(--neg)"></em>Uitgaven</span><span><em style="background:${cat(inv()).color}"></em>Belegd</span><span><em style="background:var(--acc)"></em>Gespaard</span></div><div class="bars">${mi.map((v,i)=>`<div><div class="pair"><i style="height:${v/mx*100}%;background:var(--pos)"></i><i style="height:${me[i]/mx*100}%;background:var(--neg)"></i><i style="height:${mb[i]/mx*100}%;background:${cat(inv()).color}"></i><i style="height:${ms[i]/mx*100}%;background:var(--acc)"></i></div><small>${MN[i][0].toUpperCase()}</small></div>`).join('')}</div></div>
    <div class="card"><h3>Uitgaven ${y}</h3>${donut(ex)}</div><div class="card"><h3>Per categorie</h3>${ex.html||'<div class="empty">—</div>'}</div>
    <div class="card"><h3>Back-up</h3><p class="sub">Download al je gegevens.</p>
-   <div class="two2"><button class="more" style="margin:0" onclick="exportAll('xlsx')">⬇ Excel</button><button class="more" style="margin:0" onclick="exportAll('pdf')">⬇ PDF</button></div></div>`;
+   <div class="two2"><button class="more" style="margin:0" onclick="exportAll('xlsx')">⬇ Excel</button><button class="more" style="margin:0" onclick="exportAll('pdf')">⬇ PDF</button></div></div>
+   <div class="card"><h3>Dit apparaat</h3><p class="sub">Wist je sessie en de opgeslagen gegevens van dit apparaat.</p><button class="more" style="margin:0" onclick="logout()">Uitloggen</button></div>`;
 }
 
 /* zoeken: titel, datumbereik en categorieën, apart of gecombineerd */
@@ -277,10 +282,11 @@ async function del(id){
 /* ---------- export (Excel + PDF) ---------- */
 const SRT={Income:'Inkomst',Saving:'Sparen',Expense:'Uitgave'};
 const H='https:'+'\x2f\x2f';
-const LIBS={xlsx:[H+'cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'],
-  pdf:[H+'cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',H+'cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js']};
+/* [url, SRI-hash]. Vul de hash in (bv. 'sha384-...'): de browser weigert het script dan als het ook maar één teken afwijkt. */
+const LIBS={xlsx:[[H+'cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js','']],
+  pdf:[[H+'cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',''],[H+'cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js','']]};
 const loaded={};
-const loadJs=src=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>ko(new Error('Kon de exportbibliotheek niet laden. Controleer je internetverbinding.'));document.head.appendChild(s)});
+const loadJs=([src,sri])=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.crossOrigin='anonymous';if(sri)s.integrity=sri;s.onload=ok;s.onerror=()=>ko(new Error('Kon de exportbibliotheek niet laden. Controleer je internetverbinding.'));document.head.appendChild(s)});
 async function need(k){if(loaded[k])return;for(const u of LIBS[k])await loadJs(u);loaded[k]=1}
 const server=(fn,...a)=>api(fn,a);
 async function wrap(f){document.body.classList.add('busy');try{await f()}catch(e){alert(e.message||e)}finally{document.body.classList.remove('busy')}}
@@ -450,6 +456,10 @@ async function doLogin(){
   catch(e){$('lerr').textContent=e.message||String(e)}
   finally{document.body.classList.remove('busy')}}
 $('lbtn').onclick=doLogin;$('lcode').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
+async function logout(){
+  if(ops.length&&!await ask('Je hebt nog niet-gesynchroniseerde wijzigingen. Die gaan verloren als je uitlogt.',[{label:'Toch uitloggen',v:'ok',cls:'dng'}]))return;
+  ops=[];setTok('');try{localStorage.removeItem(CK)}catch(e){}
+  location.reload()}
 function netState(){$('offline').classList.toggle('hide',navigator.onLine)}
 window.addEventListener('online',netState);window.addEventListener('offline',netState);netState();
 if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;let rl=false;
