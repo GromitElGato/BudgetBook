@@ -124,7 +124,7 @@ document.addEventListener('touchmove',e=>{if(dr&&dr.on)e.preventDefault()},{pass
 document.addEventListener('click',e=>{if(sup){e.stopPropagation();e.preventDefault();sup=false}},true);
 $('v-cats').addEventListener('contextmenu',e=>{if(e.target.closest('.citem'))e.preventDefault()});
 let cOld=null,cColor='#5b5bf0';
-const PAL=['#c62828', '#ad1457', '#c2185b', '#6a1b9a', '#4527a0', '#283593', '#1565c0', '#0277bd', '#00838f', '#00695c', '#2e7d32', '#33691e', '#9e6a00', '#8d6e00', '#795548', '#5d4037', '#455a64', '#616161'];
+const PAL=['#e53935', '#f4511e', '#ef6c00', '#c2185b', '#d81b60', '#ec407a', '#8e24aa', '#7b1fa2', '#673ab7', '#3f51b5', '#1e88e5', '#0288d1', '#00899b', '#009688', '#388e3c', '#2e9e44', '#43a047', '#689f38', '#6d4c41', '#546e7a', '#757575'];
 function openCat(i){
   const c=i===undefined?null:D.categories[i];cOld=c?c.name:null;cColor=c?safe(c.color):PAL[Math.floor(Math.random()*PAL.length)];
   $('ctitle').textContent=c?'Categorie bewerken':'Nieuwe categorie';$('cname').value=c?c.name:'';
@@ -427,8 +427,10 @@ if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.ser
 
 /* ===== kleuren met voldoende contrast, bewaarde gegevens, bedragen die passen ===== */
 const lum=h=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4));return .2126*c[0]+.7152*c[1]+.0722*c[2]};
-const darker=h=>'#'+[1,3,5].map(i=>Math.round(parseInt(h.slice(i,i+2),16)*.94).toString(16).padStart(2,'0')).join('');
-function safe(h){h=/^#[0-9a-fA-F]{6}$/.test(h||'')?h.toLowerCase():'#757575';for(let k=0;k<60&&1.05/(lum(h)+.05)<4.5;k++)h=darker(h);return h}
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+/* een kleur die te licht is voor witte tekst wordt vervangen door de dichtstbijzijnde kleur uit het palet */
+function safe(h){h=/^#[0-9a-fA-F]{6}$/.test(h||'')?h.toLowerCase():'#757575';if(1.05/(lum(h)+.05)>=3)return h;
+  const a=rgb(h);let best=PAL[0],bd=1e9;PAL.forEach(p=>{const b=rgb(p),d=(a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2;if(d<bd){bd=d;best=p}});return best}
 function fixD(d){(d.categories||[]).forEach(c=>{c.color=safe(c.color)});return d}
 const CK='budget_cache';
 let gen=0;

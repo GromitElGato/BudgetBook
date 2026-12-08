@@ -125,3 +125,15 @@ body.dragmode{-webkit-user-select:none;user-select:none}
 .amtw #amt{width:8ch;text-align:left;margin:0}
 #stale{position:fixed;left:0;right:0;top:0;z-index:89;background:#7a5c00;color:#fff;text-align:center;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;font-size:14px}
 #stale.hide{display:none}
+
+/* ===== aanpassingen ronde 3 ===== */
+.hero{padding:12px 14px 14px;margin-top:4px;border-radius:22px}
+.hero .mnav{margin:0 0 8px}
+.hero .mnav button{height:36px;font-size:clamp(24px,7vw,30px)}
+.hero .mnav span{font-size:clamp(17px,5.2vw,24px)}
+.hero .two div{padding:8px 10px;border-radius:12px}
+.hero .two small{font-size:12px}
+.swatches{display:grid;grid-template-columns:repeat(7,1fr);gap:12px 6px;justify-items:center;margin:6px 0 16px}
+.swatches button{width:36px;height:36px}
+#t-Expense.on{background:#e53935;color:#fff;box-shadow:none}
+#t-Income.on,#t-Saving.on{background:#1e9e5a;color:#fff;box-shadow:none}
