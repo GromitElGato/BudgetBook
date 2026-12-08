@@ -34,8 +34,17 @@ function call(fn,args,done){
 function load(){call('getAll',[])}
 
 /* navigatie */
-function mv(n){if(n>0&&key(cur)>=key(new Date()))return;cur=new Date(cur.getFullYear(),cur.getMonth()+n,1);render()}
-function tab(t){view=t;show()}
+let ry=new Date().getFullYear();/* jaar dat het rapport toont */
+const atNow=()=>view==='report'?ry>=new Date().getFullYear():key(cur)>=key(new Date());
+function mv(n){if(n>0&&atNow())return;if(view==='report')ry+=n;else cur=new Date(cur.getFullYear(),cur.getMonth()+n,1);render()}
+function goNow(){const d=new Date();if(view==='report')ry=d.getFullYear();else cur=new Date(d.getFullYear(),d.getMonth(),1);render()}
+function tab(t){if(t==='report'&&view!=='report')ry=cur.getFullYear();view=t;show()}
+/* rechterpijl lang indrukken: terug naar de huidige maand (of het huidige jaar) */
+{const b=$('nx');let t=null,held=false;const stop=()=>clearTimeout(t);
+  b.addEventListener('pointerdown',()=>{held=false;stop();if(b.disabled)return;t=setTimeout(()=>{held=true;if(navigator.vibrate)navigator.vibrate(12);goNow()},500)});
+  ['pointerup','pointerleave','pointercancel'].forEach(v=>b.addEventListener(v,stop));
+  b.addEventListener('click',e=>{if(held){held=false;e.stopImmediatePropagation();e.preventDefault()}},true);
+  b.addEventListener('contextmenu',e=>e.preventDefault())}
 function toggleSearch(){if(view==='search'){view=lastView}else{lastView=view;view='search';drawSChips()}show()}
 function show(){
   ['entries','cats','report','search'].forEach(x=>$('v-'+x).classList.toggle('hide',x!==view));
@@ -47,8 +56,9 @@ function show(){
 function render(){
   fixD(D);
   const k=key(cur),month=D.entries.filter(e=>e.date.startsWith(k)).sort((a,b)=>b.date.localeCompare(a.date));
-  const inc=month.filter(e=>sgn(e)>0).reduce((s,e)=>s+e.amount,0),exp=month.filter(e=>sgn(e)<0).reduce((s,e)=>s+e.amount,0),sv=month.filter(e=>typ(e)==='Saving').reduce((s,e)=>s+e.amount,0);
-  $('mn').textContent=MN[cur.getMonth()]+' '+cur.getFullYear();$('nx').disabled=key(cur)>=key(new Date());
+  const rep=view==='report',per=rep?D.entries.filter(e=>e.date.startsWith(ry+'-')):month;/* bovenaan: maand, of jaar bij het rapport */
+  const inc=per.filter(e=>sgn(e)>0).reduce((s,e)=>s+e.amount,0),exp=per.filter(e=>sgn(e)<0).reduce((s,e)=>s+e.amount,0),sv=per.filter(e=>typ(e)==='Saving').reduce((s,e)=>s+e.amount,0);
+  $('mn').textContent=rep?ry:MN[cur.getMonth()]+' '+cur.getFullYear();$('nx').disabled=atNow();
   $('inc').textContent=eur(inc);$('exp').textContent=eur(exp);$('sv').textContent=eur(sv);fitAmts();
   if(view==='entries')entries(month);if(view==='cats')cats(month);if(view==='report')report();if(view==='search')runSearch();
 }
@@ -152,7 +162,7 @@ async function delCat(){
     if(!to)return}
   act('deleteCategory',[c.name,to],()=>{S.cats.delete(c.name);closeCat()})}
 function report(){
-  const y=cur.getFullYear(),yr=D.entries.filter(e=>e.date.startsWith(y)),mi=Array(12).fill(0),me=Array(12).fill(0),ms=Array(12).fill(0);
+  const y=ry,yr=D.entries.filter(e=>e.date.startsWith(y+'-')),mi=Array(12).fill(0),me=Array(12).fill(0),ms=Array(12).fill(0);
   yr.forEach(e=>{const t=typ(e);if(svc(e)&&t!=='Saving')return;(t==='Income'?mi:t==='Saving'?ms:me)[+e.date.slice(5,7)-1]+=e.amount});
   const sum=a=>a.reduce((x,z)=>x+z,0),mx=Math.max(1,...mi,...me),ti=sum(mi),te=sum(me),ts=sum(ms),tb=yr.filter(e=>sgn(e)<0&&e.category===inv()).reduce((s,e)=>s+e.amount,0),ex=rows(yr.filter(x=>sgn(x)<0),'Expense');
   const line=(l,v,c)=>`<div class="item" style="box-shadow:none;padding:6px 0;margin:0;background:none;cursor:default"><div class="t"><span>${l}</span></div><div class="val ${c}">${v}</div></div>`;
