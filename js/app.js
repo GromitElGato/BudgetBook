@@ -12,6 +12,9 @@ const cat=n=>D.categories.find(c=>c.name===n)||{type:'Expense',color:'#888'};
 const inv=()=>(D.settings&&D.settings.investCat)||'Beleggen';/* naam van de beleggingscategorie */
 const svc=e=>cat(e.category).type==='Saving';/* transactie in een spaarcategorie */
 const sgn=e=>svc(e)?0:(typ(e)==='Income'?1:typ(e)==='Saving'?0:-1);/* alles in een spaarcategorie en elke 'sparen' telt niet mee in het saldo */
+const isBel=e=>sgn(e)<0&&e.category===inv();/* belegging: gaat van het saldo af, maar is geen uitgave */
+const isExp=e=>sgn(e)<0&&!isBel(e);
+const soort=e=>isBel(e)?'Belegging':SRT[typ(e)];
 const kind=c=>c.type==='Saving'?'Saving':'General';/* gewone of spaarcategorie */
 const forType=t=>[...D.categories.filter(c=>kind(c)==='General'),...D.categories.filter(c=>kind(c)==='Saving')];/* elke categorie mag voor uitgave, inkomst en sparen */
 const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
@@ -61,9 +64,9 @@ function render(){
   fixD(D);
   const k=key(cur),month=D.entries.filter(e=>e.date.startsWith(k)).sort((a,b)=>b.date.localeCompare(a.date));
   const rep=view==='report',per=rep?D.entries.filter(e=>e.date.startsWith(ry+'-')):month;/* bovenaan: maand, of jaar bij het rapport */
-  const inc=per.filter(e=>sgn(e)>0).reduce((s,e)=>s+e.amount,0),exp=per.filter(e=>sgn(e)<0).reduce((s,e)=>s+e.amount,0),sv=per.filter(e=>typ(e)==='Saving').reduce((s,e)=>s+e.amount,0);
+  const inc=per.filter(e=>sgn(e)>0).reduce((s,e)=>s+e.amount,0),bel=per.filter(isBel).reduce((s,e)=>s+e.amount,0),exp=per.filter(isExp).reduce((s,e)=>s+e.amount,0),sv=per.filter(e=>typ(e)==='Saving').reduce((s,e)=>s+e.amount,0);
   $('mn').textContent=rep?ry:MN[cur.getMonth()]+' '+cur.getFullYear();$('nx').disabled=atNow();$('pv').disabled=atFirst();
-  $('inc').textContent=eur(inc);$('exp').textContent=eur(exp);$('sv').textContent=eur(sv);fitAmts();
+  $('inc').textContent=eur(inc);$('exp').textContent=eur(exp);$('bel').textContent=eur(bel);$('sv').textContent=eur(sv);fitAmts();
   if(view==='entries')entries(month);if(view==='cats')cats(month);if(view==='report')report();if(view==='search')runSearch();
 }
 function entries(month){
@@ -87,9 +90,9 @@ function donut(r){
   <div class="leg">${r.cs.slice(0,5).map(c=>`<div><em style="background:${c.color}"></em>${esc(c.name)}<b>${Math.round(r.m[c.name]/r.tot*100)}%</b></div>`).join('')}</div></div>`
 }
 function cats(month){
-  const e=rows(month.filter(x=>sgn(x)<0),'Expense'),i=rows(month.filter(x=>sgn(x)>0),'Income'),s=rows(month.filter(x=>typ(x)==='Saving'),'Saving');
+  const b=rows(month.filter(isBel),'Expense'),e=rows(month.filter(isExp),'Expense'),i=rows(month.filter(x=>sgn(x)>0),'Income'),s=rows(month.filter(x=>typ(x)==='Saving'),'Saving');
   $('v-cats').innerHTML=`<div class="card"><h3>Uitgaven</h3>${donut(e)}</div><div class="card"><h3>Per categorie</h3>${e.html||'<div class="empty">—</div>'}</div>
-  ${s.tot?`<div class="card"><h3>Gespaard</h3>${s.html}</div>`:''}${i.tot?`<div class="card"><h3>Inkomsten</h3>${i.html}</div>`:''}
+  ${b.tot?`<div class="card"><h3>Beleggingen</h3>${b.html}</div>`:''}${s.tot?`<div class="card"><h3>Gespaard</h3>${s.html}</div>`:''}${i.tot?`<div class="card"><h3>Inkomsten</h3>${i.html}</div>`:''}
   <div class="card"><h3>Categorieën beheren</h3>${manage()}<button class="more" onclick="openCat()">+ Nieuwe categorie</button></div>`;
 }
 function manage(){
@@ -166,12 +169,12 @@ async function delCat(){
     if(!to)return}
   act('deleteCategory',[c.name,to],()=>{S.cats.delete(c.name);closeCat()})}
 function report(){
-  const y=ry,yr=D.entries.filter(e=>e.date.startsWith(y+'-')),mi=Array(12).fill(0),me=Array(12).fill(0),ms=Array(12).fill(0);
-  yr.forEach(e=>{const t=typ(e);if(svc(e)&&t!=='Saving')return;(t==='Income'?mi:t==='Saving'?ms:me)[+e.date.slice(5,7)-1]+=e.amount});
-  const sum=a=>a.reduce((x,z)=>x+z,0),mx=Math.max(1,...mi,...me),ti=sum(mi),te=sum(me),ts=sum(ms),tb=yr.filter(e=>sgn(e)<0&&e.category===inv()).reduce((s,e)=>s+e.amount,0),ex=rows(yr.filter(x=>sgn(x)<0),'Expense');
-  const line=(l,v,c)=>`<div class="item" style="box-shadow:none;padding:6px 0;margin:0;background:none;cursor:default"><div class="t"><span>${l}</span></div><div class="val ${c}">${v}</div></div>`;
-  $('v-report').innerHTML=`<div class="card"><h3>${y} in cijfers</h3>${line('Inkomsten',eur(ti),'pos')}${line('Uitgaven',eur(te-tb),'neg')}${line('Beleggingen',eur(tb),'')}${line('Gespaard',eur(ts),'sav')}${line('Spaarquote',ti?Math.round(ts/ti*100)+'%':'—','')}${line('Beleggingsquote',ti?Math.round(tb/ti*100)+'%':'—','')}</div>
-   <div class="card"><h3>Per maand</h3><div class="bars">${mi.map((v,i)=>`<div><div class="pair"><i style="height:${v/mx*100}%;background:var(--pos)"></i><i style="height:${me[i]/mx*100}%;background:var(--neg)"></i><i style="height:${ms[i]/mx*100}%;background:var(--acc)"></i></div><small>${MN[i][0].toUpperCase()}</small></div>`).join('')}</div></div>
+  const y=ry,yr=D.entries.filter(e=>e.date.startsWith(y+'-')),mi=Array(12).fill(0),me=Array(12).fill(0),ms=Array(12).fill(0),mb=Array(12).fill(0);
+  yr.forEach(e=>{const t=typ(e);if(svc(e)&&t!=='Saving')return;(t==='Income'?mi:t==='Saving'?ms:isBel(e)?mb:me)[+e.date.slice(5,7)-1]+=e.amount});
+  const sum=a=>a.reduce((x,z)=>x+z,0),mx=Math.max(1,...mi,...me,...mb,...ms),ti=sum(mi),te=sum(me),ts=sum(ms),tb=sum(mb),ex=rows(yr.filter(isExp),'Expense');
+  const line=(l,v,c,kl)=>`<div class="item" style="box-shadow:none;padding:6px 0;margin:0;background:none;cursor:default"><div class="t"><span>${l}</span></div><div class="val ${c}"${kl?` style="color:${kl}"`:''}>${v}</div></div>`;
+  $('v-report').innerHTML=`<div class="card"><h3>${y} in cijfers</h3>${line('Inkomsten',eur(ti),'pos')}${line('Uitgaven',eur(te),'neg')}${line('Beleggingen',eur(tb),'',cat(inv()).color)}${line('Gespaard',eur(ts),'sav')}<div class="qline"></div>${line('Beleggingsquote',ti?Math.round(tb/ti*100)+'%':'—','')}${line('Spaarquote',ti?Math.round(ts/ti*100)+'%':'—','')}</div>
+   <div class="card"><h3>Per maand</h3><div class="key"><span><em style="background:var(--pos)"></em>Inkomsten</span><span><em style="background:var(--neg)"></em>Uitgaven</span><span><em style="background:${cat(inv()).color}"></em>Belegd</span><span><em style="background:var(--acc)"></em>Gespaard</span></div><div class="bars">${mi.map((v,i)=>`<div><div class="pair"><i style="height:${v/mx*100}%;background:var(--pos)"></i><i style="height:${me[i]/mx*100}%;background:var(--neg)"></i><i style="height:${mb[i]/mx*100}%;background:${cat(inv()).color}"></i><i style="height:${ms[i]/mx*100}%;background:var(--acc)"></i></div><small>${MN[i][0].toUpperCase()}</small></div>`).join('')}</div></div>
    <div class="card"><h3>Uitgaven ${y}</h3>${donut(ex)}</div><div class="card"><h3>Per categorie</h3>${ex.html||'<div class="empty">—</div>'}</div>
    <div class="card"><h3>Back-up</h3><p class="sub">Download al je gegevens.</p>
    <div class="two2"><button class="more" style="margin:0" onclick="exportAll('xlsx')">⬇ Excel</button><button class="more" style="margin:0" onclick="exportAll('pdf')">⬇ PDF</button></div></div>`;
@@ -203,7 +206,9 @@ function setType(t){ftype=t;['Expense','Income'].forEach(x=>$('t-'+x).classList.
   drawChips()}
 function drawChips(){const cs=forType(ftype),c0=cs.find(c=>c.name===fcat);
   const b=$('catbtn');b.textContent=c0?c0.name:'—';b.style.background=c0?c0.color:'#888';b.style.color=c0?ink(c0.color):'#fff';
-  $('savhint').classList.toggle('hide',!(isSavCat(fcat)||keepSav===fcat&&fcat));
+  const sv=isSavCat(fcat)||keepSav===fcat&&!!fcat,bl=!sv&&ftype==='Expense'&&fcat===inv();
+  $('savhint').classList.toggle('hide',!sv&&!bl);
+  $('savhint').textContent=bl?'Beleggingscategorie: telt als belegd, niet als uitgave.':'Spaarcategorie: telt als gespaard, niet als uitgave of inkomst.';
   $('catlist').innerHTML=cs.map((c,i)=>`<button type="button" class="${c.name===fcat?'on':''}" style="background:${c.color};color:${ink(c.color)}" onclick="pickCat(${i})">${esc(c.name)}</button>`).join('')}
 function toggleCdd(){const l=$('catlist');l.classList.toggle('hide');if(!l.classList.contains('hide'))l.scrollIntoView({block:'nearest'})}
 /* scherm rechtop vergrendelen waar de telefoon dat toelaat */
@@ -233,7 +238,7 @@ function viewEntry(id){
   const t=typ(e),sg=t==='Income'?'+':t==='Saving'?'':'−',[y,m,d]=e.date.split('-'),sr=e.seriesId?D.series.find(x=>x.id===e.seriesId):null;
   const wd=new Date(+y,+m-1,+d).toLocaleDateString('nl-BE',{weekday:'long'});
   $('vbody').innerHTML=`<div class="vtitle">${esc(e.title)}</div><div class="vrows">
-  <div class="${vc(e)}">${VI.amt}<span>${sg}${eur(e.amount)}</span><em>${SRT[t]}</em></div>
+  <div class="${vc(e)}">${VI.amt}<span>${sg}${eur(e.amount)}</span><em>${soort(e)}</em></div>
   <div>${VI.cat}<span class="cd" style="background:${cat(e.category).color}"></span><span style="margin-left:-6px">${esc(e.category)}</span></div>
   <div>${VI.date}<span>${wd} ${+d} ${MN[+m-1]} ${y}</span></div>
   ${e.seriesId?`<div>${VI.rep}<span>${(sr&&FREQ[sr.freq])||'Herhalend'}</span></div>`:''}</div>`;
@@ -279,7 +284,7 @@ const server=(fn,...a)=>api(fn,a);
 async function wrap(f){document.body.classList.add('busy');try{await f()}catch(e){alert(e.message||e)}finally{document.body.classList.remove('busy')}}
 const num=n=>n.toLocaleString('nl-BE',{minimumFractionDigits:2,maximumFractionDigits:2});
 const dt=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(Date.UTC(y,m-1,d,12))};
-function totals(l){const t={inc:0,exp:0,sav:0};l.forEach(e=>{const k=typ(e);if(svc(e)&&k!=='Saving')return;if(k==='Income')t.inc+=e.amount;else if(k==='Saving')t.sav+=e.amount;else t.exp+=e.amount});return t}
+function totals(l){const t={inc:0,exp:0,bel:0,sav:0};l.forEach(e=>{const k=typ(e);if(svc(e)&&k!=='Saving')return;if(k==='Income')t.inc+=e.amount;else if(k==='Saving')t.sav+=e.amount;else if(isBel(e))t.bel+=e.amount;else t.exp+=e.amount});return t}
 function filterLines(){const l=[];
   if(S.q.trim())l.push('Onderwerp bevat: "'+S.q.trim()+'"');if(S.from)l.push('Van: '+fmt(S.from));if(S.to)l.push('Tot en met: '+fmt(S.to));
   if(S.cats.size)l.push('Categorieën: '+[...S.cats].join(', '));return l.length?l:['Geen filters (alle transacties)']}
@@ -293,12 +298,12 @@ function mkSheet(aoa,w,dc,ac,filter){
 
 function exportXLSX(list,name,lines){return wrap(async()=>{
   await need('xlsx');const wb=XLSX.utils.book_new(),t=totals(list);
-  const rows=list.map(e=>[dt(e.date),e.title,e.category,SRT[typ(e)],e.amount,e.seriesId?'Ja':'Nee']);
+  const rows=list.map(e=>[dt(e.date),e.title,e.category,soort(e),e.amount,e.seriesId?'Ja':'Nee']);
   XLSX.utils.book_append_sheet(wb,mkSheet([['Datum','Titel','Categorie','Soort','Bedrag','Herhalend'],...rows],[12,32,18,10,12,10],0,4,true),'Transacties');
   if(lines){
-    const per={};list.forEach(e=>{const k=e.category+'|'+typ(e),p=per[k]=per[k]||{n:0,v:0,c:e.category,t:typ(e)};p.n++;p.v+=e.amount});
-    const aoa=[['Zoekopdracht'],...lines.map(x=>[x]),[],['Aantal transacties',list.length],['Inkomsten',t.inc],['Uitgaven',t.exp],['Gespaard',t.sav],['Inkomsten min uitgaven',t.inc-t.exp],[],
-      ['Categorie','Soort','Aantal','Totaal'],...Object.keys(per).sort().map(k=>[per[k].c,SRT[per[k].t],per[k].n,per[k].v])];
+    const per={};list.forEach(e=>{const k=e.category+'|'+soort(e),p=per[k]=per[k]||{n:0,v:0,c:e.category,t:soort(e)};p.n++;p.v+=e.amount});
+    const aoa=[['Zoekopdracht'],...lines.map(x=>[x]),[],['Aantal transacties',list.length],['Inkomsten',t.inc],['Uitgaven',t.exp],['Beleggingen',t.bel],['Gespaard',t.sav],['Inkomsten min uitgaven',t.inc-t.exp],[],
+      ['Categorie','Soort','Aantal','Totaal'],...Object.keys(per).sort().map(k=>[per[k].c,per[k].t,per[k].n,per[k].v])];
     const ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=[{wch:30},{wch:14},{wch:10},{wch:14}];XLSX.utils.book_append_sheet(wb,ws,'Samenvatting');
   }else{
     if(ops.length)throw new Error('Synchroniseer eerst je wijzigingen met de sync-knop, zodat de back-up compleet is.');
@@ -312,12 +317,12 @@ function exportPDF(list,title,name,lines){return wrap(async()=>{
   doc.setFontSize(18);doc.setTextColor(20);doc.text(title,40,50);doc.setFontSize(10);doc.setTextColor(110);
   let y=70;[...lines,list.length+' transacties - aangemaakt op '+fmt(todayStr())].forEach(l=>doc.splitTextToSize(String(l),515).forEach(s=>{doc.text(s,40,y);y+=14}));
   doc.autoTable({startY:y+6,head:[['Datum','Titel','Categorie','Soort','Bedrag (EUR)']],
-    body:list.map(e=>[fmt(e.date),e.title,e.category,SRT[typ(e)],num(e.amount)]),
+    body:list.map(e=>[fmt(e.date),e.title,e.category,soort(e),num(e.amount)]),
     styles:{fontSize:9,cellPadding:4},headStyles:{fillColor:[91,91,240]},alternateRowStyles:{fillColor:[245,246,250]},
     columnStyles:{4:{halign:'right'}},margin:{left:40,right:40,bottom:40},
     didDrawPage:d=>{doc.setFontSize(8);doc.setTextColor(140);doc.text('Pagina '+d.pageNumber,555,822,{align:'right'})}});
   doc.autoTable({startY:doc.lastAutoTable.finalY+16,theme:'plain',tableWidth:240,margin:{left:315},
-    body:[['Inkomsten',num(t.inc)],['Uitgaven',num(t.exp)],['Gespaard',num(t.sav)],['Inkomsten min uitgaven',num(t.inc-t.exp)]],
+    body:[['Inkomsten',num(t.inc)],['Uitgaven',num(t.exp)],['Beleggingen',num(t.bel)],['Gespaard',num(t.sav)],['Inkomsten min uitgaven',num(t.inc-t.exp)]],
     styles:{fontSize:10,fontStyle:'bold'},columnStyles:{1:{halign:'right'}}});
   dl(doc.output('blob'),name+'.pdf')})}
 

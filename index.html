@@ -23,7 +23,7 @@
     <button class="ibtn" onclick="toggleSearch()" aria-label="Sluit zoeken">✕</button>
   </div>
   <div class="hero" id="hero"><div class="mnav" id="pill"><button id="pv" onclick="mv(-1)" aria-label="Vorige (lang indrukken: begin)">‹</button><span id="mn"></span><button id="nx" onclick="mv(1)" aria-label="Volgende (lang indrukken: nu)">›</button><button class="hsearch" onclick="toggleSearch()" aria-label="Zoeken"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button></div>
-    <div class="two"><div><small>Inkomsten</small><b id="inc"></b></div><div><small>Uitgaven</small><b id="exp"></b></div><div><small>Gespaard</small><b id="sv"></b></div></div></div>
+    <div class="two"><div><small>Inkomsten</small><b id="inc"></b></div><div><small>Uitgaven</small><b id="exp"></b></div><div><small>Belegd</small><b id="bel"></b></div><div><small>Gespaard</small><b id="sv"></b></div></div></div>
   <div id="v-entries"></div><div id="v-cats" class="hide"></div><div id="v-report" class="hide"></div>
   <div id="v-search" class="hide">
     <div class="card" style="margin-top:6px">
@@ -55,7 +55,7 @@
 <div id="csheet"><div class="grab"></div>
   <h4 id="ctitle" style="margin:0 0 14px;text-align:center;font-size:16px"></h4>
   <span class="lbl">Naam</span><input class="f" id="cname" maxlength="30" placeholder="Bv. Kleding">
-  <div class="chint hide" id="chint">Dit is je beleggingscategorie: het rapport toont ze apart als “Beleggingen”. Je kunt ze hernoemen en een andere kleur geven, maar niet verwijderen.</div>
+  <div class="chint hide" id="chint">Dit is je beleggingscategorie: ze tellen als “Beleggingen” en niet als uitgaven. Je kunt ze hernoemen en een andere kleur geven, maar niet verwijderen.</div>
   <span class="lbl">Kleur</span><div class="swatches" id="cswatch"></div>
   <div class="btns"><button class="del hide" id="cdel" onclick="delCat()">Verwijder</button><button class="cancel" onclick="closeCat()">Annuleer</button><button class="save" onclick="saveCat()">Opslaan</button></div>
 </div>
