@@ -252,3 +252,9 @@ body{padding-top:0}
 .hero .mnav button#pv svg,.hero .mnav button#nx svg{display:block;width:clamp(30px,9vw,36px);height:clamp(30px,9vw,36px)}
 .hero .mnav span#mn{display:block;flex:none;text-align:center;padding:0;line-height:52px;height:52px;font-size:clamp(23px,7.4vw,30px)}
 .hero .mnav .hsearch{position:absolute;right:0;top:50%;transform:translateY(-50%);margin:0;width:42px;height:42px}
+
+/* ===== ronde 15: pijltjes exact zo hoog als de hoogste letter van de maandnaam; weer links uitgelijnd ===== */
+.hero .mnav{--mf:clamp(24px,7.8vw,31px);justify-content:flex-start;gap:0}
+.hero .mnav span#mn{font-size:var(--mf)}
+.hero .mnav button#pv,.hero .mnav button#nx{width:36px;height:52px}
+.hero .mnav button#pv svg,.hero .mnav button#nx svg{height:calc(var(--mf) * .76);width:calc(var(--mf) * .456)}
