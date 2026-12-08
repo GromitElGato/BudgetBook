@@ -220,12 +220,12 @@ html,body{overscroll-behavior:none}
 @media(prefers-color-scheme:light){:root{--bg:#e9ebf3}}
 @media(prefers-color-scheme:dark){#v-entries .item,#sres .item{background:#252a3b;border-color:#373e56}}
 
-/* ===== ronde 7: hero als balk over de volle schermbreedte (Samsung A13 4G, ~360 dp breed) ===== */
+/* ===== ronde 12: hero als balk over de volle schermbreedte (Samsung A13 4G, ~360 dp breed) ===== */
 body{padding-top:0}
 .hero{
   width:100vw;
   margin:0 0 12px calc(50% - 50vw);          /* breekt uit .wrap tot rand-aan-rand */
-  border-radius:0;
+  border-radius:0!important;
   box-shadow:none;
   padding:calc(env(safe-area-inset-top) + 10px) max(14px, calc((100vw - 560px) / 2 + 14px)) 12px;
   box-sizing:border-box;
