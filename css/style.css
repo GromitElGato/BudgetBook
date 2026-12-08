@@ -203,3 +203,10 @@ html,body{overscroll-behavior:none}
 .key{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 12px;font-size:15px;font-weight:700}
 .key span{display:flex;align-items:center;gap:6px}.key em{width:11px;height:11px;border-radius:50%}
 .qline{height:1px;background:var(--fg);opacity:.45;margin:8px 0}
+
+/* ===== ronde 10: vier vakjes naast elkaar ===== */
+.hero{padding-left:6px;padding-right:6px}
+.hero .two{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.hero .two div{padding:8px 2px;text-align:center}
+.hero .two small{display:block;font-size:clamp(11px,3.2vw,14px);font-weight:700;letter-spacing:-.2px;white-space:nowrap}
+.hero .two b{font-size:clamp(15px,4.3vw,18px);letter-spacing:-.3px}

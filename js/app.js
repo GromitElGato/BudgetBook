@@ -66,7 +66,7 @@ function render(){
   const rep=view==='report',per=rep?D.entries.filter(e=>e.date.startsWith(ry+'-')):month;/* bovenaan: maand, of jaar bij het rapport */
   const inc=per.filter(e=>sgn(e)>0).reduce((s,e)=>s+e.amount,0),bel=per.filter(isBel).reduce((s,e)=>s+e.amount,0),exp=per.filter(isExp).reduce((s,e)=>s+e.amount,0),sv=per.filter(e=>typ(e)==='Saving').reduce((s,e)=>s+e.amount,0);
   $('mn').textContent=rep?ry:MN[cur.getMonth()]+' '+cur.getFullYear();$('nx').disabled=atNow();$('pv').disabled=atFirst();
-  $('inc').textContent=eur(inc);$('exp').textContent=eur(exp);$('bel').textContent=eur(bel);$('sv').textContent=eur(sv);fitAmts();
+  $('inc').textContent=num(inc);$('exp').textContent=num(exp);$('bel').textContent=num(bel);$('sv').textContent=num(sv);fitAmts();/* zonder €-teken: zo blijven de cijfers groter */
   if(view==='entries')entries(month);if(view==='cats')cats(month);if(view==='report')report();if(view==='search')runSearch();
 }
 function entries(month){
@@ -468,7 +468,8 @@ const CK='budget_cache';
 let gen=0;
 function saveCache(d){try{localStorage.setItem(CK,JSON.stringify(d))}catch(e){}}
 function loadCache(){try{const s=localStorage.getItem(CK);const d=s&&JSON.parse(s);return d&&d.entries?d:null}catch(e){return null}}
-function fitAmts(){document.querySelectorAll('.hero .two b').forEach(b=>{b.style.fontSize='';let s=parseFloat(getComputedStyle(b).fontSize);while(b.scrollWidth>b.clientWidth&&s>9){s-=.5;b.style.fontSize=s+'px'}})}
+function fitAmts(){const l=[...document.querySelectorAll('.hero .two b')];l.forEach(b=>b.style.fontSize='');if(!l.length)return;
+  let s=parseFloat(getComputedStyle(l[0]).fontSize);while(l.some(b=>b.scrollWidth>b.clientWidth)&&s>9){s-=.5;l.forEach(b=>b.style.fontSize=s+'px')}}/* vier even grote bedragen */
 window.addEventListener('resize',fitAmts);
 /* toont meteen de laatst opgeslagen gegevens en haalt op de achtergrond de nieuwste op */
 function refresh(){
