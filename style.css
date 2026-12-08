@@ -262,3 +262,6 @@ body{padding-top:0}
 /* ===== ronde 16: kleurkiezer in 6 kolommen (60 kleuren) ===== */
 .swatches{grid-template-columns:repeat(6,1fr);gap:12px 6px}
 .swatches button{width:40px;height:40px}
+
+/* ===== ronde 17: pijltjes lager (0,60 x letter) en op de hoogte van het midden van de hoofdletters ===== */
+.hero .mnav button#pv svg,.hero .mnav button#nx svg{height:calc(var(--mf) * .60);width:calc(var(--mf) * .36);transform:translateY(calc(var(--mf) * .03))}
