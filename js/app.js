@@ -160,12 +160,14 @@ async function saveCat(){
 async function delCat(){
   const c=D.categories.find(x=>x.name===cOld);if(!c)return;
   const used=D.entries.some(e=>e.category===c.name)||D.series.some(s=>s.category===c.name);
+  const alt=D.categories.filter(x=>x.name!==c.name);
+  if(used&&!alt.length){alert('Deze categorie wordt nog gebruikt en er is geen andere categorie om de transacties naartoe te verplaatsen. Maak eerst een nieuwe categorie aan.');return}
+  /* stap 1: altijd eerst bevestigen */
+  if(!await ask(`“${c.name}” definitief verwijderen?`,[{label:'Ja, verwijder',v:'ok',cls:'dng'}]))return;
+  /* stap 2: bestaande transacties naar een andere categorie overzetten */
   let to='';
-  if(!used){if(!await ask(`“${c.name}” verwijderen?`,[{label:'Ja, verwijder',v:'ok',cls:'dng'}]))return}
-  else{
-    const alt=D.categories.filter(x=>x.name!==c.name);
-    if(!alt.length){alert('Deze categorie wordt nog gebruikt en er is geen andere categorie om de transacties naartoe te verplaatsen. Maak eerst een nieuwe categorie aan.');return}
-    to=await ask(`Waar moeten de transacties van “${c.name}” naartoe?`,alt.map(x=>({label:x.name,v:x.name})));
+  if(used){
+    to=await ask(`Naar welke categorie moeten de bestaande transacties van “${c.name}” worden overgezet?`,alt.map(x=>({label:x.name,v:x.name})));
     if(!to)return}
   act('deleteCategory',[c.name,to],()=>{S.cats.delete(c.name);closeCat()})}
 function report(){
