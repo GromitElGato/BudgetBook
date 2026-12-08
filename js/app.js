@@ -124,7 +124,7 @@ document.addEventListener('touchmove',e=>{if(dr&&dr.on)e.preventDefault()},{pass
 document.addEventListener('click',e=>{if(sup){e.stopPropagation();e.preventDefault();sup=false}},true);
 $('v-cats').addEventListener('contextmenu',e=>{if(e.target.closest('.citem'))e.preventDefault()});
 let cOld=null,cColor='#5b5bf0';
-const PAL=['#e53935', '#f4511e', '#ef6c00', '#c2185b', '#d81b60', '#ec407a', '#8e24aa', '#7b1fa2', '#673ab7', '#3f51b5', '#1e88e5', '#0288d1', '#00899b', '#009688', '#388e3c', '#2e9e44', '#43a047', '#689f38', '#6d4c41', '#546e7a', '#757575'];
+const PAL=['#e53935', '#f4511e', '#ef6c00', '#b58a00', '#689f38', '#2e9e44', '#388e3c', '#009688', '#00899b', '#0288d1', '#1e88e5', '#3f51b5', '#673ab7', '#7b1fa2', '#8e24aa', '#c2185b', '#d81b60', '#ec407a', '#6d4c41', '#546e7a', '#757575'];
 function openCat(i){
   const c=i===undefined?null:D.categories[i];cOld=c?c.name:null;cColor=c?safe(c.color):PAL[Math.floor(Math.random()*PAL.length)];
   $('ctitle').textContent=c?'Categorie bewerken':'Nieuwe categorie';$('cname').value=c?c.name:'';
@@ -430,7 +430,10 @@ const lum=h=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 /* een kleur die te licht is voor witte tekst wordt vervangen door de dichtstbijzijnde kleur uit het palet */
 function safe(h){h=/^#[0-9a-fA-F]{6}$/.test(h||'')?h.toLowerCase():'#757575';if(1.05/(lum(h)+.05)>=3)return h;
-  const a=rgb(h);let best=PAL[0],bd=1e9;PAL.forEach(p=>{const b=rgb(p),d=(a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2;if(d<bd){bd=d;best=p}});return best}
+  const a=rgb(h),[r,g,b]=a.map(v=>v/255),mx=Math.max(r,g,b),mn=Math.min(r,g,b);let hh=0;
+  if(mx>mn){const d=mx-mn;hh=60*(mx===r?((g-b)/d+6)%6:mx===g?(b-r)/d+2:(r-g)/d+4)}
+  if(hh>=40&&hh<=70&&mx-mn>.3)return PAL[3];   /* gele tinten worden het goudgeel uit het palet */
+  let best=PAL[0],bd=1e9;PAL.forEach(p=>{const b=rgb(p),d=(a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2;if(d<bd){bd=d;best=p}});return best}
 function fixD(d){(d.categories||[]).forEach(c=>{c.color=safe(c.color)});return d}
 const CK='budget_cache';
 let gen=0;
