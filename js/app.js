@@ -392,7 +392,7 @@ async function syFail(m){
   if(r==='retry')sync();else if(r==='drop'){ops=[];setSync('');load()}}
 window.addEventListener('beforeunload',e=>{if(ops.length){e.preventDefault();e.returnValue=''}});
 
-/* ===== verbinding met Apps Script + Google-login ===== */
+/* ===== verbinding met Apps Script + toegangscode ===== */
 const CFG=window.CONFIG||{};
 const TK='budget_session';
 const getTok=()=>{try{return localStorage.getItem(TK)||''}catch(e){return ''}};
@@ -409,28 +409,22 @@ async function api(fn,args){
   const e=new Error(j.error||'Onbekende fout');
   if(j.code==='auth'){setTok('');e.auth=true;showLogin()}
   throw e}
-let gisDone=false;
-function showLogin(msg){
-  $('login').classList.remove('hide');$('lerr').textContent=msg||'';
-  if(gisDone)return;
-  const t=setInterval(()=>{
-    if(!(window.google&&google.accounts&&google.accounts.id))return;
-    clearInterval(t);gisDone=true;
-    google.accounts.id.initialize({client_id:CFG.CLIENT_ID,callback:onCred});
-    google.accounts.id.renderButton($('gbtn'),{theme:'outline',size:'large',text:'signin_with',shape:'pill',width:260,locale:'nl'})},200)}
-async function onCred(resp){
+function showLogin(msg){$('login').classList.remove('hide');$('lerr').textContent=msg||'';setTimeout(()=>$('lcode').focus(),50)}
+async function doLogin(){
+  const code=$('lcode').value;if(!code)return;
   $('lerr').textContent='';document.body.classList.add('busy');
   try{
-    const j=await post({action:'login',idToken:resp.credential});
+    const j=await post({action:'login',code});
     if(!j.ok)throw new Error(j.error||'Inloggen mislukt');
-    setTok(j.token);$('login').classList.add('hide');
+    setTok(j.token);$('lcode').value='';$('login').classList.add('hide');
     if(ops.length)sync();else load()}
   catch(e){$('lerr').textContent=e.message||String(e)}
   finally{document.body.classList.remove('busy')}}
+$('lbtn').onclick=doLogin;$('lcode').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
 function netState(){$('offline').classList.toggle('hide',navigator.onLine)}
 window.addEventListener('online',netState);window.addEventListener('offline',netState);netState();
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('service-worker.js').catch(()=>{}));
 function start(){
-  if(!CFG.API_URL||/PLAK_HIER/.test(CFG.API_URL)||!CFG.CLIENT_ID||/PLAK_HIER/.test(CFG.CLIENT_ID)){showErr('De app is nog niet ingesteld: vul de Web-app-URL en het client-ID in js/config.js in.');return}
+  if(!CFG.API_URL||/PLAK_HIER/.test(CFG.API_URL)){showErr('De app is nog niet ingesteld: vul de Web-app-URL in js/config.js in.');return}
   if(!getTok())showLogin();else load()}
 start();
