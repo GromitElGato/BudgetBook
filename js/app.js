@@ -16,8 +16,8 @@ const kind=c=>c.type==='Saving'?'Saving':'General';/* gewone of spaarcategorie *
 const forType=t=>[...D.categories.filter(c=>kind(c)==='General'),...D.categories.filter(c=>kind(c)==='Saving')];/* elke categorie mag voor uitgave, inkomst en sparen */
 const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
 const todayStr=()=>{const d=new Date();return key(d)+'-'+String(d.getDate()).padStart(2,'0')};
-const dot=n=>`<div class="dot" style="background:${cat(n).color}">${esc((n||'?')[0])}</div>`;
-const typ=e=>e.type||cat(e.category).type;/* type staat op de transactie */
+const dot=n=>`<div class="dot" style="background:${cat(n).color};color:${ink(cat(n).color)}">${esc((n||'?')[0])}</div>`;
+const typ=e=>svc(e)?'Saving':(e.type||cat(e.category).type);/* alles in een spaarcategorie is spaargeld; anders staat het type op de transactie */
 const vc=e=>({Income:'pos',Saving:'sav'}[typ(e)]||'neg');
 const sums=l=>{const m={};l.forEach(e=>m[e.category]=(m[e.category]||0)+e.amount);return m};
 const item=(e,sd)=>`<div class="item" onclick="viewEntry('${e.id}')">${dot(e.category)}<div class="t"><b>${esc(e.title)}${e.seriesId?' <span class="rep">↻</span>':''}</b><span>${sd?fmt(e.date)+' · ':''}${esc(e.category)}</span></div><div class="val ${vc(e)}">${typ(e)==='Income'?'+':typ(e)==='Saving'?'':'−'}${eur(e.amount)}</div></div>`;
@@ -45,6 +45,7 @@ function show(){
 
 /* weergave */
 function render(){
+  fixD(D);
   const k=key(cur),month=D.entries.filter(e=>e.date.startsWith(k)).sort((a,b)=>b.date.localeCompare(a.date));
   const inc=month.filter(e=>sgn(e)>0).reduce((s,e)=>s+e.amount,0),exp=month.filter(e=>sgn(e)<0).reduce((s,e)=>s+e.amount,0),sv=month.filter(e=>typ(e)==='Saving').reduce((s,e)=>s+e.amount,0);
   $('mn').textContent=MN[cur.getMonth()]+' '+cur.getFullYear();$('nx').disabled=key(cur)>=key(new Date());
@@ -124,11 +125,11 @@ document.addEventListener('touchmove',e=>{if(dr&&dr.on)e.preventDefault()},{pass
 document.addEventListener('click',e=>{if(sup){e.stopPropagation();e.preventDefault();sup=false}},true);
 $('v-cats').addEventListener('contextmenu',e=>{if(e.target.closest('.citem'))e.preventDefault()});
 let cOld=null,cColor='#5b5bf0';
-const PAL=['#e53935', '#f4511e', '#ef6c00', '#b58a00', '#689f38', '#2e9e44', '#388e3c', '#009688', '#00899b', '#0288d1', '#1e88e5', '#3f51b5', '#673ab7', '#7b1fa2', '#8e24aa', '#c2185b', '#d81b60', '#ec407a', '#6d4c41', '#546e7a', '#757575'];
 function openCat(i){
   const c=i===undefined?null:D.categories[i];cOld=c?c.name:null;cColor=c?safe(c.color):PAL[Math.floor(Math.random()*PAL.length)];
   $('ctitle').textContent=c?'Categorie bewerken':'Nieuwe categorie';$('cname').value=c?c.name:'';
   const lock=!!cOld&&cOld===inv();$('chint').classList.toggle('hide',!lock);$('cdel').classList.toggle('hide',!cOld||lock);
+  const fix=!!c&&!!fileColor(c.name);$('cswatch').classList.toggle('hide',fix);$('cfile').classList.toggle('hide',!fix);
   drawSwatches();document.body.classList.add('cedit');if(!c)setTimeout(()=>$('cname').focus(),300)}
 function closeCat(){document.body.classList.remove('cedit')}
 function pickColor(c){cColor=c;drawSwatches()}
@@ -165,7 +166,7 @@ function report(){
 
 /* zoeken: titel, datumbereik en categorieën, apart of gecombineerd */
 function drawSChips(){$('schips').innerHTML=D.categories.map((c,i)=>{const on=S.cats.has(c.name);
-  return`<button class="${on?'on':''}" style="${on?'background:'+c.color:''}" onclick="togS(${i})">${esc(c.name)}</button>`}).join('')}
+  return`<button class="${on?'on':''}" style="${on?'background:'+c.color+';color:'+ink(c.color):''}" onclick="togS(${i})">${esc(c.name)}</button>`}).join('')}
 function togS(i){const n=D.categories[i].name;S.cats.has(n)?S.cats.delete(n):S.cats.add(n);drawSChips();runSearch(true)}
 function resetSearch(){S.q=S.from=S.to='';S.cats.clear();$('sq').value=$('sf').value=$('st').value='';drawSChips();runSearch(true)}
 function filtered(){
@@ -181,17 +182,23 @@ function runSearch(reset){
     r.slice(0,lim).map(e=>item(e,true)).join('')+(r.length>lim?`<button class="more" onclick="lim+=200;runSearch()">Toon meer</button>`:'')+(r.length?'':'<div class="empty">Niets gevonden</div>');
 }
 
-/* formulier */
-function setType(t){ftype=t;['Expense','Income','Saving'].forEach(x=>$('t-'+x).classList.toggle('on',t===x));
-  const cs=forType(t);if(!cs.find(c=>c.name===fcat))fcat=cs[0]?cs[0].name:'';drawChips()}
+/* formulier: enkel Uitgave of Inkomst; een spaarcategorie maakt er vanzelf 'sparen' van */
+let keepSav='';/* oude 'sparen'-transactie in een gewone categorie: blijft sparen zolang de categorie niet wijzigt */
+const isSavCat=n=>cat(n).type==='Saving';
+function setType(t){ftype=t;['Expense','Income'].forEach(x=>$('t-'+x).classList.toggle('on',t===x));
+  if(!D.categories.some(c=>c.name===fcat)){const cs=forType();fcat=cs[0]?cs[0].name:''}
+  drawChips()}
 function drawChips(){const cs=forType(ftype),c0=cs.find(c=>c.name===fcat);
-  const b=$('catbtn');b.textContent=c0?c0.name:'—';b.style.background=c0?c0.color:'#888';
-  $('catlist').innerHTML=cs.map((c,i)=>`<button type="button" class="${c.name===fcat?'on':''}" style="background:${c.color}" onclick="pickCat(${i})">${esc(c.name)}</button>`).join('')}
+  const b=$('catbtn');b.textContent=c0?c0.name:'—';b.style.background=c0?c0.color:'#888';b.style.color=c0?ink(c0.color):'#fff';
+  $('savhint').classList.toggle('hide',!(isSavCat(fcat)||keepSav===fcat&&fcat));
+  $('catlist').innerHTML=cs.map((c,i)=>`<button type="button" class="${c.name===fcat?'on':''}" style="background:${c.color};color:${ink(c.color)}" onclick="pickCat(${i})">${esc(c.name)}</button>`).join('')}
 function toggleCdd(){$('catlist').classList.toggle('hide')}
 function pickCat(i){fcat=forType(ftype)[i].name;$('catlist').classList.add('hide');drawChips()}
 function openForm(id,clone){
   editId=id&&!clone?id:null;$('catlist').classList.add('hide');const e=id?D.entries.find(x=>x.id===id):null;
-  if(e){fcat=e.category;ftype=typ(e)}
+  keepSav='';
+  if(e){fcat=e.category;const t=typ(e);ftype=t==='Saving'?'Expense':t;if(t==='Saving'&&!isSavCat(fcat))keepSav=fcat}
+  else{if(ftype==='Saving')ftype='Expense';if(isSavCat(fcat))fcat=''}
   setType(ftype);
   $('amt').value=e?String(e.amount).replace('.',','):'';$('title').value=e?e.title:'';
   $('date').value=e&&!clone?e.date:todayStr();
@@ -231,7 +238,7 @@ async function save(){
   if(!amount||amount<=0){alert('Vul een bedrag in');return}
   if(!$('date').value){alert('Kies een datum');return}
   if($('date').value>todayStr()&&$('rep').value==='none'){alert('De datum mag niet in de toekomst liggen. Kies een herhaling als dit later start.');return}
-  const e={id:editId,title:$('title').value.trim()||fcat,category:fcat,type:ftype,amount,date:$('date').value,repeat:$('rep').value,sid:uid(),newId:uid()};
+  const e={id:editId,title:$('title').value.trim()||fcat,category:fcat,type:isSavCat(fcat)||keepSav===fcat?'Saving':ftype,amount,date:$('date').value,repeat:$('rep').value,sid:uid(),newId:uid()};
   let scope='one';
   if(editId&&inSeries(editId)){
     scope=await ask('Terugkerende transactie aanpassen',[{label:'Alleen deze transactie',v:'one',cls:'pri'},{label:'Deze en alle toekomstige',v:'future'}]);
@@ -423,18 +430,20 @@ async function doLogin(){
 $('lbtn').onclick=doLogin;$('lcode').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
 function netState(){$('offline').classList.toggle('hide',navigator.onLine)}
 window.addEventListener('online',netState);window.addEventListener('offline',netState);netState();
-if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('service-worker.js').catch(()=>{}));
+if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;let rl=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl&&!ops.length){rl=true;location.reload()}});
+  window.addEventListener('load',()=>navigator.serviceWorker.register('service-worker.js').catch(()=>{}))}
 
 /* ===== kleuren met voldoende contrast, bewaarde gegevens, bedragen die passen ===== */
 const lum=h=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4));return .2126*c[0]+.7152*c[1]+.0722*c[2]};
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
-/* een kleur die te licht is voor witte tekst wordt vervangen door de dichtstbijzijnde kleur uit het palet */
-function safe(h){h=/^#[0-9a-fA-F]{6}$/.test(h||'')?h.toLowerCase():'#757575';if(1.05/(lum(h)+.05)>=3)return h;
-  const a=rgb(h),[r,g,b]=a.map(v=>v/255),mx=Math.max(r,g,b),mn=Math.min(r,g,b);let hh=0;
-  if(mx>mn){const d=mx-mn;hh=60*(mx===r?((g-b)/d+6)%6:mx===g?(b-r)/d+2:(r-g)/d+4)}
-  if(hh>=40&&hh<=70&&mx-mn>.3)return PAL[3];   /* gele tinten worden het goudgeel uit het palet */
-  let best=PAL[0],bd=1e9;PAL.forEach(p=>{const b=rgb(p),d=(a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2;if(d<bd){bd=d;best=p}});return best}
-function fixD(d){(d.categories||[]).forEach(c=>{c.color=safe(c.color)});return d}
+/* letterkleur op een categoriekleur: wit, maar zwart als wit te weinig contrast geeft */
+const ink=h=>1.05/(lum(h)+.05)>=3?'#fff':'#000';
+/* kleuren worden niet meer aangepast: te lichte kleuren krijgen automatisch een zwarte letter (zie ink) */
+function safe(h){return /^#[0-9a-fA-F]{6}$/.test(h||'')?h.toLowerCase():'#757575'}
+/* kleur uit js/kleuren.js (gaat voor op de kleur in de Google Sheet) */
+function fileColor(n){const K=window.KLEUREN||{},k=Object.keys(K).find(x=>x.toLowerCase()===String(n).toLowerCase());return k&&safe(K[k])}
+function fixD(d){(d.categories||[]).forEach(c=>{c.color=fileColor(c.name)||safe(c.color)});return d}
 const CK='budget_cache';
 let gen=0;
 function saveCache(d){try{localStorage.setItem(CK,JSON.stringify(d))}catch(e){}}

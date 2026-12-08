@@ -79,10 +79,10 @@ select.f{padding-right:38px;background-image:url("data:image/svg+xml,%3Csvg xmln
 .chint{font-size:12px;color:var(--mut);margin:-4px 4px 10px}
 .cdd{position:relative;margin-bottom:8px}
 .cbtn{width:100%;display:flex;align-items:center;justify-content:space-between;border:0;border-radius:12px;padding:13px 14px;font:inherit;font-weight:600;color:#fff;text-align:left}
-.cbtn::after{content:"";width:9px;height:9px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translateY(-3px);margin-left:10px;flex:none}
+.cbtn::after{content:"";width:9px;height:9px;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translateY(-3px);margin-left:10px;flex:none}
 .clist{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:5;background:var(--card);border-radius:14px;box-shadow:0 10px 30px #0005;max-height:250px;overflow:auto;padding:6px}
 .clist button{display:block;width:100%;border:0;border-radius:10px;padding:12px 14px;margin-bottom:4px;color:#fff;font:inherit;font-weight:600;text-align:left}
-.clist button:last-child{margin-bottom:0}.clist button.on{box-shadow:inset 0 0 0 3px #fff8}
+.clist button:last-child{margin-bottom:0}.clist button.on{box-shadow:inset 0 0 0 3px color-mix(in srgb,currentColor 55%,transparent)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}.chips button{border:1.5px solid var(--line);background:none;color:var(--fg);padding:8px 14px;border-radius:99px;font-size:14px;font-weight:500}
 .chips button.on{color:#fff;border-color:transparent}
 .lbl{font-size:12px;color:var(--mut);margin:2px 4px 4px;display:block}
@@ -138,3 +138,17 @@ body.dragmode{-webkit-user-select:none;user-select:none}
 #t-Expense.on{background:#e53935;color:#fff;box-shadow:none}
 #t-Income.on,#t-Saving.on{background:#1e9e5a;color:#fff;box-shadow:none}
 #busy{display:none!important}
+
+/* ===== ronde 4: handmatig licht/donker, themaknop, sync-icoon ===== */
+:root[data-theme="light"]{color-scheme:light;--bg:#f4f5f9;--card:#fff;--fg:#14161f;--mut:#7a8094;--line:#e8eaf1;--sh:0 1px 2px #1c20330a,0 8px 24px #1c20330d;--nav:#fff;--navbd:#c9cedd;--navfg:#4a5068}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0e1017;--card:#171a24;--fg:#f2f3f8;--mut:#8a90a6;--line:#242836;--sh:none;--nav:#2b3147;--navbd:#4a5472;--navfg:#d5d9e8}
+.tabs .tbtn{width:38px;height:38px;padding:0;display:grid;place-items:center;margin-left:4px;flex:none}
+.tabs .tbtn svg{display:block}
+@media(max-width:400px){.tabs button{padding:10px 11px;font-size:13px}.tabs .tbtn{width:36px;height:36px;padding:0}}
+.sync svg{display:block;transform-origin:50% 50%}
+
+/* ===== ronde 5: onderbalk past op smalle schermen, plusknop als icoon ===== */
+.fab{padding:0;display:grid;place-items:center}
+.tabs{left:10px;right:10px;transform:none;max-width:420px;margin:0 auto;gap:2px;padding:5px}
+.tabs button{flex:1 1 auto;min-width:0;padding:10px 4px;font-size:clamp(11px,3.5vw,14px);white-space:nowrap}
+.tabs .tbtn{flex:0 0 36px;width:36px;height:36px;padding:0;margin:0;align-self:center}

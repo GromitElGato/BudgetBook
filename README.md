@@ -4,6 +4,7 @@ Installeerbare budget-app. Frontend op GitHub Pages, backend in Google Apps Scri
 
 ## Bestanden
 - `index.html`, `css/style.css`, `js/app.js`: de app (zelfde werking en vormgeving als de oorspronkelijke versie)
+- `js/kleuren.js`: de kleuren van de categorieën
 - `js/config.js`: de Web-app-URL van Apps Script(geen geheimen)
 - `manifest.json`, `service-worker.js`, `icons/`: maken er een installeerbare app van
 - `Code.gs` staat NIET op GitHub: die plak je in je Apps Script-project
