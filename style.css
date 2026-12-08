@@ -244,3 +244,11 @@ body{padding-top:0}
 .hero .mnav span#mn{text-align:left;padding:0 2px}
 .hero .mnav .hsearch{margin-left:auto}
 #ask{max-height:calc(100vh - 40px);overflow-y:auto}
+
+/* ===== ronde 14: pijltjes + maandnaam gecentreerd en op één lijn, groter ===== */
+.hero{position:relative}
+.hero .mnav{position:relative;justify-content:center;align-items:center;gap:2px;height:52px;margin:0 0 8px}
+.hero .mnav button#pv,.hero .mnav button#nx{display:grid;place-items:center;width:46px;height:52px;padding:0;font-size:0;line-height:0}
+.hero .mnav button#pv svg,.hero .mnav button#nx svg{display:block;width:clamp(30px,9vw,36px);height:clamp(30px,9vw,36px)}
+.hero .mnav span#mn{display:block;flex:none;text-align:center;padding:0;line-height:52px;height:52px;font-size:clamp(23px,7.4vw,30px)}
+.hero .mnav .hsearch{position:absolute;right:0;top:50%;transform:translateY(-50%);margin:0;width:42px;height:42px}
