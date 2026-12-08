@@ -181,3 +181,14 @@ h3{font-size:16px;font-weight:800}
 .vrows>div{font-size:19px;font-weight:700}.vrows em{font-size:15px}
 .empty,#offline,#stale{font-size:16px}
 .item .t b{white-space:normal;overflow-wrap:anywhere;line-height:1.25}
+
+/* ===== ronde 7: niet stuiteren of verversen bij slepen, rechtop, extra kleuren ===== */
+html,body{overscroll-behavior:none}
+#sheet,#vsheet,#csheet,#ask,.clist{overscroll-behavior:contain}
+.clist{position:static;margin-top:6px}
+.swatches button,.dot,.cbtn,.clist button,.leg em,.vrows .cd{border:1px solid #8888}
+#rotate{display:none}
+@media (orientation:landscape) and (max-height:500px) and (min-width:600px) and (pointer:coarse){
+  #rotate{display:flex;position:fixed;inset:0;z-index:200;background:var(--bg);align-items:center;justify-content:center;font-size:22px;font-weight:800}}
+.btns button{min-width:0;padding:15px 4px}
+.btns button,.btns .del,.btns .cancel{flex:1 1 auto!important;font-size:17px;padding:15px 8px}

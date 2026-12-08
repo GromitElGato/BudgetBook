@@ -191,7 +191,9 @@ function drawChips(){const cs=forType(ftype),c0=cs.find(c=>c.name===fcat);
   const b=$('catbtn');b.textContent=c0?c0.name:'—';b.style.background=c0?c0.color:'#888';b.style.color=c0?ink(c0.color):'#fff';
   $('savhint').classList.toggle('hide',!(isSavCat(fcat)||keepSav===fcat&&fcat));
   $('catlist').innerHTML=cs.map((c,i)=>`<button type="button" class="${c.name===fcat?'on':''}" style="background:${c.color};color:${ink(c.color)}" onclick="pickCat(${i})">${esc(c.name)}</button>`).join('')}
-function toggleCdd(){$('catlist').classList.toggle('hide')}
+function toggleCdd(){const l=$('catlist');l.classList.toggle('hide');if(!l.classList.contains('hide'))l.scrollIntoView({block:'nearest'})}
+/* scherm rechtop vergrendelen waar de telefoon dat toelaat */
+try{screen.orientation.lock('portrait').catch(()=>{})}catch(e){}
 function pickCat(i){fcat=forType(ftype)[i].name;$('catlist').classList.add('hide');drawChips()}
 function openForm(id,clone){
   editId=id&&!clone?id:null;$('catlist').classList.add('hide');const e=id?D.entries.find(x=>x.id===id):null;

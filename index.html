@@ -12,6 +12,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="css/style.css">
 </head><body>
+<div id="rotate">Draai je telefoon rechtop.</div>
 <div id="busy"></div>
 <div id="offline" class="hide">Je bent offline. Gegevens laden en synchroniseren kan pas weer met internet.</div>
 <div id="stale" class="hide">Kon niet verversen: je ziet de laatst opgeslagen gegevens.</div>
@@ -62,9 +63,9 @@
 <div id="sheet"><div class="grab"></div>
   <div class="seg"><button id="t-Expense" onclick="setType('Expense')">Uitgave</button><button id="t-Income" onclick="setType('Income')">Inkomst</button></div>
   <div class="amtw"><span>€</span><input id="amt" type="text" inputmode="decimal" placeholder="0,00" autocomplete="off"></div>
+  <span class="lbl">Titel</span><input class="f" id="title" placeholder="Bv. Colruyt">
   <span class="lbl">Categorie</span><div class="cdd"><button type="button" class="cbtn" id="catbtn" onclick="toggleCdd()"></button><div class="clist hide" id="catlist"></div></div>
   <div class="chint hide" id="savhint">Spaarcategorie: telt als gespaard, niet als uitgave of inkomst.</div>
-  <span class="lbl">Titel</span><input class="f" id="title" placeholder="Bv. Colruyt">
   <span class="lbl">Datum</span><input class="f" id="date" type="date">
   <span class="lbl">Herhaling</span>
   <select class="f" id="rep"><option value="none">Niet herhalen</option><option value="weekly">Elke week</option><option value="monthly">Elke maand</option><option value="yearly">Elk jaar</option></select>
