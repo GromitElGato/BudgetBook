@@ -210,3 +210,12 @@ html,body{overscroll-behavior:none}
 .hero .two div{padding:8px 2px;text-align:center}
 .hero .two small{display:block;font-size:clamp(11px,3.2vw,14px);font-weight:700;letter-spacing:-.2px;white-space:nowrap}
 .hero .two b{font-size:clamp(15px,4.3vw,18px);letter-spacing:-.3px}
+
+/* ===== ronde 11: strakkere hoeken, vaste onderbalk, meer contrast bij transacties ===== */
+.hero{border-radius:12px}
+.hero .two div{border-radius:8px}
+.tabs{left:0;right:0;bottom:0;max-width:none;margin:0;border-radius:0;border:0;border-top:1px solid var(--navbd);box-shadow:none;gap:4px;padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+.tabs button{border-radius:10px}
+#v-entries .item,#sres .item{background:#fff;border:1px solid #d3d7e3}
+@media(prefers-color-scheme:light){:root{--bg:#e9ebf3}}
+@media(prefers-color-scheme:dark){#v-entries .item,#sres .item{background:#252a3b;border-color:#373e56}}
