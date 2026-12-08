@@ -12,4 +12,4 @@ Installeerbare budget-app. Frontend op GitHub Pages, backend in Google Apps Scri
 Je logt in met een toegangscode. Alleen een versleutelde vorm daarvan staat in Apps Script; na 5 foute pogingen volgt 15 minuten blokkade. Gegevens worden nooit in de cache van de telefoon bewaard, enkel de statische app-bestanden.
 
 ## Wijzigingen publiceren
-Open het bestand op GitHub, klik op het potlood (Edit), pas aan en kies "Commit changes". Na ongeveer 1 minuut staat het online. Verhoog bij een nieuwe versie het nummer in `service-worker.js` (`budget-static-v4` wordt `v5`).
+Open het bestand op GitHub, klik op het potlood (Edit), pas aan en kies "Commit changes". Na ongeveer 1 minuut staat het online. Verhoog bij een nieuwe versie het nummer in `service-worker.js` (`budget-static-v5` wordt `v6`).

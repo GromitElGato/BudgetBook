@@ -137,3 +137,4 @@ body.dragmode{-webkit-user-select:none;user-select:none}
 .swatches button{width:36px;height:36px}
 #t-Expense.on{background:#e53935;color:#fff;box-shadow:none}
 #t-Income.on,#t-Saving.on{background:#1e9e5a;color:#fff;box-shadow:none}
+#busy{display:none!important}
