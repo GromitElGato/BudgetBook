@@ -73,6 +73,27 @@
 <div id="scrim2"></div><div id="ask"><h4 id="askT"></h4><div id="askB"></div></div>
 
 
+<script>
+/* licht / donker: staat bewust in index.html zodat de knop altijd werkt */
+(function(){
+  var SUN='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg>';
+  var MOON='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.2A8.5 8.5 0 119.8 3.5a6.8 6.8 0 0010.7 10.7z"/></svg>';
+  var mq=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
+  function cur(){return document.documentElement.dataset.theme||(mq&&mq.matches?'dark':'light')}
+  function paint(manual){
+    var t=cur();
+    if(manual)document.querySelectorAll('meta[name=theme-color]').forEach(function(m){m.setAttribute('content',t==='dark'?'#0e1017':'#f4f5f9')});
+    var b=document.getElementById('b-theme');
+    if(b){b.innerHTML=t==='dark'?SUN:MOON;b.setAttribute('aria-label',t==='dark'?'Schakel naar licht':'Schakel naar donker')}}
+  window.toggleTheme=function(){
+    var t=cur()==='dark'?'light':'dark';
+    document.documentElement.dataset.theme=t;
+    try{localStorage.setItem('theme',t)}catch(e){}
+    paint(true)};
+  if(mq&&mq.addEventListener)mq.addEventListener('change',function(){if(!document.documentElement.dataset.theme)paint(false)});
+  paint(false);
+})();
+</script>
 <script src="js/config.js"></script>
 <script src="js/app.js"></script>
 </body></html>

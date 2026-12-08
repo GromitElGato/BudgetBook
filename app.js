@@ -430,7 +430,9 @@ async function doLogin(){
 $('lbtn').onclick=doLogin;$('lcode').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
 function netState(){$('offline').classList.toggle('hide',navigator.onLine)}
 window.addEventListener('online',netState);window.addEventListener('offline',netState);netState();
-if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('service-worker.js').catch(()=>{}));
+if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;let rl=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl&&!ops.length){rl=true;location.reload()}});
+  window.addEventListener('load',()=>navigator.serviceWorker.register('service-worker.js').catch(()=>{}))}
 
 /* ===== kleuren met voldoende contrast, bewaarde gegevens, bedragen die passen ===== */
 const lum=h=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4));return .2126*c[0]+.7152*c[1]+.0722*c[2]};
@@ -460,16 +462,3 @@ function start(){
   if(!getTok()){showLogin();return}
   const c=loadCache();if(c){D=fixD(c);render();refresh()}else load()}
 start();
-
-/* ===== licht / donker ===== */
-const SUN='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg>';
-const MOON='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.2A8.5 8.5 0 119.8 3.5a6.8 6.8 0 0010.7 10.7z"/></svg>';
-const sysDark=()=>window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches;
-const curTheme=()=>document.documentElement.dataset.theme||(sysDark()?'dark':'light');
-function applyTheme(t,manual){
-  if(manual)document.documentElement.dataset.theme=t;
-  if(manual)document.querySelectorAll('meta[name=theme-color]').forEach(m=>m.setAttribute('content',t==='dark'?'#0e1017':'#f4f5f9'));
-  const b=$('b-theme');if(b){b.innerHTML=t==='dark'?SUN:MOON;b.setAttribute('aria-label',t==='dark'?'Schakel naar licht':'Schakel naar donker')}}
-function toggleTheme(){const t=curTheme()==='dark'?'light':'dark';try{localStorage.setItem('theme',t)}catch(e){}applyTheme(t,true)}
-applyTheme(curTheme(),false);
-if(window.matchMedia)matchMedia('(prefers-color-scheme: dark)').addEventListener&&matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(!document.documentElement.dataset.theme)applyTheme(curTheme(),false)});

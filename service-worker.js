@@ -1,9 +1,9 @@
 /* Cachet ALLEEN de statische app-bestanden van deze site. Gegevens (Apps Script), Google-login en export-bibliotheken
    zijn andere domeinen en worden nooit door deze service worker bewaard. */
-const CACHE = 'budget-static-v7';
+const CACHE = 'budget-static-v8';
 const FILES = ['./', 'index.html', 'css/style.css', 'js/app.js', 'js/config.js', 'manifest.json',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'];
-self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
+self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
@@ -13,7 +13,7 @@ self.addEventListener('fetch', e => {
   if (r.method !== 'GET' || u.origin !== location.origin) return;
   e.respondWith(caches.open(CACHE).then(async c => {
     const hit = await c.match(r, { ignoreSearch: true });
-    const net = fetch(r).then(res => { if (res.ok) c.put(r, res.clone()); return res; }).catch(() => null);
+    const net = fetch(r.url, { cache: 'no-cache' }).then(res => { if (res.ok) c.put(r, res.clone()); return res; }).catch(() => null);
     if (hit) { net.catch(() => {}); return hit; }
     return (await net) || (r.mode === 'navigate' ? c.match('index.html') : Response.error());
   }));
