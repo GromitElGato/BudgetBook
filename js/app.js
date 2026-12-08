@@ -4,7 +4,7 @@ cur=new Date(cur.getFullYear(),cur.getMonth(),1);
 const S={q:'',from:'',to:'',cats:new Set()};
 const MN=['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'];
 const $=id=>document.getElementById(id);
-const eur=n=>'€ '+n.toLocaleString('nl-BE',{minimumFractionDigits:2,maximumFractionDigits:2});
+const eur=n=>'€\u00a0'+n.toLocaleString('nl-BE',{minimumFractionDigits:2,maximumFractionDigits:2});
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const fmt=d=>d.split('-').reverse().join('/');
@@ -13,7 +13,7 @@ const inv=()=>(D.settings&&D.settings.investCat)||'Beleggen';/* naam van de bele
 const svc=e=>cat(e.category).type==='Saving';/* transactie in een spaarcategorie */
 const sgn=e=>svc(e)?0:(typ(e)==='Income'?1:typ(e)==='Saving'?0:-1);/* alles in een spaarcategorie en elke 'sparen' telt niet mee in het saldo */
 const kind=c=>c.type==='Saving'?'Saving':'General';/* gewone of spaarcategorie */
-const forType=t=>D.categories;/* elke categorie mag voor uitgave, inkomst en sparen */
+const forType=t=>[...D.categories.filter(c=>kind(c)==='General'),...D.categories.filter(c=>kind(c)==='Saving')];/* elke categorie mag voor uitgave, inkomst en sparen */
 const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
 const todayStr=()=>{const d=new Date();return key(d)+'-'+String(d.getDate()).padStart(2,'0')};
 const dot=n=>`<div class="dot" style="background:${cat(n).color}">${esc((n||'?')[0])}</div>`;
@@ -29,7 +29,7 @@ window.addEventListener('unhandledrejection',e=>showErr((e.reason&&e.reason.mess
 /* server */
 function call(fn,args,done){
   document.body.classList.add('busy');
-  api(fn,args).then(d=>{document.body.classList.remove('busy');if(!d||!d.entries){showErr('Geen gegevens ontvangen van de server (leeg antwoord).');return}D=d;if(done)done();render()},
+  api(fn,args).then(d=>{document.body.classList.remove('busy');if(!d||!d.entries){showErr('Geen gegevens ontvangen van de server (leeg antwoord).');return}saveCache(d);D=fixD(d);if(done)done();render()},
     e=>{document.body.classList.remove('busy');if(e&&e.auth)return;showErr(e&&e.message||String(e));alert(e&&e.message||e)})}
 function load(){call('getAll',[])}
 
@@ -48,7 +48,7 @@ function render(){
   const k=key(cur),month=D.entries.filter(e=>e.date.startsWith(k)).sort((a,b)=>b.date.localeCompare(a.date));
   const inc=month.filter(e=>sgn(e)>0).reduce((s,e)=>s+e.amount,0),exp=month.filter(e=>sgn(e)<0).reduce((s,e)=>s+e.amount,0),sv=month.filter(e=>typ(e)==='Saving').reduce((s,e)=>s+e.amount,0);
   $('mn').textContent=MN[cur.getMonth()]+' '+cur.getFullYear();$('nx').disabled=key(cur)>=key(new Date());
-  $('inc').textContent=eur(inc);$('exp').textContent=eur(exp);$('sv').textContent=eur(sv);
+  $('inc').textContent=eur(inc);$('exp').textContent=eur(exp);$('sv').textContent=eur(sv);fitAmts();
   if(view==='entries')entries(month);if(view==='cats')cats(month);if(view==='report')report();if(view==='search')runSearch();
 }
 function entries(month){
@@ -124,15 +124,15 @@ document.addEventListener('touchmove',e=>{if(dr&&dr.on)e.preventDefault()},{pass
 document.addEventListener('click',e=>{if(sup){e.stopPropagation();e.preventDefault();sup=false}},true);
 $('v-cats').addEventListener('contextmenu',e=>{if(e.target.closest('.citem'))e.preventDefault()});
 let cOld=null,cColor='#5b5bf0';
-const PAL=['#e53935','#ec407a','#9c27b0','#3f51b5','#29b6f6','#009688','#2eb82e','#006400','#ffc107','#f57c00','#5d4037','#757575'];
+const PAL=['#c62828', '#ad1457', '#c2185b', '#6a1b9a', '#4527a0', '#283593', '#1565c0', '#0277bd', '#00838f', '#00695c', '#2e7d32', '#33691e', '#9e6a00', '#8d6e00', '#795548', '#5d4037', '#455a64', '#616161'];
 function openCat(i){
-  const c=i===undefined?null:D.categories[i];cOld=c?c.name:null;cColor=c?(c.color||'#757575'):PAL[Math.floor(Math.random()*PAL.length)];
+  const c=i===undefined?null:D.categories[i];cOld=c?c.name:null;cColor=c?safe(c.color):PAL[Math.floor(Math.random()*PAL.length)];
   $('ctitle').textContent=c?'Categorie bewerken':'Nieuwe categorie';$('cname').value=c?c.name:'';
   const lock=!!cOld&&cOld===inv();$('chint').classList.toggle('hide',!lock);$('cdel').classList.toggle('hide',!cOld||lock);
   drawSwatches();document.body.classList.add('cedit');if(!c)setTimeout(()=>$('cname').focus(),300)}
 function closeCat(){document.body.classList.remove('cedit')}
 function pickColor(c){cColor=c;drawSwatches()}
-function drawSwatches(){$('cswatch').innerHTML=PAL.map(c=>`<button class="${c===cColor?'on':''}" style="background:${c}" onclick="pickColor('${c}')" aria-label="${c}"></button>`).join('')+`<input type="color" value="${cColor}" oninput="cColor=this.value" aria-label="Eigen kleur">`}
+function drawSwatches(){$('cswatch').innerHTML=PAL.map(c=>`<button class="${c===cColor?'on':''}" style="background:${c}" onclick="pickColor('${c}')" aria-label="${c}"></button>`).join('')}
 async function saveCat(){
   const name=$('cname').value.trim();
   if(!name){alert('Geef een naam op');return}
@@ -381,7 +381,7 @@ function sync(){
   api('syncOps',[batch.map(o=>({fn:o.fn,args:o.args}))]).then(d=>{
       syncing=false;document.body.classList.remove('busy');
       if(!d||!d.entries){syFail('geen gegevens ontvangen van de server.');return}
-      D=d;ops=ops.slice(batch.length);
+      saveCache(d);gen++;D=fixD(d);ops=ops.slice(batch.length);
       ops.forEach(o=>{try{LOCAL[o.fn](...o.args)}catch(e){}});   /* wijzigingen die tijdens het syncen gemaakt werden */
       if(ops.length)setSync('dirty');else{setSync('done');doneT=setTimeout(()=>setSync(''),2500)}
       render()},
@@ -407,7 +407,7 @@ async function api(fn,args){
   const j=await post({token:getTok(),action:fn,args:args||[]});
   if(j.ok)return j.data;
   const e=new Error(j.error||'Onbekende fout');
-  if(j.code==='auth'){setTok('');e.auth=true;showLogin()}
+  if(j.code==='auth'){setTok('');try{localStorage.removeItem(CK)}catch(x){}e.auth=true;showLogin()}
   throw e}
 function showLogin(msg){$('login').classList.remove('hide');$('lerr').textContent=msg||'';setTimeout(()=>$('lcode').focus(),50)}
 async function doLogin(){
@@ -424,7 +424,29 @@ $('lbtn').onclick=doLogin;$('lcode').addEventListener('keydown',e=>{if(e.key==='
 function netState(){$('offline').classList.toggle('hide',navigator.onLine)}
 window.addEventListener('online',netState);window.addEventListener('offline',netState);netState();
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('service-worker.js').catch(()=>{}));
+
+/* ===== kleuren met voldoende contrast, bewaarde gegevens, bedragen die passen ===== */
+const lum=h=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4));return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+const darker=h=>'#'+[1,3,5].map(i=>Math.round(parseInt(h.slice(i,i+2),16)*.94).toString(16).padStart(2,'0')).join('');
+function safe(h){h=/^#[0-9a-fA-F]{6}$/.test(h||'')?h.toLowerCase():'#757575';for(let k=0;k<60&&1.05/(lum(h)+.05)<4.5;k++)h=darker(h);return h}
+function fixD(d){(d.categories||[]).forEach(c=>{c.color=safe(c.color)});return d}
+const CK='budget_cache';
+let gen=0;
+function saveCache(d){try{localStorage.setItem(CK,JSON.stringify(d))}catch(e){}}
+function loadCache(){try{const s=localStorage.getItem(CK);const d=s&&JSON.parse(s);return d&&d.entries?d:null}catch(e){return null}}
+function fitAmts(){document.querySelectorAll('.hero .two b').forEach(b=>{b.style.fontSize='';let s=parseFloat(getComputedStyle(b).fontSize);while(b.scrollWidth>b.clientWidth&&s>9){s-=.5;b.style.fontSize=s+'px'}})}
+window.addEventListener('resize',fitAmts);
+/* toont meteen de laatst opgeslagen gegevens en haalt op de achtergrond de nieuwste op */
+function refresh(){
+  const g=++gen;document.body.classList.add('busy');
+  api('getAll',[]).then(d=>{
+      document.body.classList.remove('busy');
+      if(g!==gen||syncing||!d||!d.entries)return;   /* ondertussen gesynchroniseerd: die gegevens zijn nieuwer */
+      saveCache(d);D=fixD(d);$('stale').classList.add('hide');
+      ops.forEach(o=>{try{LOCAL[o.fn](...o.args)}catch(e){}});render()},
+    e=>{document.body.classList.remove('busy');if(e&&e.auth)return;$('stale').classList.remove('hide')})}
 function start(){
   if(!CFG.API_URL||/PLAK_HIER/.test(CFG.API_URL)){showErr('De app is nog niet ingesteld: vul de Web-app-URL in js/config.js in.');return}
-  if(!getTok())showLogin();else load()}
+  if(!getTok()){showLogin();return}
+  const c=loadCache();if(c){D=fixD(c);render();refresh()}else load()}
 start();

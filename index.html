@@ -1,11 +1,12 @@
 <!DOCTYPE html>
 <html lang="nl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Budget</title>
-<meta name="theme-color" content="#5b5bf0">
+<title>Budget Book</title>
+<meta name="theme-color" content="#f4f5f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1017" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Budget">
+<meta name="apple-mobile-web-app-title" content="Budget Book">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -13,7 +14,8 @@
 </head><body>
 <div id="busy"></div>
 <div id="offline" class="hide">Je bent offline. Gegevens laden en synchroniseren kan pas weer met internet.</div>
-<div id="login" class="hide"><div class="lbox"><div class="lic">€</div><h2>Budget</h2><p>Voer de toegangscode in om verder te gaan.</p><input id="lcode" type="password" placeholder="Toegangscode" autocomplete="current-password"><button id="lbtn" type="button">Inloggen</button><p id="lerr"></p></div></div>
+<div id="stale" class="hide">Kon niet verversen: je ziet de laatst opgeslagen gegevens.</div>
+<div id="login" class="hide"><div class="lbox"><div class="lic">€</div><h2>Budget Book</h2><p>Voer de toegangscode in om verder te gaan.</p><input id="lcode" type="password" placeholder="Toegangscode" autocomplete="current-password"><button id="lbtn" type="button">Inloggen</button><p id="lerr"></p></div></div>
 <div class="wrap">
   <div class="top hide" id="top">
     <span id="stitle">Zoeken</span>
@@ -59,7 +61,7 @@
 <div id="scrim" onclick="closeForm()"></div>
 <div id="sheet"><div class="grab"></div>
   <div class="seg"><button id="t-Expense" onclick="setType('Expense')">Uitgave</button><button id="t-Income" onclick="setType('Income')">Inkomst</button><button id="t-Saving" onclick="setType('Saving')">Sparen</button></div>
-  <input id="amt" type="text" inputmode="decimal" placeholder="€ 0,00">
+  <div class="amtw"><span>€</span><input id="amt" type="text" inputmode="decimal" placeholder="0,00" autocomplete="off"></div>
   <span class="lbl">Categorie</span><div class="cdd"><button type="button" class="cbtn" id="catbtn" onclick="toggleCdd()"></button><div class="clist hide" id="catlist"></div></div>
   <span class="lbl">Titel</span><input class="f" id="title" placeholder="Bv. Colruyt">
   <span class="lbl">Datum</span><input class="f" id="date" type="date">
