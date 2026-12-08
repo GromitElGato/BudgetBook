@@ -7,6 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Budget Book">
+<script>try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -38,8 +39,8 @@
   </div>
 </div>
 <button class="fab" onclick="openForm()" aria-label="Nieuwe transactie">+</button>
-<button class="sync" id="sync" onclick="sync()" aria-label="Synchroniseren"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg></button>
-<div class="tabs"><button id="b-entries" class="on" onclick="tab('entries')">Transacties</button><button id="b-cats" onclick="tab('cats')">Categorieën</button><button id="b-report" onclick="tab('report')">Rapport</button></div>
+<button class="sync" id="sync" onclick="sync()" aria-label="Synchroniseren"><svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" stroke="currentColor" stroke-width="0.7" stroke-linejoin="round"><path d="M3.78 9.01 A8.75 8.75 0 0 1 18.19 5.81 L16.28 7.72 A6.05 6.05 0 0 0 6.31 9.93Z M19.71 4.29 L20.49 10.02 L14.76 9.24Z M20.22 14.99 A8.75 8.75 0 0 1 5.81 18.19 L7.72 16.28 A6.05 6.05 0 0 0 17.69 14.07Z M4.29 19.71 L3.51 13.98 L9.24 14.76Z"/></svg></button>
+<div class="tabs"><button id="b-entries" class="on" onclick="tab('entries')">Transacties</button><button id="b-cats" onclick="tab('cats')">Categorieën</button><button id="b-report" onclick="tab('report')">Rapport</button><button class="tbtn" id="b-theme" onclick="toggleTheme()" aria-label="Wissel tussen licht en donker"></button></div>
 
 <div id="vscrim" onclick="closeView()"></div>
 <div id="vsheet"><div class="grab"></div>
