@@ -15,8 +15,16 @@ window.KLEUREN = {
   'Sparen':          '#ffe000'
 };
 
-/* kleuren waaruit je in de app kunt kiezen */
-const PAL = ['#ff3b3b','#ff5c5c','#ff7a59','#ff8a00','#ffa51f','#ffc400','#ffe000','#d6ee22','#8fd921','#1fcc4b','#00d1b2',
-  '#00cfe8','#12b5ff','#2f8cff','#4d6bff','#8a5cff','#c84bff','#f043d6','#ff3d8b','#ff6fae','#ff8fa3',
-  /* diep */ '#0b4d3b','#4b5d16','#07505c','#14285a','#3d1a66','#6e1029','#9b2c0a',
-  /* wit, grijs, bruin, bijna zwart */ '#ffffff','#f3ead7','#b8bec9','#5d6470','#a9744f','#6b4226','#17191f'];
+/* kleuren waaruit je in de app kunt kiezen: 6 kolommen (licht naar donker) x 10 rijen (rood, oranje, geel, groen, cyaan, blauw, paars, roze, bruin, grijs) */
+const PAL = [
+  '#fd8e9c','#fd6774','#f9242e','#d30e25','#a10111','#5b0110',
+  '#feb47a','#fd8d37','#f26504','#d95a05','#af4001','#892b01',
+  '#fee268','#fed338','#e0a903','#c79503','#8e6b05','#6c5002',
+  '#9bf5a9','#69eb7d','#0ebf3b','#049a35','#025c1f','#013b13',
+  '#73f0ef','#21e7e8','#02cbcf','#01a4ab','#016b74','#01494f',
+  '#6fbefd','#2095fd','#056dee','#0355c7','#01398d','#001b4f',
+  '#be79f0','#a143e2','#761ab7','#5b0e86','#3f085a','#2a023d',
+  '#fc88d0','#f63eb1','#c40d81','#ac046b','#720147','#4c012d',
+  '#ddc1a7','#cea583','#ae7550','#8a5431','#582e1e','#361b0f',
+  '#cccbcc','#a2a1a2','#77767a','#606064','#38373d','#1d1d21'
+];
