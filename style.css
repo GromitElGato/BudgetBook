@@ -284,3 +284,8 @@ body{padding-top:0}
   box-shadow:0 4px 0 #3b3bb8,0 7px 12px #0003;transform:translateY(0);transition:transform .06s,box-shadow .06s,filter .06s;touch-action:manipulation}
 .dlbtn:active{transform:translateY(4px);box-shadow:0 0 0 #3b3bb8,inset 0 3px 8px #0006;filter:brightness(.88)}
 .busy .dlbtn{filter:brightness(.8);pointer-events:none}
+
+/* ===== ronde 19: onderbalk in hetzelfde paars als de systeembalken; gekozen knop wit ===== */
+.tabs{background:#5b5bf0;border-top:0}
+.tabs button{background:rgba(28,10,92,.38);color:#fff}
+.tabs button.on{background:#fff;color:#4a3fd6}

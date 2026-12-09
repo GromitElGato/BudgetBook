@@ -96,7 +96,7 @@ function donut(r){
 function cats(month){
   const b=rows(month.filter(isBel),'Expense'),e=rows(month.filter(isExp),'Expense'),i=rows(month.filter(x=>sgn(x)>0),'Income'),s=rows(month.filter(x=>typ(x)==='Saving'),'Saving');
   $('v-cats').innerHTML=`<div class="card"><h3>Uitgaven</h3>${donut(e)}</div><div class="card"><h3>Per categorie</h3>${e.html||'<div class="empty">—</div>'}</div>
-  ${b.tot?`<div class="card"><h3>Beleggingen</h3>${b.html}</div>`:''}${s.tot?`<div class="card"><h3>Gespaard</h3>${s.html}</div>`:''}${i.tot?`<div class="card"><h3>Inkomsten</h3>${i.html}</div>`:''}
+  ${b.tot?`<div class="card"><h3>Beleggingen</h3>${b.html}</div>`:''}${s.tot?`<div class="card"><h3>Spaargeld</h3>${s.html}</div>`:''}${i.tot?`<div class="card"><h3>Inkomsten</h3>${i.html}</div>`:''}
   <div class="card"><h3>Categorieën beheren</h3>${manage()}<button class="more" onclick="openCat()">+ Nieuwe categorie</button></div>`;
 }
 function manage(){
@@ -179,8 +179,8 @@ function report(){
   yr.forEach(e=>{const t=typ(e);if(svc(e)&&t!=='Saving')return;(t==='Income'?mi:t==='Saving'?ms:isBel(e)?mb:me)[+e.date.slice(5,7)-1]+=e.amount});
   const sum=a=>a.reduce((x,z)=>x+z,0),mx=Math.max(1,...mi,...me,...mb,...ms),ti=sum(mi),te=sum(me),ts=sum(ms),tb=sum(mb),ex=rows(yr.filter(isExp),'Expense');
   const line=(l,v,c,kl)=>`<div class="item" style="box-shadow:none;padding:6px 0;margin:0;background:none;cursor:default"><div class="t"><span>${l}</span></div><div class="val ${c}"${kl?` style="color:${kl}"`:''}>${v}</div></div>`;
-  $('v-report').innerHTML=`<div class="card"><h3>${y} in cijfers</h3>${line('Inkomsten',eur(ti),'pos')}${line('Uitgaven',eur(te),'neg')}${line('Beleggingen',eur(tb),'',cat(inv()).color)}${line('Gespaard',eur(ts),'sav')}<div class="qline"></div>${line('Beleggingsquote',ti?Math.round(tb/ti*100)+'%':'—','')}${line('Spaarquote',ti?Math.round(ts/ti*100)+'%':'—','')}</div>
-   <div class="card"><h3>Per maand</h3><div class="key"><span><em style="background:var(--pos)"></em>Inkomsten</span><span><em style="background:var(--neg)"></em>Uitgaven</span><span><em style="background:${cat(inv()).color}"></em>Belegd</span><span><em style="background:var(--acc)"></em>Gespaard</span></div><div class="bars">${mi.map((v,i)=>`<div><div class="pair"><i style="height:${v/mx*100}%;background:var(--pos)"></i><i style="height:${me[i]/mx*100}%;background:var(--neg)"></i><i style="height:${mb[i]/mx*100}%;background:${cat(inv()).color}"></i><i style="height:${ms[i]/mx*100}%;background:var(--acc)"></i></div><small>${MN[i][0].toUpperCase()}</small></div>`).join('')}</div></div>
+  $('v-report').innerHTML=`<div class="card"><h3>${y} in cijfers</h3>${line('Inkomsten',eur(ti),'pos')}${line('Uitgaven',eur(te),'neg')}${line('Beleggingen',eur(tb),'',cat(inv()).color)}${line('Spaargeld',eur(ts),'sav')}<div class="qline"></div>${line('Beleggingsquote',ti?Math.round(tb/ti*100)+'%':'—','')}${line('Spaarquote',ti?Math.round(ts/ti*100)+'%':'—','')}</div>
+   <div class="card"><h3>Per maand</h3><div class="key"><span><em style="background:var(--pos)"></em>Inkomsten</span><span><em style="background:var(--neg)"></em>Uitgaven</span><span><em style="background:${cat(inv()).color}"></em>Belegd</span><span><em style="background:var(--acc)"></em>Spaargeld</span></div><div class="bars">${mi.map((v,i)=>`<div><div class="pair"><i style="height:${v/mx*100}%;background:var(--pos)"></i><i style="height:${me[i]/mx*100}%;background:var(--neg)"></i><i style="height:${mb[i]/mx*100}%;background:${cat(inv()).color}"></i><i style="height:${ms[i]/mx*100}%;background:var(--acc)"></i></div><small>${MN[i][0].toUpperCase()}</small></div>`).join('')}</div></div>
    <div class="card"><h3>Uitgaven ${y}</h3>${donut(ex)}</div><div class="card"><h3>Per categorie</h3>${ex.html||'<div class="empty">—</div>'}</div>
    <div class="card"><h3>Back-up</h3><p class="sub">Download al je gegevens.</p>
    <div class="two2"><button class="dlbtn" onclick="exportAll('xlsx')">⬇ Excel</button><button class="dlbtn" onclick="exportAll('pdf')">⬇ PDF</button></div></div>
@@ -235,7 +235,7 @@ function drawChips(){const cs=forType(ftype),c0=cs.find(c=>c.name===fcat);
   const b=$('catbtn');b.textContent=c0?c0.name:'—';b.style.background=c0?c0.color:'#888';b.style.color=c0?ink(c0.color):'#fff';
   const sv=isSavCat(fcat)||keepSav===fcat&&!!fcat,bl=!sv&&ftype==='Expense'&&fcat===inv();
   $('savhint').classList.toggle('hide',!sv&&!bl);
-  $('savhint').textContent=bl?'Beleggingscategorie: telt als belegd, niet als uitgave.':'Spaarcategorie: telt als gespaard, niet als uitgave of inkomst.';
+  $('savhint').textContent=bl?'Beleggingscategorie: telt als belegd, niet als uitgave.':'Spaarcategorie: telt als spaargeld, niet als uitgave of inkomst.';
   $('catlist').innerHTML=cs.map((c,i)=>`<button type="button" class="${c.name===fcat?'on':''}" style="background:${c.color};color:${ink(c.color)}" onclick="pickCat(${i})">${esc(c.name)}</button>`).join('')}
 function toggleCdd(){const l=$('catlist');l.classList.toggle('hide');if(!l.classList.contains('hide'))l.scrollIntoView({block:'nearest'})}
 /* scherm rechtop vergrendelen waar de telefoon dat toelaat */
@@ -330,7 +330,7 @@ function exportXLSX(list,name,lines){return wrap(async()=>{
   XLSX.utils.book_append_sheet(wb,mkSheet([['Datum','Titel','Categorie','Soort','Bedrag','Herhalend'],...rows],[12,32,18,10,12,10],0,4,true),'Transacties');
   if(lines){
     const per={};list.forEach(e=>{const k=e.category+'|'+soort(e),p=per[k]=per[k]||{n:0,v:0,c:e.category,t:soort(e)};p.n++;p.v+=e.amount});
-    const aoa=[['Zoekopdracht'],...lines.map(x=>[x]),[],['Aantal transacties',list.length],['Inkomsten',t.inc],['Uitgaven',t.exp],['Beleggingen',t.bel],['Gespaard',t.sav],['Inkomsten min uitgaven',t.inc-t.exp],[],
+    const aoa=[['Zoekopdracht'],...lines.map(x=>[x]),[],['Aantal transacties',list.length],['Inkomsten',t.inc],['Uitgaven',t.exp],['Beleggingen',t.bel],['Spaargeld',t.sav],['Inkomsten min uitgaven',t.inc-t.exp],[],
       ['Categorie','Soort','Aantal','Totaal'],...Object.keys(per).sort().map(k=>[per[k].c,per[k].t,per[k].n,per[k].v])];
     const ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=[{wch:30},{wch:14},{wch:10},{wch:14}];XLSX.utils.book_append_sheet(wb,ws,'Samenvatting');
   }else{
@@ -350,7 +350,7 @@ function exportPDF(list,title,name,lines){return wrap(async()=>{
     columnStyles:{4:{halign:'right'}},margin:{left:40,right:40,bottom:40},
     didDrawPage:d=>{doc.setFontSize(8);doc.setTextColor(140);doc.text('Pagina '+d.pageNumber,555,822,{align:'right'})}});
   doc.autoTable({startY:doc.lastAutoTable.finalY+16,theme:'plain',tableWidth:240,margin:{left:315},
-    body:[['Inkomsten',num(t.inc)],['Uitgaven',num(t.exp)],['Beleggingen',num(t.bel)],['Gespaard',num(t.sav)],['Inkomsten min uitgaven',num(t.inc-t.exp)]],
+    body:[['Inkomsten',num(t.inc)],['Uitgaven',num(t.exp)],['Beleggingen',num(t.bel)],['Spaargeld',num(t.sav)],['Inkomsten min uitgaven',num(t.inc-t.exp)]],
     styles:{fontSize:10,fontStyle:'bold'},columnStyles:{1:{halign:'right'}}});
   dl(doc.output('blob'),name+'.pdf')})}
 
