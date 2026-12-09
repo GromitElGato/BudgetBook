@@ -1,6 +1,6 @@
 /* Cachet ALLEEN de statische app-bestanden van deze site. Gegevens (Apps Script), Google-login en export-bibliotheken
    zijn andere domeinen en worden nooit door deze service worker bewaard. */
-const CACHE = 'budget-static-v35';
+const CACHE = 'budget-static-v34';
 const FILES = ['./', 'index.html', 'style.css', 'js/app.js', 'js/config.js', 'js/kleuren.js', 'manifest.json',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())); });
