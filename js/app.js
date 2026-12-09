@@ -282,9 +282,9 @@ async function del(id){
 /* ---------- export (Excel + PDF) ---------- */
 const SRT={Income:'Inkomst',Saving:'Sparen',Expense:'Uitgave'};
 const H='https:'+'\x2f\x2f';
-/* [url, SRI-hash]. Vul de hash in (bv. 'sha384-...'): de browser weigert het script dan als het ook maar één teken afwijkt. */
-const LIBS={xlsx:[[H+'cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js','']],
-  pdf:[[H+'cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',''],[H+'cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js','']]};
+/* [url, SRI-hash]. De browser weigert het script dan als het ook maar één teken afwijkt. */
+const LIBS={xlsx:[[H+'cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js','sha512-r22gChDnGvBylk90+2e/ycr3RVrDi8DIOkIGNhJlKfuyQM4tIRAI062MaV8sfjQKYVGjOBaZBOA87z+IhZE9DA==']],
+  pdf:[[H+'cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js','sha512-qZvrmS2ekKPF2mSznTQsxqPgnpkI4DNTlrdUmTzrDgektczlKNRRhy5X5AAOnx5S09ydFYWWNSfcEqDTTHgtNA=='],[H+'cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js','sha512-2/YdOMV+YNpanLCF5MdQwaoFRVbTmrJ4u4EpqS/USXAQNUDgI5uwYi6J98WVtJKcfe1AbgerygzDFToxAlOGEQ==']]};
 const loaded={};
 const loadJs=([src,sri])=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.crossOrigin='anonymous';if(sri)s.integrity=sri;s.onload=ok;s.onerror=()=>ko(new Error('Kon de exportbibliotheek niet laden. Controleer je internetverbinding.'));document.head.appendChild(s)});
 async function need(k){if(loaded[k])return;for(const u of LIBS[k])await loadJs(u);loaded[k]=1}
