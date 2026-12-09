@@ -36,7 +36,7 @@ window.addEventListener('unhandledrejection',e=>showErr((e.reason&&e.reason.mess
 /* server */
 function call(fn,args,done){
   document.body.classList.add('busy');
-  api(fn,args).then(d=>{document.body.classList.remove('busy');if(!d||!d.entries){showErr('Geen gegevens ontvangen van de server (leeg antwoord).');return}saveCache(d);D=fixD(d);if(done)done();render()},
+  api(fn,args).then(d=>{document.body.classList.remove('busy');if(!d||!d.entries){showErr('Geen gegevens ontvangen van de server (leeg antwoord).');return}saveCache(d);D=fixD(d);applyPending();if(done)done();render()},
     e=>{document.body.classList.remove('busy');if(e&&e.auth)return;showErr(e&&e.message||String(e));alert(e&&e.message||e)})}
 function load(){call('getAll',[])}
 
@@ -387,10 +387,10 @@ function lSaveEntry(e,scope){
   const amount=Number(e.amount),freq=e.repeat==='none'?'':e.repeat,type=e.type;
   const c=D.categories.find(x=>x.name===e.category);
   if(!c)throw new Error('Categorie niet gevonden');
-  const newSeries=start=>{D.series.push({id:e.sid,title:e.title,category:e.category,amount,start,freq,end:'',skip:'',type});return e.sid};
+  const newSeries=start=>{D.series=D.series.filter(x=>x.id!==e.sid);D.series.push({id:e.sid,title:e.title,category:e.category,amount,start,freq,end:'',skip:'',type});return e.sid};
   if(!e.id){
     if(freq)newSeries(e.date);
-    else D.entries.push({id:e.newId,date:e.date,title:e.title,category:e.category,amount,type,seriesId:'',occ:''});
+    else putEntry({id:e.newId,date:e.date,title:e.title,category:e.category,amount,type,seriesId:'',occ:''});
   }else{
     const old=D.entries.find(x=>x.id===e.id);if(!old)throw new Error('Transactie niet gevonden');
     const base={id:old.id,date:e.date,title:e.title,category:e.category,amount,seriesId:old.seriesId||'',occ:old.occ||'',type};
@@ -412,7 +412,7 @@ function lDeleteEntry(id,scope){
 function lSaveCategory(c){
   const name=String(c.name||'').trim(),color=/^#[0-9a-fA-F]{6}$/.test(c.color)?c.color.toLowerCase():'#757575';
   if(!name)throw new Error('Geef een naam op');
-  if(!c.oldName){D.categories.push({name,type:'General',color});return}
+  if(!c.oldName){if(!D.categories.some(x=>x.name===name))D.categories.push({name,type:'General',color});return}
   const i=D.categories.findIndex(x=>x.name===c.oldName);if(i<0)throw new Error('Categorie niet gevonden');
   const isInv=c.oldName===inv(),type=D.categories[i].type;/* het type van een bestaande categorie blijft ongewijzigd */
   D.categories[i]={name,type,color};
@@ -423,12 +423,17 @@ function lDeleteCategory(name,moveTo){
   if(moveTo)recatL(name,moveTo);
   D.categories=D.categories.filter(x=>x.name!==name)}
 const LOCAL={saveEntry:lSaveEntry,deleteEntry:lDeleteEntry,saveCategory:lSaveCategory,deleteCategory:lDeleteCategory,reorderCategories:applyOrder};
-let ops=[],syncing=false,doneT=null;
+/* niet-gesynchroniseerde wijzigingen blijven bewaard op het toestel, ook als je de app sluit */
+const OPK='budget_ops';
+function loadOps(){try{const a=JSON.parse(localStorage.getItem(OPK)||'[]');return Array.isArray(a)?a.filter(o=>o&&typeof o.fn==='string'&&Array.isArray(o.args)):[]}catch(e){return[]}}
+function saveOps(){try{ops.length?localStorage.setItem(OPK,JSON.stringify(ops)):localStorage.removeItem(OPK)}catch(e){}}
+function applyPending(){ops.forEach(o=>{try{LOCAL[o.fn](...o.args)}catch(e){}})}
+let ops=loadOps(),syncing=false,doneT=null;
 function setSync(s){clearTimeout(doneT);$('sync').className='sync '+s}
 /* voert een wijziging meteen lokaal uit en bewaart ze om later door te sturen */
 function act(fn,args,done){
   try{LOCAL[fn](...args)}catch(e){alert(e.message||e);return}
-  ops.push({fn,args});if(!syncing)setSync('dirty');
+  ops.push({fn,args});saveOps();if(!syncing)setSync('dirty');
   if(done)done();render()}
 function sync(){
   if(syncing)return;syncing=true;const batch=ops.slice();
@@ -436,7 +441,7 @@ function sync(){
   api('syncOps',[batch.map(o=>({fn:o.fn,args:o.args}))]).then(d=>{
       syncing=false;document.body.classList.remove('busy');
       if(!d||!d.entries){syFail('geen gegevens ontvangen van de server.');return}
-      saveCache(d);gen++;D=fixD(d);ops=ops.slice(batch.length);
+      saveCache(d);gen++;D=fixD(d);ops=ops.slice(batch.length);saveOps();
       ops.forEach(o=>{try{LOCAL[o.fn](...o.args)}catch(e){}});   /* wijzigingen die tijdens het syncen gemaakt werden */
       if(ops.length)setSync('dirty');else{setSync('done');doneT=setTimeout(()=>setSync(''),2500)}
       render()},
@@ -444,8 +449,7 @@ function sync(){
 async function syFail(m){
   setSync(ops.length?'dirty':'');
   const r=await ask('Synchroniseren mislukt: '+m,[{label:'Opnieuw proberen',v:'retry',cls:'pri'},{label:'Mijn wijzigingen weggooien en herladen',v:'drop',cls:'dng'}]);
-  if(r==='retry')sync();else if(r==='drop'){ops=[];setSync('');load()}}
-window.addEventListener('beforeunload',e=>{if(ops.length){e.preventDefault();e.returnValue=''}});
+  if(r==='retry')sync();else if(r==='drop'){ops=[];saveOps();setSync('');load()}}
 
 /* ===== verbinding met Apps Script + toegangscode ===== */
 const CFG=window.CONFIG||{};
@@ -478,7 +482,7 @@ async function doLogin(){
 $('lbtn').onclick=doLogin;$('lcode').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
 async function logout(){
   if(ops.length&&!await ask('Je hebt nog niet-gesynchroniseerde wijzigingen. Die gaan verloren als je uitlogt.',[{label:'Toch uitloggen',v:'ok',cls:'dng'}]))return;
-  ops=[];setTok('');try{localStorage.removeItem(CK)}catch(e){}
+  ops=[];saveOps();setTok('');try{localStorage.removeItem(CK)}catch(e){}
   location.reload()}
 function netState(){$('offline').classList.toggle('hide',navigator.onLine)}
 window.addEventListener('online',netState);window.addEventListener('offline',netState);netState();
@@ -510,10 +514,11 @@ function refresh(){
       document.body.classList.remove('busy');
       if(g!==gen||syncing||!d||!d.entries)return;   /* ondertussen gesynchroniseerd: die gegevens zijn nieuwer */
       saveCache(d);D=fixD(d);$('stale').classList.add('hide');
-      ops.forEach(o=>{try{LOCAL[o.fn](...o.args)}catch(e){}});render()},
+      applyPending();render()},
     e=>{document.body.classList.remove('busy');if(e&&e.auth)return;$('stale').classList.remove('hide')})}
 function start(){
   if(!CFG.API_URL||/PLAK_HIER/.test(CFG.API_URL)){showErr('De app is nog niet ingesteld: vul de Web-app-URL in js/config.js in.');return}
   if(!getTok()){showLogin();return}
-  const c=loadCache();if(c){D=fixD(c);render();refresh()}else load()}
+  if(ops.length)setSync('dirty');
+  const c=loadCache();if(c){D=fixD(c);applyPending();render();refresh()}else load()}
 start();
