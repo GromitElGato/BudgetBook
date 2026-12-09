@@ -29,13 +29,14 @@
   <div id="v-entries"></div><div id="v-cats" class="hide"></div><div id="v-report" class="hide"></div>
   <div id="v-search" class="hide">
     <div class="card" style="margin-top:6px">
-      <input class="f" id="sq" placeholder="Zoek op onderwerp (deel van de titel)" oninput="S.q=this.value;runSearch(true)">
+      <input class="f" id="sq" placeholder="Zoek op onderwerp (deel van de titel)" autocomplete="off" autocapitalize="off" oninput="S.q=this.value;runSearch(true);showSug('sug-sq',this.value,'pickSearch')" onblur="hideSug('sug-sq')">
+      <div class="sug hide" id="sug-sq" onmousedown="event.preventDefault()"></div>
       <div class="two2"><div><label>Van</label><input class="f" id="sf" type="date" onchange="S.from=this.value;runSearch(true)"></div>
       <div><label>Tot en met</label><input class="f" id="st" type="date" onchange="S.to=this.value;runSearch(true)"></div></div>
       <span class="lbl">Categorieën (geen selectie = alle)</span><div class="chips" id="schips" style="margin-bottom:4px"></div>
       <button class="link" onclick="resetSearch()">Filters wissen</button>
       <span class="lbl" style="margin-top:6px">Download deze resultaten</span>
-      <div class="two2"><button class="more" style="margin:0" onclick="exportSearch('xlsx')">⬇ Excel</button><button class="more" style="margin:0" onclick="exportSearch('pdf')">⬇ PDF</button></div>
+      <div class="two2"><button class="dlbtn" onclick="exportSearch('xlsx')">⬇ Excel</button><button class="dlbtn" onclick="exportSearch('pdf')">⬇ PDF</button></div>
     </div>
     <div id="sres"></div>
   </div>
@@ -65,7 +66,8 @@
 <div id="sheet"><div class="grab"></div>
   <div class="seg"><button id="t-Expense" onclick="setType('Expense')">Uitgave</button><button id="t-Income" onclick="setType('Income')">Inkomst</button></div>
   <div class="amtw"><span>€</span><input id="amt" type="text" inputmode="decimal" placeholder="0,00" autocomplete="off"></div>
-  <span class="lbl">Titel</span><input class="f" id="title" placeholder="Bv. Colruyt">
+  <span class="lbl">Titel</span><input class="f" id="title" placeholder="Bv. Colruyt" autocomplete="off" oninput="showSug('sug-title',this.value,'pickTitle')" onblur="hideSug('sug-title')">
+  <div class="sug hide" id="sug-title" onmousedown="event.preventDefault()"></div>
   <span class="lbl">Categorie</span><div class="cdd"><button type="button" class="cbtn" id="catbtn" onclick="toggleCdd()"></button><div class="clist hide" id="catlist"></div></div>
   <div class="chint hide" id="savhint">Spaarcategorie: telt als gespaard, niet als uitgave of inkomst.</div>
   <span class="lbl">Datum</span><input class="f" id="date" type="date">

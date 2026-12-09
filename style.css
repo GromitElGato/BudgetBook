@@ -265,3 +265,22 @@ body{padding-top:0}
 
 /* ===== ronde 17: pijltjes lager (0,60 x letter) en op de hoogte van het midden van de hoofdletters ===== */
 .hero .mnav button#pv svg,.hero .mnav button#nx svg{height:calc(var(--mf) * .60);width:calc(var(--mf) * .36);transform:translateY(calc(var(--mf) * .03))}
+
+/* ===== ronde 18: naadloze balken, donkerdere vakjes, suggesties, echte downloadknoppen ===== */
+/* bovenkant van het paarse blok = exact de themakleur (#5b5bf0) van de statusbalk; daarna loopt het verloop naar beneden */
+.hero{background:linear-gradient(180deg,#5b5bf0 0%,#8b5cf6 100%)}
+/* kleine vakjes: veel donkerder paars voor betere leesbaarheid */
+.hero .two div{background:rgba(28,10,92,.55)}
+.hero .two small{opacity:1;color:#fff}
+/* suggesties onder titel- en zoekveld */
+.sug{margin:-2px 0 10px;background:var(--card);border:1px solid var(--navbd);border-radius:12px;overflow:hidden}
+.sug button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;color:var(--fg);padding:11px 14px;font-size:18px;font-weight:500}
+.sug button:last-child{border-bottom:0}
+.sug button b{font-weight:800}
+.sug button:active{background:var(--bg)}
+/* downloadknoppen: duidelijk een knop met reliëf die je echt indrukt */
+.two2:has(.dlbtn){padding-bottom:6px}
+.dlbtn{width:100%;padding:13px 8px;border:0;border-radius:12px;background:linear-gradient(180deg,#6b6bf6,#5b5bf0);color:#fff;font-size:17px;font-weight:800;
+  box-shadow:0 4px 0 #3b3bb8,0 7px 12px #0003;transform:translateY(0);transition:transform .06s,box-shadow .06s,filter .06s;touch-action:manipulation}
+.dlbtn:active{transform:translateY(4px);box-shadow:0 0 0 #3b3bb8,inset 0 3px 8px #0006;filter:brightness(.88)}
+.busy .dlbtn{filter:brightness(.8);pointer-events:none}

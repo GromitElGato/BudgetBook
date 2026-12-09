@@ -183,7 +183,7 @@ function report(){
    <div class="card"><h3>Per maand</h3><div class="key"><span><em style="background:var(--pos)"></em>Inkomsten</span><span><em style="background:var(--neg)"></em>Uitgaven</span><span><em style="background:${cat(inv()).color}"></em>Belegd</span><span><em style="background:var(--acc)"></em>Gespaard</span></div><div class="bars">${mi.map((v,i)=>`<div><div class="pair"><i style="height:${v/mx*100}%;background:var(--pos)"></i><i style="height:${me[i]/mx*100}%;background:var(--neg)"></i><i style="height:${mb[i]/mx*100}%;background:${cat(inv()).color}"></i><i style="height:${ms[i]/mx*100}%;background:var(--acc)"></i></div><small>${MN[i][0].toUpperCase()}</small></div>`).join('')}</div></div>
    <div class="card"><h3>Uitgaven ${y}</h3>${donut(ex)}</div><div class="card"><h3>Per categorie</h3>${ex.html||'<div class="empty">—</div>'}</div>
    <div class="card"><h3>Back-up</h3><p class="sub">Download al je gegevens.</p>
-   <div class="two2"><button class="more" style="margin:0" onclick="exportAll('xlsx')">⬇ Excel</button><button class="more" style="margin:0" onclick="exportAll('pdf')">⬇ PDF</button></div></div>
+   <div class="two2"><button class="dlbtn" onclick="exportAll('xlsx')">⬇ Excel</button><button class="dlbtn" onclick="exportAll('pdf')">⬇ PDF</button></div></div>
    <div class="card"><h3>Dit apparaat</h3><p class="sub">Wist je sessie en de opgeslagen gegevens van dit apparaat.</p><button class="more" style="margin:0" onclick="logout()">Uitloggen</button></div>`;
 }
 
@@ -191,7 +191,7 @@ function report(){
 function drawSChips(){$('schips').innerHTML=D.categories.map((c,i)=>{const on=S.cats.has(c.name);
   return`<button class="${on?'on':''}" style="${on?'background:'+c.color+';color:'+ink(c.color):''}" onclick="togS(${i})">${esc(c.name)}</button>`}).join('')}
 function togS(i){const n=D.categories[i].name;S.cats.has(n)?S.cats.delete(n):S.cats.add(n);drawSChips();runSearch(true)}
-function resetSearch(){S.q=S.from=S.to='';S.cats.clear();$('sq').value=$('sf').value=$('st').value='';drawSChips();runSearch(true)}
+function resetSearch(){S.q=S.from=S.to='';S.cats.clear();$('sq').value=$('sf').value=$('st').value='';hideSugNow('sug-sq');drawSChips();runSearch(true)}
 function filtered(){
   const q=norm(S.q.trim());
   return D.entries.filter(e=>(!q||norm(e.title).includes(q))&&(!S.from||e.date>=S.from)&&(!S.to||e.date<=S.to)&&(!S.cats.size||S.cats.has(e.category)))
@@ -204,6 +204,26 @@ function runSearch(reset){
   $('sres').innerHTML=`<div class="day">${r.length} ${r.length===1?'transactie':'transacties'} · netto ${eur(net)}</div>`+
     r.slice(0,lim).map(e=>item(e,true)).join('')+(r.length>lim?`<button class="more" onclick="lim+=200;runSearch()">Toon meer</button>`:'')+(r.length?'':'<div class="empty">Niets gevonden</div>');
 }
+
+/* suggesties: eerder gebruikte titels die beginnen met wat je typt (meest gebruikt eerst) */
+const SUG={};
+function titleSug(q){
+  const nq=norm(q.trim());if(!nq)return[];
+  const m=new Map();
+  D.entries.forEach(e=>{const t=String(e.title||'').trim();if(!t)return;const k=norm(t),o=m.get(k);
+    if(o){o.n++;if(e.date>o.d){o.d=e.date;o.t=t}}else m.set(k,{t,k,n:1,d:e.date})});
+  return[...m.values()].filter(o=>o.k.startsWith(nq)&&o.k!==nq).sort((a,b)=>b.n-a.n||b.d.localeCompare(a.d)).slice(0,4).map(o=>o.t);
+}
+function showSug(id,q,pick){
+  const box=$(id),l=titleSug(q),n=q.trim().length;SUG[id]=l;
+  if(!l.length){box.classList.add('hide');box.innerHTML='';return}
+  box.innerHTML=l.map((t,i)=>`<button type="button" onclick="${pick}(${i})"><b>${esc(t.slice(0,n))}</b>${esc(t.slice(n))}</button>`).join('');
+  box.classList.remove('hide');
+}
+function hideSugNow(id){const b=$(id);b.classList.add('hide');b.innerHTML='';SUG[id]=[]}
+function hideSug(id){setTimeout(()=>hideSugNow(id),200)}
+function pickTitle(i){const t=(SUG['sug-title']||[])[i];if(t==null)return;$('title').value=t;hideSugNow('sug-title')}
+function pickSearch(i){const t=(SUG['sug-sq']||[])[i];if(t==null)return;$('sq').value=t;S.q=t;hideSugNow('sug-sq');runSearch(true)}
 
 /* formulier: enkel Uitgave of Inkomst; een spaarcategorie maakt er vanzelf 'sparen' van */
 let keepSav='';/* oude 'sparen'-transactie in een gewone categorie: blijft sparen zolang de categorie niet wijzigt */
@@ -223,7 +243,7 @@ try{screen.orientation.lock('portrait').catch(()=>{})}catch(e){}
 function pickCat(i){fcat=forType(ftype)[i].name;$('catlist').classList.add('hide');drawChips()}
 function openForm(id,clone){
   editId=id&&!clone?id:null;$('catlist').classList.add('hide');const e=id?D.entries.find(x=>x.id===id):null;
-  keepSav='';
+  keepSav='';hideSugNow('sug-title');
   if(e){fcat=e.category;const t=typ(e);ftype=t==='Saving'?'Expense':t;if(t==='Saving'&&!isSavCat(fcat))keepSav=fcat}
   else{if(ftype==='Saving')ftype='Expense';if(isSavCat(fcat))fcat=''}
   setType(ftype);
