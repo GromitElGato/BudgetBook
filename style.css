@@ -288,4 +288,4 @@ body{padding-top:0}
 /* ===== ronde 19: onderbalk in hetzelfde paars als de systeembalken; gekozen knop wit ===== */
 .tabs{background:#5b5bf0;border-top:0}
 .tabs button{background:rgba(28,10,92,.38);color:#fff}
-.tabs button.on{background:#fff;color:#4a3fd6}
+.tabs button.on{background:#dcd9ff;color:#3a2fb8;box-shadow:0 2px 8px rgba(28,10,92,.35)}
