@@ -145,7 +145,7 @@ document.addEventListener('pointermove',e=>{
 document.addEventListener('touchmove',e=>{if(dr&&dr.on)e.preventDefault()},{passive:false});
 document.addEventListener('click',e=>{if(sup){e.stopPropagation();e.preventDefault();sup=false}},true);
 $('v-cats').addEventListener('contextmenu',e=>{if(e.target.closest('.citem'))e.preventDefault()});
-let cOld=null,cColor='#5b5bf0';
+let cOld=null,cColor='#000080';
 function openCat(i){
   const c=i===undefined?null:D.categories[i];cOld=c?c.name:null;cColor=c?safe(c.color):PAL[Math.floor(Math.random()*PAL.length)];
   $('ctitle').textContent=c?'Categorie bewerken':'Nieuwe categorie';$('cname').value=c?c.name:'';
