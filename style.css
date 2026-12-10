@@ -293,7 +293,6 @@ body{padding-top:0}
 
 /* meerdere transacties selecteren */
 .item{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.seltools{text-align:right;margin:0 4px 2px}.seltools .link{font-weight:700}
 .selmode .tabs,.selmode .fab,.selmode .sync{display:none}
 .selmode .item::before{content:'';flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--mut);box-sizing:border-box;color:#fff;font-size:14px;font-weight:800;line-height:18px;text-align:center}
 .selmode .item.sel::before{content:'✓';background:var(--acc);border-color:var(--acc)}
@@ -305,3 +304,6 @@ body{padding-top:0}
 #selbar button{border:0;border-radius:10px;padding:10px 14px;font-weight:700;font-size:15px;background:rgba(28,10,92,.38);color:#fff}
 #selbar button.go{background:#dcd9ff;color:#3a2fb8}
 #selbar .x{padding:10px 12px}#selcnt{flex:1;font-weight:700}
+#selbar button{white-space:nowrap;padding:10px 11px;font-size:14px}
+#selbar .x{padding:10px 12px}
+@media(max-width:400px){#selcnt small{display:none}}

@@ -29,10 +29,9 @@ let selMode=false;const sel=new Set();
 function selReset(){selMode=false;sel.clear();document.body.classList.remove('selmode')}
 function selStart(){selMode=true;sel.clear();document.body.classList.add('selmode');updateSelBar();render()}
 function selStop(){selReset();render()}
-function updateSelBar(){$('selcnt').textContent=sel.size+' geselecteerd'}
+function updateSelBar(){$('selcnt').innerHTML='<b>'+sel.size+'</b><small> geselecteerd</small>'}
 function toggleSel(id,on){const add=on===undefined?!sel.has(id):on;add?sel.add(id):sel.delete(id);
   document.querySelectorAll('.item[data-id]').forEach(el=>{if(el.dataset.id===id)el.classList.toggle('sel',add)});updateSelBar()}
-const selTools=()=>`<div class="seltools"><button class="link" onclick="selStart()">Selecteren</button></div>`;
 function selAll(){
   const ids=view==='search'?filtered().map(e=>e.id):D.entries.filter(e=>e.date.startsWith(key(cur))).map(e=>e.id);
   const all=ids.length&&ids.every(i=>sel.has(i));ids.forEach(i=>all?sel.delete(i):sel.add(i));updateSelBar();render()}
@@ -115,7 +114,7 @@ function entries(month){
     const net=rec.reduce((s,e)=>s+sgn(e)*e.amount,0);
     h+=`<div class="rhead"><span>Herhalende kosten</span><b class="${net>0?'pos':net<0?'neg':''}">${net<0?'−':net>0?'+':''}${eur(Math.abs(net))}</b></div>`+[...rec].sort((x,y)=>(x.category===inv())-(y.category===inv())).map(e=>item(e,true)).join('');/* beleggen onderaan */
   }
-  $('v-entries').innerHTML=h?(selMode?'':selTools())+h:'<div class="empty">Nog geen transacties deze maand</div>';
+  $('v-entries').innerHTML=h||'<div class="empty">Nog geen transacties deze maand</div>';
 }
 function rows(l,type){
   const m=sums(l),cs=D.categories.filter(c=>m[c.name]).sort((a,b)=>m[b.name]-m[a.name]),tot=cs.reduce((s,c)=>s+m[c.name],0);
@@ -218,7 +217,7 @@ function report(){
    <div class="card"><h3>Uitgaven ${y}</h3>${donut(ex)}</div><div class="card"><h3>Per categorie</h3>${ex.html||'<div class="empty">—</div>'}</div>
    <div class="card"><h3>Back-up</h3><p class="sub">Download al je gegevens.</p>
    <div class="two2"><button class="dlbtn" onclick="exportAll('xlsx',this)">⬇ Excel</button><button class="dlbtn" onclick="exportAll('pdf',this)">⬇ PDF</button></div></div>
-   <div class="card"><h3>Dit apparaat</h3><p class="sub">Wist je sessie en de opgeslagen gegevens van dit apparaat.</p><button class="more" style="margin:0" onclick="logout()">Uitloggen</button></div>`;
+   <div class="card"><h3>Dit apparaat</h3><p class="sub">Wist je sessie en de opgeslagen gegevens van dit apparaat.</p><div class="two2" style="grid-template-columns:1fr"><button class="dlbtn" onclick="logout()">Uitloggen</button></div></div>`;
 }
 
 /* zoeken: titel, datumbereik en categorieën, apart of gecombineerd */
@@ -236,7 +235,7 @@ function runSearch(reset){
   const r=filtered();
   if(selMode&&reset===true){const ok=new Set(r.map(e=>e.id));[...sel].forEach(i=>ok.has(i)||sel.delete(i));updateSelBar()}
   const net=r.reduce((s,e)=>s+sgn(e)*e.amount,0);
-  $('sres').innerHTML=(r.length&&!selMode?selTools():'')+`<div class="day">${r.length} ${r.length===1?'transactie':'transacties'} · netto ${eur(net)}</div>`+
+  $('sres').innerHTML=`<div class="day">${r.length} ${r.length===1?'transactie':'transacties'} · netto ${eur(net)}</div>`+
     r.slice(0,lim).map(e=>item(e,true)).join('')+(r.length>lim?`<button class="more" onclick="lim+=200;runSearch()">Toon meer</button>`:'')+(r.length?'':'<div class="empty">Niets gevonden</div>');
 }
 
