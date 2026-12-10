@@ -24,10 +24,44 @@ const dot=n=>`<div class="dot" style="background:${cat(n).color};color:${ink(cat
 const typ=e=>svc(e)?'Saving':(e.type||cat(e.category).type);/* alles in een spaarcategorie is spaargeld; anders staat het type op de transactie */
 const vc=e=>({Income:'pos',Saving:'sav'}[typ(e)]||'neg');
 const sums=l=>{const m={};l.forEach(e=>m[e.category]=(m[e.category]||0)+e.amount);return m};
-const item=(e,sd)=>`<div class="item" data-id="${esc(e.id)}">${dot(e.category)}<div class="t"><b>${esc(e.title)}${e.seriesId?' <span class="rep">↻</span>':''}</b><span>${sd?esc(fmt(e.date))+' · ':''}${esc(e.category)}</span></div><div class="val ${vc(e)}">${typ(e)==='Income'?'+':typ(e)==='Saving'?'':'−'}${eur(e.amount)}</div></div>`;
+/* ---------- meerdere transacties selecteren ---------- */
+let selMode=false;const sel=new Set();
+function selReset(){selMode=false;sel.clear();document.body.classList.remove('selmode')}
+function selStart(){selMode=true;sel.clear();document.body.classList.add('selmode');updateSelBar();render()}
+function selStop(){selReset();render()}
+function updateSelBar(){$('selcnt').textContent=sel.size+' geselecteerd'}
+function toggleSel(id,on){const add=on===undefined?!sel.has(id):on;add?sel.add(id):sel.delete(id);
+  document.querySelectorAll('.item[data-id]').forEach(el=>{if(el.dataset.id===id)el.classList.toggle('sel',add)});updateSelBar()}
+const selTools=()=>`<div class="seltools"><button class="link" onclick="selStart()">Selecteren</button></div>`;
+function selAll(){
+  const ids=view==='search'?filtered().map(e=>e.id):D.entries.filter(e=>e.date.startsWith(key(cur))).map(e=>e.id);
+  const all=ids.length&&ids.every(i=>sel.has(i));ids.forEach(i=>all?sel.delete(i):sel.add(i));updateSelBar();render()}
+/* categorie van alle geselecteerde transacties wijzigen (elke transactie wordt een gewone wijziging in de wachtrij) */
+async function selCat(){
+  const list=[...sel].map(id=>D.entries.find(e=>e.id===id)).filter(Boolean);
+  if(!list.length){alert('Selecteer eerst een of meer transacties');return}
+  const name=await ask(`${list.length} ${list.length===1?'transactie':'transacties'}: kies de nieuwe categorie`,forType().map(c=>({label:c.name,v:c.name,bg:c.color,fg:ink(c.color)})));
+  if(!name)return;
+  const todo=list.filter(e=>e.category!==name);
+  if(!todo.length){alert('Alle geselecteerde transacties staan al in deze categorie');return}
+  const rec=todo.filter(e=>e.seriesId).length;
+  const ok=await ask(`${todo.length} ${todo.length===1?'transactie':'transacties'} verplaatsen naar “${name}”?${rec?' Bij herhalende transacties geldt dit enkel voor de gekozen keer.':''}`,[{label:'Ja, verplaats',v:1,cls:'pri'}]);
+  if(!ok)return;
+  const toSav=isSavCat(name);
+  actMany(todo.map(e=>{let t=e.type||typ(e);if(toSav)t='Saving';else if(t==='Saving'&&isSavCat(e.category))t='Expense';
+    return['saveEntry',[{id:e.id,title:e.title,category:name,type:t,amount:e.amount,date:e.date,repeat:'none',sid:uid(),newId:uid()},'one']]}),selStop)}
+const item=(e,sd)=>`<div class="item${selMode&&sel.has(e.id)?' sel':''}" data-id="${esc(e.id)}">${dot(e.category)}<div class="t"><b>${esc(e.title)}${e.seriesId?' <span class="rep">↻</span>':''}</b><span>${sd?esc(fmt(e.date))+' · ':''}${esc(e.category)}</span></div><div class="val ${vc(e)}">${typ(e)==='Income'?'+':typ(e)==='Saving'?'':'−'}${eur(e.amount)}</div></div>`;
 
 /* tik op een transactie (geen inline onclick met data uit de sheet) */
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.item[data-id]');if(t)viewEntry(t.dataset.id)});
+let lpT=null,heldItem=false,lpX=0,lpY=0;/* lang indrukken op een transactie start het selecteren */
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.item[data-id]');if(!t)return;
+  if(heldItem){heldItem=false;return}
+  if(selMode)toggleSel(t.dataset.id);else viewEntry(t.dataset.id)});
+document.addEventListener('pointerdown',e=>{const t=e.target.closest&&e.target.closest('.item[data-id]');if(!t||e.button>0)return;
+  heldItem=false;clearTimeout(lpT);lpX=e.clientX;lpY=e.clientY;const id=t.dataset.id;
+  lpT=setTimeout(()=>{heldItem=true;if(navigator.vibrate)navigator.vibrate(12);if(!selMode)selStart();toggleSel(id,true)},500)});
+['pointerup','pointercancel'].forEach(v=>document.addEventListener(v,()=>clearTimeout(lpT)));
+document.addEventListener('pointermove',e=>{if(lpT&&(Math.abs(e.clientX-lpX)>10||Math.abs(e.clientY-lpY)>10))clearTimeout(lpT)});
 
 /* fouten zichtbaar tonen (anders blijft het scherm gewoon leeg) */
 function showErr(m){const b=$('v-entries');if(b)b.innerHTML='<div class="card" style="color:var(--neg);word-break:break-word"><b>Er ging iets mis</b><br>'+esc(m)+'</div>'}
@@ -49,14 +83,14 @@ const atFirst=()=>view==='report'?ry<=+firstDate().slice(0,4):key(cur)<=firstDat
 function goFirst(){const[y,m]=firstDate().split('-').map(Number);if(view==='report')ry=y;else cur=new Date(y,m-1,1);render()}
 function mv(n){if(n>0&&atNow()||n<0&&atFirst())return;if(view==='report')ry+=n;else cur=new Date(cur.getFullYear(),cur.getMonth()+n,1);render()}
 function goNow(){const d=new Date();if(view==='report')ry=d.getFullYear();else cur=new Date(d.getFullYear(),d.getMonth(),1);render()}
-function tab(t){if(t==='report'&&view!=='report')ry=cur.getFullYear();view=t;show()}
+function tab(t){selReset();if(t==='report'&&view!=='report')ry=cur.getFullYear();view=t;show()}
 /* pijl lang indrukken: links naar de oudste gegevens, rechts terug naar nu */
 [['pv',goFirst],['nx',goNow]].forEach(([id,go])=>{const b=$(id);let t=null,held=false;const stop=()=>clearTimeout(t);
   b.addEventListener('pointerdown',()=>{held=false;stop();if(b.disabled)return;t=setTimeout(()=>{held=true;if(navigator.vibrate)navigator.vibrate(12);go()},500)});
   ['pointerup','pointerleave','pointercancel'].forEach(v=>b.addEventListener(v,stop));
   b.addEventListener('click',e=>{if(held){held=false;e.stopImmediatePropagation();e.preventDefault()}},true);
   b.addEventListener('contextmenu',e=>e.preventDefault())});
-function toggleSearch(){if(view==='search'){view=lastView}else{lastView=view;view='search';drawSChips()}show()}
+function toggleSearch(){selReset();if(view==='search'){view=lastView}else{lastView=view;view='search';drawSChips()}show()}
 function show(){
   ['entries','cats','report','search'].forEach(x=>$('v-'+x).classList.toggle('hide',x!==view));
   ['entries','cats','report'].forEach(x=>$('b-'+x).classList.toggle('on',x===view));
@@ -81,7 +115,7 @@ function entries(month){
     const net=rec.reduce((s,e)=>s+sgn(e)*e.amount,0);
     h+=`<div class="rhead"><span>Herhalende kosten</span><b class="${net>0?'pos':net<0?'neg':''}">${net<0?'−':net>0?'+':''}${eur(Math.abs(net))}</b></div>`+[...rec].sort((x,y)=>(x.category===inv())-(y.category===inv())).map(e=>item(e,true)).join('');/* beleggen onderaan */
   }
-  $('v-entries').innerHTML=h||'<div class="empty">Nog geen transacties deze maand</div>';
+  $('v-entries').innerHTML=h?(selMode?'':selTools())+h:'<div class="empty">Nog geen transacties deze maand</div>';
 }
 function rows(l,type){
   const m=sums(l),cs=D.categories.filter(c=>m[c.name]).sort((a,b)=>m[b.name]-m[a.name]),tot=cs.reduce((s,c)=>s+m[c.name],0);
@@ -183,7 +217,7 @@ function report(){
    <div class="card"><h3>Per maand</h3><div class="key"><span><em style="background:var(--pos)"></em>Inkomsten</span><span><em style="background:var(--neg)"></em>Uitgaven</span><span><em style="background:${cat(inv()).color}"></em>Belegd</span><span><em style="background:var(--acc)"></em>Spaargeld</span></div><div class="bars">${mi.map((v,i)=>`<div><div class="pair"><i style="height:${v/mx*100}%;background:var(--pos)"></i><i style="height:${me[i]/mx*100}%;background:var(--neg)"></i><i style="height:${mb[i]/mx*100}%;background:${cat(inv()).color}"></i><i style="height:${ms[i]/mx*100}%;background:var(--acc)"></i></div><small>${MN[i][0].toUpperCase()}</small></div>`).join('')}</div></div>
    <div class="card"><h3>Uitgaven ${y}</h3>${donut(ex)}</div><div class="card"><h3>Per categorie</h3>${ex.html||'<div class="empty">—</div>'}</div>
    <div class="card"><h3>Back-up</h3><p class="sub">Download al je gegevens.</p>
-   <div class="two2"><button class="dlbtn" onclick="exportAll('xlsx')">⬇ Excel</button><button class="dlbtn" onclick="exportAll('pdf')">⬇ PDF</button></div></div>
+   <div class="two2"><button class="dlbtn" onclick="exportAll('xlsx',this)">⬇ Excel</button><button class="dlbtn" onclick="exportAll('pdf',this)">⬇ PDF</button></div></div>
    <div class="card"><h3>Dit apparaat</h3><p class="sub">Wist je sessie en de opgeslagen gegevens van dit apparaat.</p><button class="more" style="margin:0" onclick="logout()">Uitloggen</button></div>`;
 }
 
@@ -200,8 +234,9 @@ function filtered(){
 function runSearch(reset){
   if(reset===true)lim=200;
   const r=filtered();
+  if(selMode&&reset===true){const ok=new Set(r.map(e=>e.id));[...sel].forEach(i=>ok.has(i)||sel.delete(i));updateSelBar()}
   const net=r.reduce((s,e)=>s+sgn(e)*e.amount,0);
-  $('sres').innerHTML=`<div class="day">${r.length} ${r.length===1?'transactie':'transacties'} · netto ${eur(net)}</div>`+
+  $('sres').innerHTML=(r.length&&!selMode?selTools():'')+`<div class="day">${r.length} ${r.length===1?'transactie':'transacties'} · netto ${eur(net)}</div>`+
     r.slice(0,lim).map(e=>item(e,true)).join('')+(r.length>lim?`<button class="more" onclick="lim+=200;runSearch()">Toon meer</button>`:'')+(r.length?'':'<div class="empty">Niets gevonden</div>');
 }
 
@@ -276,7 +311,7 @@ function vClone(){const id=viewId;closeView();openForm(id,true)}
 function vDel(){del(viewId)}
 function ask(title,opts){return new Promise(res=>{
   $('askT').textContent=title;const b=$('askB');b.innerHTML='';
-  [...opts,{label:'Annuleer',v:null,cls:'ghost'}].forEach(o=>{const x=document.createElement('button');x.textContent=o.label;x.className=o.cls||'';
+  [...opts,{label:'Annuleer',v:null,cls:'ghost'}].forEach(o=>{const x=document.createElement('button');x.textContent=o.label;x.className=o.cls||'';if(o.bg){x.style.background=o.bg;x.style.color=o.fg}
     x.onclick=()=>{document.body.classList.remove('asking');res(o.v)};b.appendChild(x)});
   document.body.classList.add('asking')})}
 const inSeries=id=>{const e=D.entries.find(x=>x.id===id);return e&&e.seriesId};
@@ -309,7 +344,8 @@ const loaded={};
 const loadJs=([src,sri])=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.crossOrigin='anonymous';if(sri)s.integrity=sri;s.onload=ok;s.onerror=()=>ko(new Error('Kon de exportbibliotheek niet laden. Controleer je internetverbinding.'));document.head.appendChild(s)});
 async function need(k){if(loaded[k])return;for(const u of LIBS[k])await loadJs(u);loaded[k]=1}
 const server=(fn,...a)=>api(fn,a);
-async function wrap(f){document.body.classList.add('busy');try{await f()}catch(e){alert(e.message||e)}finally{document.body.classList.remove('busy')}}
+let dlBtn=null;   /* de knop die is ingedrukt: alleen die toont dat hij bezig is */
+async function wrap(f){const b=dlBtn;dlBtn=null;if(b)b.classList.add('dlbusy');document.body.classList.add('busy');try{await f()}catch(e){alert(e.message||e)}finally{document.body.classList.remove('busy');if(b)b.classList.remove('dlbusy')}}
 const num=n=>n.toLocaleString('nl-BE',{minimumFractionDigits:2,maximumFractionDigits:2});
 const dt=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(Date.UTC(y,m-1,d,12))};
 function totals(l){const t={inc:0,exp:0,bel:0,sav:0};l.forEach(e=>{const k=typ(e);if(svc(e)&&k!=='Saving')return;if(k==='Income')t.inc+=e.amount;else if(k==='Saving')t.sav+=e.amount;else if(isBel(e))t.bel+=e.amount;else t.exp+=e.amount});return t}
@@ -354,12 +390,12 @@ function exportPDF(list,title,name,lines){return wrap(async()=>{
     styles:{fontSize:10,fontStyle:'bold'},columnStyles:{1:{halign:'right'}}});
   dl(doc.output('blob'),name+'.pdf')})}
 
-function exportSearch(k){
-  const l=filtered();if(!l.length){alert('Geen resultaten om te downloaden');return}
+function exportSearch(k,b){
+  dlBtn=b||null;const l=filtered();if(!l.length){dlBtn=null;alert('Geen resultaten om te downloaden');return}
   const n='budget-zoekresultaat-'+todayStr();
   k==='xlsx'?exportXLSX(l,n,filterLines()):exportPDF(l,'Zoekresultaat',n,filterLines())}
-function exportAll(k){
-  const l=[...D.entries].sort((a,b)=>a.date.localeCompare(b.date)),n='budget-back-up-'+todayStr();
+function exportAll(k,b){
+  dlBtn=b||null;const l=[...D.entries].sort((a,b)=>a.date.localeCompare(b.date)),n='budget-back-up-'+todayStr();
   k==='xlsx'?exportXLSX(l,n,null):exportPDF(l,'Back-up: alle transacties',n,['Alle transacties'])}
 
 /* ---------- lokaal werken + handmatig synchroniseren ---------- */
@@ -435,6 +471,12 @@ function act(fn,args,done){
   try{LOCAL[fn](...args)}catch(e){alert(e.message||e);return}
   ops.push({fn,args});saveOps();if(!syncing)setSync('dirty');
   if(done)done();render()}
+/* meerdere wijzigingen in één keer: één keer bewaren en tekenen (sneller dan act() per wijziging) */
+function actMany(list,done){
+  const okOps=[];
+  try{for(const[fn,args]of list){LOCAL[fn](...args);okOps.push({fn,args})}}catch(e){alert(e.message||e)}
+  if(okOps.length){ops.push(...okOps);saveOps();if(!syncing)setSync('dirty')}
+  if(done)done();else render()}
 /* stuurt de wachtrij in porties van SYNC_CHUNK wijzigingen door: elke aanroep blijft kort, en wat al gelukt is blijft bewaard als een latere portie mislukt */
 const SYNC_CHUNK=10;
 function sync(){

@@ -150,8 +150,8 @@ function ensureSchemaRun_() {
 
 /* per aanvraag onthouden welke tabbladen al gelezen zijn (voorkomt dubbel inlezen van ~6000 rijen).
    Elke schrijfactie wist alleen het tabblad dat ze wijzigt; clearRC_() zonder naam wist alles. */
-let RC_ = {};
-function clearRC_(n) { if (n) delete RC_[n]; else RC_ = {}; }
+let RC_ = {}, IDS_ = {};   // RC_ = gelezen rijen per tabblad, IDS_ = kolom met id's (om een rij snel terug te vinden)
+function clearRC_(n) { if (n) { delete RC_[n]; delete IDS_[n]; } else { RC_ = {}; IDS_ = {}; } }
 function read_(name) {
   if (!RC_[name]) RC_[name] = readRaw_(name);
   return RC_[name].map(o => Object.assign({}, o));
@@ -165,11 +165,16 @@ function readRaw_(name) {
     return o;
   });
 }
-function save_(name, obj) { // update op id, of voeg toe
+function save_(name, obj) { // update op id, of voeg toe; de cache wordt bijgewerkt (niet gewist), zodat 200 wijzigingen niet 200 keer alles opnieuw inlezen
   const sh = sheet_(name), h = name === 'Entries' ? E_H : R_H, row = h.map(k => obj[k] ?? '');
-  const ids = sh.getRange(1, 1, sh.getLastRow(), 1).getValues().flat(), i = ids.indexOf(obj.id);
-  if (i > 0) sh.getRange(i + 1, 1, 1, h.length).setValues([row]); else sh.appendRow(row);
-  clearRC_(name);
+  const ids = IDS_[name] || (IDS_[name] = sh.getRange(1, 1, sh.getLastRow(), 1).getValues().flat()), i = ids.indexOf(obj.id);
+  if (i > 0) sh.getRange(i + 1, 1, 1, h.length).setValues([row]); else { sh.appendRow(row); ids.push(obj.id); }
+  if (RC_[name]) {
+    const o = Object.fromEntries(h.map((k, j) => [k, row[j]]));
+    if ('skip' in o) o.skip = String(o.skip || '');
+    const k = RC_[name].findIndex(x => x.id === obj.id);
+    if (k >= 0) RC_[name][k] = o; else RC_[name].push(o);
+  }
 }
 /* verwijdert alle rijen die aan pred voldoen; aaneengesloten rijen gaan in één keer weg (veel sneller dan rij voor rij) */
 function del_(name, pred) {

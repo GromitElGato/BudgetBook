@@ -279,13 +279,29 @@ body{padding-top:0}
 .sug button b{font-weight:800}
 .sug button:active{background:var(--bg)}
 /* downloadknoppen: duidelijk een knop met reliëf die je echt indrukt */
-.two2:has(.dlbtn){padding-bottom:6px}
-.dlbtn{width:100%;padding:13px 8px;border:0;border-radius:12px;background:linear-gradient(180deg,#6b6bf6,#5b5bf0);color:#fff;font-size:17px;font-weight:800;
-  box-shadow:0 4px 0 #3b3bb8,0 7px 12px #0003;transform:translateY(0);transition:transform .06s,box-shadow .06s,filter .06s;touch-action:manipulation}
-.dlbtn:active{transform:translateY(4px);box-shadow:0 0 0 #3b3bb8,inset 0 3px 8px #0006;filter:brightness(.88)}
-.busy .dlbtn{filter:brightness(.8);pointer-events:none}
+.two2:has(.dlbtn){padding-bottom:3px}
+.dlbtn{width:100%;padding:8px 8px;border:0;border-radius:10px;background:linear-gradient(180deg,#6b6bf6,#5b5bf0);color:#fff;font-size:14px;font-weight:700;
+  box-shadow:0 2px 0 #3b3bb8,0 4px 8px #0002;transform:translateY(0);transition:transform .06s,box-shadow .06s,filter .06s;touch-action:manipulation}
+.dlbtn:active{transform:translateY(2px);box-shadow:0 0 0 #3b3bb8,inset 0 2px 5px #0006;filter:brightness(.88)}
+.dlbtn.dlbusy{filter:brightness(.8)}
+.two2:has(.dlbusy) .dlbtn{pointer-events:none}   /* tijdens een download kun je geen tweede starten, maar enkel de ingedrukte knop wordt donker */
 
 /* ===== ronde 19: onderbalk in hetzelfde paars als de systeembalken; gekozen knop wit ===== */
 .tabs{background:#5b5bf0;border-top:0}
 .tabs button{background:rgba(28,10,92,.38);color:#fff}
 .tabs button.on{background:#dcd9ff;color:#3a2fb8;box-shadow:0 2px 8px rgba(28,10,92,.35)}
+
+/* meerdere transacties selecteren */
+.item{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.seltools{text-align:right;margin:0 4px 2px}.seltools .link{font-weight:700}
+.selmode .tabs,.selmode .fab,.selmode .sync{display:none}
+.selmode .item::before{content:'';flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--mut);box-sizing:border-box;color:#fff;font-size:14px;font-weight:800;line-height:18px;text-align:center}
+.selmode .item.sel::before{content:'✓';background:var(--acc);border-color:var(--acc)}
+.item.sel{box-shadow:0 0 0 2px var(--acc)}
+#v-entries .item.sel,#sres .item.sel{border-color:var(--acc);background:#ecebff}
+@media(prefers-color-scheme:dark){#v-entries .item.sel,#sres .item.sel{background:#2f3566}}
+#selbar{display:none;position:fixed;left:0;right:0;bottom:0;align-items:center;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#5b5bf0;color:#fff;z-index:8}
+.selmode #selbar{display:flex}
+#selbar button{border:0;border-radius:10px;padding:10px 14px;font-weight:700;font-size:15px;background:rgba(28,10,92,.38);color:#fff}
+#selbar button.go{background:#dcd9ff;color:#3a2fb8}
+#selbar .x{padding:10px 12px}#selcnt{flex:1;font-weight:700}
