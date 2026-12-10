@@ -435,17 +435,23 @@ function act(fn,args,done){
   try{LOCAL[fn](...args)}catch(e){alert(e.message||e);return}
   ops.push({fn,args});saveOps();if(!syncing)setSync('dirty');
   if(done)done();render()}
+/* stuurt de wachtrij in porties van SYNC_CHUNK wijzigingen door: elke aanroep blijft kort, en wat al gelukt is blijft bewaard als een latere portie mislukt */
+const SYNC_CHUNK=10;
 function sync(){
-  if(syncing)return;syncing=true;const batch=ops.slice();
+  if(syncing)return;syncing=true;
   setSync('done spin');document.body.classList.add('busy');
-  api('syncOps',[batch.map(o=>({fn:o.fn,args:o.args}))]).then(d=>{
-      syncing=false;document.body.classList.remove('busy');
-      if(!d||!d.entries){syFail('geen gegevens ontvangen van de server.');return}
-      saveCache(d);gen++;D=fixD(d);ops=ops.slice(batch.length);saveOps();
-      ops.forEach(o=>{try{LOCAL[o.fn](...o.args)}catch(e){}});   /* wijzigingen die tijdens het syncen gemaakt werden */
-      if(ops.length)setSync('dirty');else{setSync('done');doneT=setTimeout(()=>setSync(''),2500)}
-      render()},
-    e=>{syncing=false;document.body.classList.remove('busy');if(e&&e.auth){setSync(ops.length?'dirty':'');return}syFail(e&&e.message||String(e))})}
+  const end=()=>{syncing=false;document.body.classList.remove('busy')};
+  const step=()=>{
+    const batch=ops.slice(0,SYNC_CHUNK);
+    api('syncOps',[batch.map(o=>({fn:o.fn,args:o.args}))]).then(d=>{
+        if(!d||!d.entries){end();syFail('geen gegevens ontvangen van de server.');return}
+        saveCache(d);gen++;D=fixD(d);ops=ops.slice(batch.length);saveOps();
+        ops.forEach(o=>{try{LOCAL[o.fn](...o.args)}catch(e){}});   /* resterende en nieuwe wijzigingen opnieuw lokaal toepassen */
+        render();
+        if(ops.length){step();return}
+        end();setSync('done');doneT=setTimeout(()=>setSync(''),2500)},
+      e=>{end();if(e&&e.auth){setSync(ops.length?'dirty':'');return}syFail(e&&e.message||String(e))})};
+  step()}
 async function syFail(m){
   setSync(ops.length?'dirty':'');
   const r=await ask('Synchroniseren mislukt: '+m,[{label:'Opnieuw proberen',v:'retry',cls:'pri'},{label:'Mijn wijzigingen weggooien en herladen',v:'drop',cls:'dng'}]);
