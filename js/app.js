@@ -216,7 +216,7 @@ function report(){
    <div class="card"><h3>Per maand</h3><div class="key"><span><em style="background:var(--pos)"></em>Inkomsten</span><span><em style="background:var(--neg)"></em>Uitgaven</span><span><em style="background:${cat(inv()).color}"></em>Belegd</span><span><em style="background:var(--acc)"></em>Spaargeld</span></div><div class="bars">${mi.map((v,i)=>`<div><div class="pair"><i style="height:${v/mx*100}%;background:var(--pos)"></i><i style="height:${me[i]/mx*100}%;background:var(--neg)"></i><i style="height:${mb[i]/mx*100}%;background:${cat(inv()).color}"></i><i style="height:${ms[i]/mx*100}%;background:var(--acc)"></i></div><small>${MN[i][0].toUpperCase()}</small></div>`).join('')}</div></div>
    <div class="card"><h3>Uitgaven ${y}</h3>${donut(ex)}</div><div class="card"><h3>Per categorie</h3>${ex.html||'<div class="empty">—</div>'}</div>
    <div class="card"><h3>Back-up</h3><p class="sub">Download al je gegevens.</p>
-   <div class="two2"><button class="dlbtn" onclick="exportAll('xlsx',this)">⬇ Excel</button><button class="dlbtn" onclick="exportAll('pdf',this)">⬇ PDF</button></div></div>
+   <div class="two2"><button class="dlbtn" onclick="exportAll('pdf',this)">⬇ PDF</button><button class="dlbtn" onclick="exportAll('xlsx',this)">⬇ Excel</button></div></div>
    <div class="card"><h3>Dit apparaat</h3><p class="sub">Wist je sessie en de opgeslagen gegevens van dit apparaat.</p><div class="two2" style="grid-template-columns:1fr"><button class="dlbtn" onclick="logout()">Uitloggen</button></div></div>`;
 }
 
