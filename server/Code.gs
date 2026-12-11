@@ -397,6 +397,7 @@ function getBackup() {
    De toegangscode staat in Script Properties en wordt niet mee gekopieerd. Mislukt een back-up, dan krijg je een mail. */
 const BACKUP_KEEP = 12;
 const BACKUP_FOLDER = 'Budget Book back-ups';
+const BACKUP_FOLDER_ID = '1Pk5dhRuoM7Fp7cmo90hYoHUGiIG_yw1d';   // optioneel: plak hier de ID van een eigen Drive-map (het stuk achter /folders/ in de link). Leeg = map met de naam hierboven, die automatisch wordt aangemaakt.
 const BACKUP_PREFIX = 'Budget Book back-up ';
 function backupNu() {
   const lock = LockService.getScriptLock();
@@ -404,8 +405,8 @@ function backupNu() {
   try {
     SpreadsheetApp.flush();
     const ss = SpreadsheetApp.getActive(), src = DriveApp.getFileById(ss.getId());
-    const it = DriveApp.getFoldersByName(BACKUP_FOLDER);
-    const folder = it.hasNext() ? it.next() : DriveApp.createFolder(BACKUP_FOLDER);
+    const it = BACKUP_FOLDER_ID ? null : DriveApp.getFoldersByName(BACKUP_FOLDER);
+    const folder = BACKUP_FOLDER_ID ? DriveApp.getFolderById(BACKUP_FOLDER_ID) : (it.hasNext() ? it.next() : DriveApp.createFolder(BACKUP_FOLDER));
     const stamp = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH-mm');
     src.makeCopy(BACKUP_PREFIX + stamp, folder);
     const all = [], fi = folder.getFiles();
