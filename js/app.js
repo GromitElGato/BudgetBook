@@ -109,7 +109,7 @@ function render(){
   $('mn').textContent=rep?ry:MN[cur.getMonth()]+' '+cur.getFullYear();$('nx').disabled=atNow();$('pv').disabled=atFirst();
   $('inc').textContent=num(inc);$('exp').textContent=num(exp);$('bel').textContent=num(bel);$('sv').textContent=num(sv);fitAmts();/* zonder €-teken: zo blijven de cijfers groter */
   if(view==='entries')entries(month);if(view==='cats')cats(month);if(view==='report')report();if(view==='search')runSearch();
-}
+  navSync()}
 function entries(month){
   let h='',last='';
   const rec=month.filter(e=>e.seriesId),norm=month.filter(e=>!e.seriesId);
@@ -221,7 +221,8 @@ function report(){
    <div class="card"><h3>Uitgaven ${y}</h3>${donut(ex)}</div><div class="card"><h3>Per categorie</h3>${ex.html||'<div class="empty">—</div>'}</div>
    <div class="card"><h3>Back-up</h3><p class="sub">Download al je gegevens.</p>
    <div class="two2"><button class="dlbtn" onclick="exportAll('pdf',this)">⬇ PDF</button><button class="dlbtn" onclick="exportAll('xlsx',this)">⬇ Excel</button></div></div>
-   <div class="card"><h3>Dit apparaat</h3><p class="sub">Wist je sessie en de opgeslagen gegevens van dit apparaat.</p><div class="two2" style="grid-template-columns:1fr"><button class="dlbtn" onclick="logout()">Uitloggen</button></div></div>`;
+   <div class="card"><h3>Dit apparaat</h3><p class="sub">Wist je sessie en de opgeslagen gegevens van dit apparaat.</p><div class="two2" style="grid-template-columns:1fr"><button class="dlbtn" onclick="logout()">Uitloggen</button></div>
+   <p class="sub" style="margin:12px 0 0;text-align:center">Versie ${APPV||'?'}${appNew>APPV?` · <b>versie ${appNew} staat klaar: sluit de app helemaal af en open hem opnieuw</b>`:''}</p></div>`;
 }
 
 /* zoeken: titel, datumbereik en categorieën, apart of gecombineerd */
@@ -473,31 +474,50 @@ function setSync(s){clearTimeout(doneT);$('sync').className='sync '+s}
 /* voert een wijziging meteen lokaal uit en bewaart ze om later door te sturen */
 function act(fn,args,done){
   try{LOCAL[fn](...args)}catch(e){alert(e.message||e);return}
-  ops.push({fn,args});saveOps();if(!syncing)setSync('dirty');
+  ops.push({fn,args});saveOps();if(!syncing)setSync('dirty');autoSync();
   if(done)done();render()}
 /* meerdere wijzigingen in één keer: één keer bewaren en tekenen (sneller dan act() per wijziging) */
 function actMany(list,done){
   const okOps=[];
   try{for(const[fn,args]of list){LOCAL[fn](...args);okOps.push({fn,args})}}catch(e){alert(e.message||e)}
-  if(okOps.length){ops.push(...okOps);saveOps();if(!syncing)setSync('dirty')}
+  if(okOps.length){ops.push(...okOps);saveOps();if(!syncing)setSync('dirty');autoSync()}
   if(done)done();else render()}
 /* stuurt de wachtrij in porties van SYNC_CHUNK wijzigingen door: elke aanroep blijft kort, en wat al gelukt is blijft bewaard als een latere portie mislukt */
 const SYNC_CHUNK=10;
-function sync(){
+function sync(auto){
   if(syncing)return;syncing=true;
   setSync('done spin');document.body.classList.add('busy');
   const end=()=>{syncing=false;document.body.classList.remove('busy')};
+  /* handmatig: vraag wat te doen. Automatisch: stil blijven, de knop blijft rood en na een wachttijd (die telkens verdubbelt, max. 5 min) volgt een nieuwe poging */
+  const fail=m=>{end();
+    if(auto){setSync(ops.length?'dirty':'');autoFails++;autoSync(Math.min(30000*Math.pow(2,autoFails-1),300000))}
+    else syFail(m)};
   const step=()=>{
     const batch=ops.slice(0,SYNC_CHUNK);
     api('syncOps',[batch.map(o=>({fn:o.fn,args:o.args}))]).then(d=>{
-        if(!d||!d.entries){end();syFail('geen gegevens ontvangen van de server.');return}
+        if(!d||!d.entries){fail('geen gegevens ontvangen van de server.');return}
         saveCache(d);gen++;D=fixD(d);ops=ops.slice(batch.length);saveOps();
         ops.forEach(o=>{try{LOCAL[o.fn](...o.args)}catch(e){}});   /* resterende en nieuwe wijzigingen opnieuw lokaal toepassen */
         render();
         if(ops.length){step();return}
-        end();setSync('done');doneT=setTimeout(()=>setSync(''),2500)},
-      e=>{end();if(e&&e.auth){setSync(ops.length?'dirty':'');return}syFail(e&&e.message||String(e))})};
+        end();autoFails=0;setSync('done');doneT=setTimeout(()=>setSync(''),2500)},
+      e=>{if(e&&e.auth){end();setSync(ops.length?'dirty':'');return}fail(e&&e.message||String(e))})};
   step()}
+/* ---------- automatisch synchroniseren ----------
+   - 3 seconden na de laatste wijziging (zo gaan meerdere wijzigingen in één keer mee)
+   - meteen als je de app verlaat of terug online komt, en bij het openen als er nog iets openstond
+   Offline of niet ingelogd: er gebeurt niets en de wijzigingen blijven veilig bewaard tot het wel kan. */
+let autoT=null,autoFails=0;
+function autoSync(wait){
+  clearTimeout(autoT);if(!ops.length)return;
+  autoT=setTimeout(()=>{
+    if(!ops.length||!getTok()||!navigator.onLine)return;
+    if(syncing){autoSync(2000);return}
+    sync(true)},wait===undefined?3000:wait)}
+function autoNow(){if(ops.length&&!syncing&&getTok()&&navigator.onLine){clearTimeout(autoT);sync(true)}}
+window.addEventListener('online',()=>{autoFails=0;autoSync(500)});
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='hidden')autoNow();else{autoSync(500);checkNew()}});
 async function syFail(m){
   setSync(ops.length?'dirty':'');
   const r=await ask('Synchroniseren mislukt: '+m,[{label:'Opnieuw proberen',v:'retry',cls:'pri'},{label:'Mijn wijzigingen weggooien en herladen',v:'drop',cls:'dng'}]);
@@ -540,7 +560,7 @@ function netState(){$('offline').classList.toggle('hide',navigator.onLine)}
 window.addEventListener('online',netState);window.addEventListener('offline',netState);netState();
 if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;let rl=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl&&!ops.length){rl=true;location.reload()}});
-  window.addEventListener('load',()=>navigator.serviceWorker.register('service-worker.js').catch(()=>{}))}
+  window.addEventListener('load',()=>navigator.serviceWorker.register('service-worker.js',{updateViaCache:'none'}).catch(()=>{}))}
 
 /* ===== kleuren met voldoende contrast, bewaarde gegevens, bedragen die passen ===== */
 const lum=h=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4));return .2126*c[0]+.7152*c[1]+.0722*c[2]};
@@ -568,13 +588,19 @@ function refresh(){
       saveCache(d);D=fixD(d);$('stale').classList.add('hide');
       applyPending();render()},
     e=>{document.body.classList.remove('busy');if(e&&e.auth)return;$('stale').classList.remove('hide')})}
+/* nieuwste versie die de service worker al binnengehaald heeft (hoger dan APP_VERSION = update staat klaar maar draait nog niet) */
+const APPV=typeof APP_VERSION==='number'?APP_VERSION:0;/* 0 = version.js niet geladen (bv. halverwege een update) */
+let appNew=0;
+function checkNew(){try{caches.keys().then(ks=>{appNew=Math.max(0,...ks.map(k=>{const m=/^budget-static-v(\d+)$/.exec(k);return m?+m[1]:0}));if(view==='report')render()}).catch(()=>{})}catch(e){}}
+checkNew();
 /* ===== 'vorige'-knop van de telefoon =====
-   Elke open "laag" (andere tab, zoeken, selecteren, bekijken, formulier, categorie bewerken, dropdown, bevestiging)
+   Elke open "laag" (een oudere maand, andere tab, zoeken, selecteren, bekijken, formulier, categorie bewerken, dropdown, bevestiging)
    krijgt één plekje in de browsergeschiedenis. 'Vorige' sluit dan alleen de bovenste laag.
    Pas op het startscherm (tab Transacties, niets open) is er niets meer te sluiten en gaat de app dicht.
    Het aantal geschiedenis-plekjes wordt altijd afgeleid uit wat er echt open staat, dus ook knoppen als
    Annuleer, Opslaan of ✕ blijven kloppen. Volgorde: onderste laag eerst, bovenste laag laatst. */
 const LAYERS=[
+  ['month',()=>key(cur)!==key(new Date()),                            ()=>{const d=new Date();cur=new Date(d.getFullYear(),d.getMonth(),1);render()}],
   ['tab',   ()=>(view==='search'?lastView:view)!=='entries',          ()=>tab('entries')],
   ['search',()=>view==='search',                                       ()=>toggleSearch()],
   ['select',()=>selMode,                                               ()=>selStop()],
@@ -606,6 +632,6 @@ new MutationObserver(navSync).observe($('catlist'),{attributes:true,attributeFil
 function start(){
   if(!CFG.API_URL||/PLAK_HIER/.test(CFG.API_URL)){showErr('De app is nog niet ingesteld: vul de Web-app-URL in js/config.js in.');return}
   if(!getTok()){showLogin();return}
-  if(ops.length)setSync('dirty');
+  if(ops.length){setSync('dirty');autoSync(2500)}
   const c=loadCache();if(c){D=fixD(c);applyPending();render();refresh()}else load()}
 start();
