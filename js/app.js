@@ -117,9 +117,10 @@ function render(){
 function entries(month){
   let h='',last='';
   const rec=month.filter(e=>e.seriesId),norm=month.filter(e=>!e.seriesId);
-  const dn={};norm.forEach(e=>dn[e.date]=(dn[e.date]||0)+sgn(e)*e.amount);/* dagtotaal = netto effect op je saldo; spaargeld telt niet mee */
-  norm.forEach(e=>{if(e.date!==last){last=e.date;const[,m,d]=e.date.split('-'),n=Math.round(dn[e.date]*100)/100;
-    h+=`<div class="day dtot"><span>${+d} ${MN[+m-1]}</span>${n?`<b class="${n>0?'pos':'neg'}">${n>0?'+':'−'}${eur(Math.abs(n))}</b>`:''}</div>`}h+=item(e)});
+  const dp={},dm={};norm.forEach(e=>{const g=sgn(e);if(g>0)dp[e.date]=(dp[e.date]||0)+e.amount;else if(g<0)dm[e.date]=(dm[e.date]||0)+e.amount});/* per dag apart: wat erbij kwam (+) en wat eraf ging (−); spaargeld telt niet mee */
+  norm.forEach(e=>{if(e.date!==last){last=e.date;const[,m,d]=e.date.split('-'),pr=[];
+    if(dp[e.date])pr.push('+'+eur(dp[e.date]));if(dm[e.date])pr.push('−'+eur(dm[e.date]));
+    h+=`<div class="day">${+d} ${MN[+m-1]}${pr.length?` <small>(${pr.join(' · ')})</small>`:''}</div>`}h+=item(e)});
   if(rec.length){
     const net=rec.reduce((s,e)=>s+sgn(e)*e.amount,0);
     h+=`<div class="rhead"><span>Herhalende kosten</span><b class="${net>0?'pos':net<0?'neg':''}">${net<0?'−':net>0?'+':''}${eur(Math.abs(net))}</b></div>`+[...rec].sort((x,y)=>(x.category===inv())-(y.category===inv())).map(e=>item(e,true)).join('');/* beleggen onderaan */
@@ -239,7 +240,7 @@ function report(){
    <div class="card"><h3>Back-up</h3><p class="sub">Download al je gegevens.</p>
    <div class="two2"><button class="dlbtn" onclick="exportAll('pdf',this)">⬇ PDF</button><button class="dlbtn" onclick="exportAll('xlsx',this)">⬇ Excel</button></div></div>
    <div class="card"><h3>Dit apparaat</h3><p class="sub">Wist je sessie en de opgeslagen gegevens van dit apparaat.</p><div class="two2" style="grid-template-columns:1fr"><button class="dlbtn" onclick="logout()">Uitloggen</button></div>
-   <p class="sub" style="margin:12px 0 0;text-align:center">Versie ${APPV||'?'}${appNew>APPV?` · <b>versie ${appNew} staat klaar: sluit de app helemaal af en open hem opnieuw</b>`:''}</p></div>`;
+   ${appNew>APPV?`<p class="sub" style="margin:12px 0 0;text-align:center"><b>Er staat een update klaar: sluit de app helemaal af en open hem opnieuw</b></p>`:''}</div>`;
 }
 
 /* zoeken: titel, datumbereik en categorieën, apart of gecombineerd */
@@ -494,13 +495,13 @@ function setSync(s){clearTimeout(doneT);$('sync').className='sync '+s}
 /* voert een wijziging meteen lokaal uit en bewaart ze om later door te sturen */
 function act(fn,args,done){
   try{LOCAL[fn](...args)}catch(e){alert(e.message||e);return}
-  ops.push({fn,args});saveOps();if(!syncing)setSync('dirty');autoSync();
+  ops.push({fn,args});saveOps();if(!syncing)setSync('dirty');
   if(done)done();render()}
 /* meerdere wijzigingen in één keer: één keer bewaren en tekenen (sneller dan act() per wijziging) */
 function actMany(list,done){
   const okOps=[];
   try{for(const[fn,args]of list){LOCAL[fn](...args);okOps.push({fn,args})}}catch(e){alert(e.message||e)}
-  if(okOps.length){ops.push(...okOps);saveOps();if(!syncing)setSync('dirty');autoSync()}
+  if(okOps.length){ops.push(...okOps);saveOps();if(!syncing)setSync('dirty')}
   if(done)done();else render()}
 /* stuurt de wachtrij in porties van SYNC_CHUNK wijzigingen door: elke aanroep blijft kort, en wat al gelukt is blijft bewaard als een latere portie mislukt */
 const SYNC_CHUNK=10;
@@ -508,9 +509,9 @@ function sync(auto){
   if(syncing)return;syncing=true;
   setSync('done spin');document.body.classList.add('busy');
   const end=()=>{syncing=false;document.body.classList.remove('busy')};
-  /* handmatig: vraag wat te doen. Automatisch: stil blijven, de knop blijft rood en na een wachttijd (die telkens verdubbelt, max. 5 min) volgt een nieuwe poging */
+  /* handmatig: vraag wat te doen. Automatisch (enkel bij het openen): stil blijven, de knop blijft rood en je synchroniseert zelf met de knop */
   const fail=m=>{end();
-    if(auto){setSync(ops.length?'dirty':'');autoFails++;autoSync(Math.min(30000*Math.pow(2,autoFails-1),300000))}
+    if(auto){setSync(ops.length?'dirty':'')}
     else syFail(m)};
   const step=()=>{
     const batch=ops.slice(0,SYNC_CHUNK);
@@ -520,24 +521,14 @@ function sync(auto){
         ops.forEach(o=>{try{LOCAL[o.fn](...o.args)}catch(e){}});   /* resterende en nieuwe wijzigingen opnieuw lokaal toepassen */
         render();
         if(ops.length){step();return}
-        end();autoFails=0;setSync('done');doneT=setTimeout(()=>setSync(''),2500)},
+        end();setSync('done');doneT=setTimeout(()=>setSync(''),2500)},
       e=>{if(e&&e.auth){end();setSync(ops.length?'dirty':'');return}fail(e&&e.message||String(e))})};
   step()}
-/* ---------- automatisch synchroniseren ----------
-   - 3 seconden na de laatste wijziging (zo gaan meerdere wijzigingen in één keer mee)
-   - meteen als je de app verlaat of terug online komt, en bij het openen als er nog iets openstond
-   Offline of niet ingelogd: er gebeurt niets en de wijzigingen blijven veilig bewaard tot het wel kan. */
-let autoT=null,autoFails=0;
-function autoSync(wait){
-  clearTimeout(autoT);if(!ops.length)return;
-  autoT=setTimeout(()=>{
-    if(!ops.length||!getTok()||!navigator.onLine)return;
-    if(syncing){autoSync(2000);return}
-    sync(true)},wait===undefined?3000:wait)}
-function autoNow(){if(ops.length&&!syncing&&getTok()&&navigator.onLine){clearTimeout(autoT);sync(true)}}
-window.addEventListener('online',()=>{autoFails=0;autoSync(500)});
-document.addEventListener('visibilitychange',()=>{
-  if(document.visibilityState==='hidden')autoNow();else{autoSync(500);checkNew()}});
+/* ---------- synchroniseren ----------
+   Enkel bij het openen van de app wordt er één keer automatisch gesynchroniseerd (als er nog wijzigingen openstonden).
+   Daarna gebeurt het alleen nog met de sync-knop. Niet gesynchroniseerde wijzigingen blijven veilig op het toestel bewaard. */
+function openSync(){if(ops.length&&getTok()&&navigator.onLine)sync(true)}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkNew()});
 async function syFail(m){
   setSync(ops.length?'dirty':'');
   const r=await ask('Synchroniseren mislukt: '+m,[{label:'Opnieuw proberen',v:'retry',cls:'pri'},{label:'Mijn wijzigingen weggooien en herladen',v:'drop',cls:'dng'}]);
@@ -653,6 +644,6 @@ new MutationObserver(navSync).observe($('catlist'),{attributes:true,attributeFil
 function start(){
   if(!CFG.API_URL||/PLAK_HIER/.test(CFG.API_URL)){showErr('De app is nog niet ingesteld: vul de Web-app-URL in js/config.js in.');return}
   if(!getTok()){showLogin();return}
-  if(ops.length){setSync('dirty');autoSync(2500)}
+  if(ops.length){setSync('dirty');setTimeout(openSync,2500)}
   const c=loadCache();if(c){D=fixD(c);applyPending();render();refresh()}else load()}
 start();

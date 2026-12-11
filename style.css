@@ -312,9 +312,11 @@ body{padding-top:0}
 .crow[data-cat]{cursor:pointer}.crow[data-cat]:active{opacity:.6}
 .crow[data-cat] .h span:last-child::after{content:'›';margin-left:10px;color:var(--mut);font-size:1.3em;font-weight:400}
 
-/* dagtotaal naast de datum */
-.dtot{display:flex;justify-content:space-between;align-items:baseline}
-.dtot b{font-size:17px;font-weight:800;letter-spacing:0;text-transform:none;font-variant-numeric:tabular-nums}
+/* dagtotalen: klein, tussen haakjes, in de kleur van de datum */
+.day small{font-size:.85em;font-weight:700;letter-spacing:0;text-transform:none;margin-left:4px;font-variant-numeric:tabular-nums}
 /* 'Opgeslagen'-melding: donkergroen met witte letters (goed leesbaar), links van de knoppen */
 #toast{position:fixed;left:16px;max-width:calc(100vw - 108px);bottom:calc(92px + env(safe-area-inset-bottom));z-index:40;background:#0a6b46;color:#fff;font-size:18px;font-weight:800;padding:13px 20px;border-radius:14px;box-shadow:0 8px 24px #0006;opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s;pointer-events:none}
 #toast.on{opacity:1;transform:none}
+
+/* inlogscherm zonder uitleg: iets meer ruimte onder de titel */
+.lbox h2{margin-bottom:20px}
