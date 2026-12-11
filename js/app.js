@@ -119,8 +119,8 @@ function entries(month){
   const rec=month.filter(e=>e.seriesId),norm=month.filter(e=>!e.seriesId);
   const dp={},dm={};norm.forEach(e=>{const g=sgn(e);if(g>0)dp[e.date]=(dp[e.date]||0)+e.amount;else if(g<0)dm[e.date]=(dm[e.date]||0)+e.amount});/* per dag apart: wat erbij kwam (+) en wat eraf ging (−); spaargeld telt niet mee */
   norm.forEach(e=>{if(e.date!==last){last=e.date;const[,m,d]=e.date.split('-'),pr=[];
-    if(dp[e.date])pr.push('+'+eur(dp[e.date]));if(dm[e.date])pr.push('−'+eur(dm[e.date]));
-    h+=`<div class="day">${+d} ${MN[+m-1]}${pr.length?` <small>(${pr.join(' · ')})</small>`:''}</div>`}h+=item(e)});
+    if(dp[e.date])pr.push(`<span class="pos">${eur(dp[e.date])}</span>`);if(dm[e.date])pr.push(`<span class="neg">${eur(dm[e.date])}</span>`);
+    h+=`<div class="day">${+d} ${MN[+m-1]}${pr.length?`<small>${pr.join('')}</small>`:''}</div>`}h+=item(e)});
   if(rec.length){
     const net=rec.reduce((s,e)=>s+sgn(e)*e.amount,0);
     h+=`<div class="rhead"><span>Herhalende kosten</span><b class="${net>0?'pos':net<0?'neg':''}">${net<0?'−':net>0?'+':''}${eur(Math.abs(net))}</b></div>`+[...rec].sort((x,y)=>(x.category===inv())-(y.category===inv())).map(e=>item(e,true)).join('');/* beleggen onderaan */
