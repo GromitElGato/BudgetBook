@@ -307,3 +307,7 @@ body{padding-top:0}
 #selbar button{white-space:nowrap;padding:10px 11px;font-size:14px}
 #selbar .x{padding:10px 12px}
 @media(max-width:400px){#selcnt small{display:none}}
+
+/* doorklikbare categorierijen in Categorieën */
+.crow[data-cat]{cursor:pointer}.crow[data-cat]:active{opacity:.6}
+.crow[data-cat] .h span:last-child::after{content:'›';margin-left:10px;color:var(--mut);font-size:1.3em;font-weight:400}

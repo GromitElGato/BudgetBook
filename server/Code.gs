@@ -391,6 +391,42 @@ function getBackup() {
   return out;
 }
 
+/* ---------- automatische back-up naar Google Drive ----------
+   backupInschakelen() zet een wekelijkse trigger (zondag rond 03:00). backupNu() kun je ook zelf uitvoeren.
+   Elke back-up is een volledige kopie van deze Sheet in de Drive-map "Budget Book back-ups"; de nieuwste BACKUP_KEEP blijven bewaard.
+   De toegangscode staat in Script Properties en wordt niet mee gekopieerd. Mislukt een back-up, dan krijg je een mail. */
+const BACKUP_KEEP = 12;
+const BACKUP_FOLDER = 'Budget Book back-ups';
+const BACKUP_PREFIX = 'Budget Book back-up ';
+function backupNu() {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(60000);
+  try {
+    SpreadsheetApp.flush();
+    const ss = SpreadsheetApp.getActive(), src = DriveApp.getFileById(ss.getId());
+    const it = DriveApp.getFoldersByName(BACKUP_FOLDER);
+    const folder = it.hasNext() ? it.next() : DriveApp.createFolder(BACKUP_FOLDER);
+    const stamp = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH-mm');
+    src.makeCopy(BACKUP_PREFIX + stamp, folder);
+    const all = [], fi = folder.getFiles();
+    while (fi.hasNext()) { const f = fi.next(); if (f.getName().indexOf(BACKUP_PREFIX) === 0) all.push(f); }
+    all.sort((a, b) => b.getDateCreated() - a.getDateCreated());
+    all.slice(BACKUP_KEEP).forEach(f => f.setTrashed(true));
+    Logger.log('Back-up gemaakt: ' + BACKUP_PREFIX + stamp + ' (' + Math.min(all.length, BACKUP_KEEP) + ' bewaard)');
+  } catch (err) {
+    notify_('Budget-app: back-up mislukt', String(err && err.message || err));
+    throw err;
+  } finally { lock.releaseLock(); }
+}
+function backupInschakelen() {
+  backupUitschakelen();
+  ScriptApp.newTrigger('backupNu').timeBased().onWeekDay(ScriptApp.WeekDay.SUNDAY).atHour(3).create();
+  backupNu();   // meteen een eerste back-up, zodat je de map en de rechten kunt controleren
+}
+function backupUitschakelen() {
+  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'backupNu').forEach(t => ScriptApp.deleteTrigger(t));
+}
+
 /* ---------- eenmalig uitvoeren (ook na een update; migreert de vorige versie) ---------- */
 function setup() {
   PropertiesService.getScriptProperties().deleteProperty('SCHEMA_OK');
