@@ -1,5 +1,6 @@
 // Budget-app: koppel dit script aan een Google Sheet (Extensies > Apps Script)
-// VERSIE MET: snelheidsfixes (cache per tabblad, rijen in blokken verwijderen, langere wachttijd)
+// VERSIE MET: aanmaaktijd per transactie (kolom 'created' in Entries; nieuwste bovenaan per dag)
+//             + snelheidsfixes (cache per tabblad, rijen in blokken verwijderen, langere wachttijd)
 //             + beveiliging (oplopende blokkade, mail bij blokkade, herhaald hashen)
 const CATS = [
   ['Cadeaus','Expense','#5d4037'],['Huishouden','Expense','#ffc107'],['Vrije tijd','Expense','#ec407a'],
@@ -7,7 +8,7 @@ const CATS = [
   ['Vaste kosten','Expense','#757575'],['Beleggen','Expense','#f57c00'],['Sparen','Saving','#2eb82e'],
   ['Rente','Income','#006400'],['Loon','Income','#e53935']
 ];
-const E_H = ['id','date','title','category','amount','seriesId','occ','type'];
+const E_H = ['id','date','title','category','amount','seriesId','occ','type','created'];   // created = moment van aanmaken (ms sinds 1970): bepaalt de volgorde binnen een dag in de app
 const R_H = ['id','title','category','amount','start','freq','end','skip','type'];
 // type per transactie: Expense | Income | Saving. Een categorie is 'gewoon' (uitgave én inkomst) of 'Saving'.
 const kind_ = t => t === 'Saving' ? 'Saving' : 'General';
@@ -125,17 +126,20 @@ function locked_(f) { const l = LockService.getScriptLock(); l.waitLock(60000); 
 
 /* voegt de kolom 'type' toe aan Entries en Recurring (bestaande rijen krijgen het type van hun categorie); gebeurt automatisch, eenmalig */
 /* de controle hieronder hoeft maar één keer: daarna wordt onthouden dat alles klopt (setup() wist die markering weer) */
+const SCHEMA_V = '2';   // verhoog dit getal als er een kolom bijkomt: de controle loopt dan eenmalig opnieuw (v2 = kolom 'created')
 function ensureSchema_() {
   const p = PropertiesService.getScriptProperties();
-  if (p.getProperty('SCHEMA_OK') === '1') return;
+  if (p.getProperty('SCHEMA_OK') === SCHEMA_V) return;
   ensureSchemaRun_();
-  p.setProperty('SCHEMA_OK', '1');
+  p.setProperty('SCHEMA_OK', SCHEMA_V);
 }
 function ensureSchemaRun_() {
   [['Entries', E_H], ['Recurring', R_H]].forEach(([n, h]) => {   // zorg dat het tabblad genoeg kolommen heeft
     const sh = sheet_(n), need = h.length;
     if (sh.getMaxColumns() < need) sh.insertColumnsAfter(sh.getMaxColumns(), need - sh.getMaxColumns());
   });
+  const eSh = sheet_('Entries'), cc = E_H.indexOf('created') + 1;   // kolom 'created' (bestaande rijen blijven leeg = ouder dan alles met een tijd)
+  if (eSh.getRange(1, cc).getValue() !== 'created') { eSh.getRange(1, cc).setValue('created'); eSh.getRange(1, cc, eSh.getMaxRows(), 1).setNumberFormat('0'); }
   const todo = [['Entries', E_H], ['Recurring', R_H]].filter(([n, h]) => sheet_(n).getRange(1, h.indexOf('type') + 1).getValue() !== 'type');
   if (!todo.length) return;
   const cats = Object.fromEntries(read_('Categories').map(c => [c.name, c.type]));
@@ -283,6 +287,7 @@ function saveEntry_(e, scope) {
   e = Object.assign({}, e, { title: String(e.title || '').trim().slice(0, 200), repeat: rep });
   const amount = Number(e.amount), freq = rep === 'none' ? '' : rep;
   if (!(amount > 0 && amount < 1e9)) throw new Error('Het bedrag moet groter zijn dan 0');
+  const created = Number(e.created) > 1e12 && Number(e.created) < 4e12 ? Math.floor(Number(e.created)) : Date.now();   // tijdstip waarop de transactie in de app is aangemaakt
   const type = e.type;
   if (['Expense', 'Income', 'Saving'].indexOf(type) < 0) throw new Error('Kies een soort: uitgave, inkomst of sparen');
   const cat = read_('Categories').find(c => c.name === e.category);
@@ -291,11 +296,11 @@ function saveEntry_(e, scope) {
     save_('Recurring', { id, title: e.title, category: e.category, amount, start, freq, end: '', skip: '', type }); return id; };
   if (!e.id) {
     if (freq) newSeries(e.date);
-    else save_('Entries', { id: e.newId || Utilities.getUuid(), date: e.date, title: e.title, category: e.category, amount, type });
+    else save_('Entries', { id: e.newId || Utilities.getUuid(), date: e.date, title: e.title, category: e.category, amount, type, created });
   } else {
     const old = read_('Entries').find(x => x.id === e.id);
     if (!old) throw new Error('Transactie niet gevonden');
-    const base = { id: old.id, date: e.date, title: e.title, category: e.category, amount, seriesId: old.seriesId, occ: old.occ, type };
+    const base = { id: old.id, date: e.date, title: e.title, category: e.category, amount, seriesId: old.seriesId, occ: old.occ, type, created: old.created };   // bewerken behoudt de oorspronkelijke aanmaaktijd
     if (!old.seriesId) {                       // gewone transactie (evt. nu herhalend maken)
       if (freq) { base.seriesId = newSeries(e.date); base.occ = e.date; }
       save_('Entries', base);
@@ -410,7 +415,8 @@ function setup() {
   const CS = ss.getSheetByName('Categories'), cv = CS.getDataRange().getValues();
   cv.forEach((r, i) => { if (i > 0 && r[0] === 'Sparen' && r[1] === 'Expense') CS.getRange(i + 1, 2).setValue('Saving');
     if (i > 0 && r[0] === invest_() && r[1] === 'Saving') CS.getRange(i + 1, 2).setValue('Expense'); });
-  ['B:B','C:D','G:G'].forEach(a => E.getRange(a).setNumberFormat('@'));   // C:D = titel en categorie als tekst: een '=' aan het begin wordt nooit een formule
+  ['B:B','C:D','G:G'].forEach(a => E.getRange(a).setNumberFormat('@'));
+  E.getRange('I:I').setNumberFormat('0');   // C:D = titel en categorie als tekst: een '=' aan het begin wordt nooit een formule
   ['B:C','E:E','G:H'].forEach(a => R.getRange(a).setNumberFormat('@'));
   ss.getSheetByName('Categories').getRange('A:A').setNumberFormat('@');
   if (migrate && migrate.length) E.getRange(2, 1, migrate.length, 7).setValues(migrate);

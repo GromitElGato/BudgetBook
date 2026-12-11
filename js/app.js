@@ -96,10 +96,14 @@ function show(){
   const s=view==='search';$('hero').classList.toggle('hide',s);$('pill').classList.toggle('hide',s);$('top').classList.toggle('hide',!s);
   render();navSync()}
 
+/* nieuwste bovenaan: eerst op datum, en bij dezelfde datum op het moment van aanmaken (e.created, in ms).
+   Oudere transacties zonder aanmaaktijd gelden als ouder en blijven onderling in de volgorde van de Sheet (laatste rij eerst). */
+function byNew(list){const ix=new Map(D.entries.map((e,i)=>[e,i])),c=e=>Number(e.created)||0;
+  return list.sort((a,b)=>b.date.localeCompare(a.date)||c(b)-c(a)||(ix.get(b)||0)-(ix.get(a)||0))}
 /* weergave */
 function render(){
   fixD(D);
-  const k=key(cur),month=D.entries.filter(e=>e.date.startsWith(k)).sort((a,b)=>b.date.localeCompare(a.date));
+  const k=key(cur),month=byNew(D.entries.filter(e=>e.date.startsWith(k)));
   const rep=view==='report',per=rep?D.entries.filter(e=>e.date.startsWith(ry+'-')):month;/* bovenaan: maand, of jaar bij het rapport */
   const inc=per.filter(e=>sgn(e)>0).reduce((s,e)=>s+e.amount,0),bel=per.filter(isBel).reduce((s,e)=>s+e.amount,0),exp=per.filter(isExp).reduce((s,e)=>s+e.amount,0),sv=per.filter(e=>typ(e)==='Saving').reduce((s,e)=>s+e.amount,0);
   $('mn').textContent=rep?ry:MN[cur.getMonth()]+' '+cur.getFullYear();$('nx').disabled=atNow();$('pv').disabled=atFirst();
@@ -227,8 +231,7 @@ function togS(i){const n=D.categories[i].name;S.cats.has(n)?S.cats.delete(n):S.c
 function resetSearch(){S.q=S.from=S.to='';S.cats.clear();$('sq').value=$('sf').value=$('st').value='';hideSugNow('sug-sq');drawSChips();runSearch(true)}
 function filtered(){
   const q=norm(S.q.trim());
-  return D.entries.filter(e=>(!q||norm(e.title).includes(q))&&(!S.from||e.date>=S.from)&&(!S.to||e.date<=S.to)&&(!S.cats.size||S.cats.has(e.category)))
-    .sort((a,b)=>b.date.localeCompare(a.date));
+  return byNew(D.entries.filter(e=>(!q||norm(e.title).includes(q))&&(!S.from||e.date>=S.from)&&(!S.to||e.date<=S.to)&&(!S.cats.size||S.cats.has(e.category))));
 }
 function runSearch(reset){
   if(reset===true)lim=200;
@@ -321,7 +324,7 @@ async function save(){
   if(!amount||amount<=0){alert('Vul een bedrag in');return}
   if(!$('date').value){alert('Kies een datum');return}
   if($('date').value>todayStr()&&$('rep').value==='none'){alert('De datum mag niet in de toekomst liggen. Kies een herhaling als dit later start.');return}
-  const e={id:editId,title:$('title').value.trim()||fcat,category:fcat,type:isSavCat(fcat)||keepSav===fcat?'Saving':ftype,amount,date:$('date').value,repeat:$('rep').value,sid:uid(),newId:uid()};
+  const e={id:editId,title:$('title').value.trim()||fcat,category:fcat,type:isSavCat(fcat)||keepSav===fcat?'Saving':ftype,amount,date:$('date').value,repeat:$('rep').value,sid:uid(),newId:uid(),created:Date.now()};
   let scope='one';
   if(editId&&inSeries(editId)){
     scope=await ask('Terugkerende transactie aanpassen',[{label:'Alleen deze transactie',v:'one',cls:'pri'},{label:'Deze en alle toekomstige',v:'future'}]);
@@ -427,10 +430,10 @@ function lSaveEntry(e,scope){
   const newSeries=start=>{D.series=D.series.filter(x=>x.id!==e.sid);D.series.push({id:e.sid,title:e.title,category:e.category,amount,start,freq,end:'',skip:'',type});return e.sid};
   if(!e.id){
     if(freq)newSeries(e.date);
-    else putEntry({id:e.newId,date:e.date,title:e.title,category:e.category,amount,type,seriesId:'',occ:''});
+    else putEntry({id:e.newId,date:e.date,title:e.title,category:e.category,amount,type,seriesId:'',occ:'',created:e.created||Date.now()});
   }else{
     const old=D.entries.find(x=>x.id===e.id);if(!old)throw new Error('Transactie niet gevonden');
-    const base={id:old.id,date:e.date,title:e.title,category:e.category,amount,seriesId:old.seriesId||'',occ:old.occ||'',type};
+    const base={id:old.id,date:e.date,title:e.title,category:e.category,amount,seriesId:old.seriesId||'',occ:old.occ||'',type,created:old.created};
     if(!old.seriesId){if(freq){base.seriesId=newSeries(e.date);base.occ=e.date}putEntry(base)}
     else if(scope==='one')putEntry(base);
     else{
