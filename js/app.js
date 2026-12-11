@@ -94,7 +94,7 @@ function show(){
   ['entries','cats','report','search'].forEach(x=>$('v-'+x).classList.toggle('hide',x!==view));
   ['entries','cats','report'].forEach(x=>$('b-'+x).classList.toggle('on',x===view));
   const s=view==='search';$('hero').classList.toggle('hide',s);$('pill').classList.toggle('hide',s);$('top').classList.toggle('hide',!s);
-  render()}
+  render();navSync()}
 
 /* weergave */
 function render(){
@@ -308,10 +308,12 @@ function closeView(){document.body.classList.remove('viewing')}
 function vEdit(){const id=viewId;closeView();openForm(id)}
 function vClone(){const id=viewId;closeView();openForm(id,true)}
 function vDel(){del(viewId)}
+let askCancel=null;/* sluit de openstaande vraag als 'annuleer' (gebruikt door de 'vorige'-knop van de telefoon) */
 function ask(title,opts){return new Promise(res=>{
   $('askT').textContent=title;const b=$('askB');b.innerHTML='';
   [...opts,{label:'Annuleer',v:null,cls:'ghost'}].forEach(o=>{const x=document.createElement('button');x.textContent=o.label;x.className=o.cls||'';if(o.bg){x.style.background=o.bg;x.style.color=o.fg}
-    x.onclick=()=>{document.body.classList.remove('asking');res(o.v)};b.appendChild(x)});
+    x.onclick=()=>{askCancel=null;document.body.classList.remove('asking');res(o.v)};b.appendChild(x)});
+  askCancel=()=>{askCancel=null;document.body.classList.remove('asking');res(null)};
   document.body.classList.add('asking')})}
 const inSeries=id=>{const e=D.entries.find(x=>x.id===id);return e&&e.seriesId};
 async function save(){
@@ -563,6 +565,41 @@ function refresh(){
       saveCache(d);D=fixD(d);$('stale').classList.add('hide');
       applyPending();render()},
     e=>{document.body.classList.remove('busy');if(e&&e.auth)return;$('stale').classList.remove('hide')})}
+/* ===== 'vorige'-knop van de telefoon =====
+   Elke open "laag" (andere tab, zoeken, selecteren, bekijken, formulier, categorie bewerken, dropdown, bevestiging)
+   krijgt één plekje in de browsergeschiedenis. 'Vorige' sluit dan alleen de bovenste laag.
+   Pas op het startscherm (tab Transacties, niets open) is er niets meer te sluiten en gaat de app dicht.
+   Het aantal geschiedenis-plekjes wordt altijd afgeleid uit wat er echt open staat, dus ook knoppen als
+   Annuleer, Opslaan of ✕ blijven kloppen. Volgorde: onderste laag eerst, bovenste laag laatst. */
+const LAYERS=[
+  ['tab',   ()=>(view==='search'?lastView:view)!=='entries',          ()=>tab('entries')],
+  ['search',()=>view==='search',                                       ()=>toggleSearch()],
+  ['select',()=>selMode,                                               ()=>selStop()],
+  ['view',  ()=>document.body.classList.contains('viewing'),           ()=>closeView()],
+  ['form',  ()=>document.body.classList.contains('open'),              ()=>closeForm()],
+  ['cedit', ()=>document.body.classList.contains('cedit'),             ()=>closeCat()],
+  ['drop',  ()=>document.body.classList.contains('open')&&!$('catlist').classList.contains('hide'),()=>$('catlist').classList.add('hide')],
+  ['ask',   ()=>document.body.classList.contains('asking'),            ()=>{if(askCancel)askCancel();else document.body.classList.remove('asking')}]
+];
+let hd=0,navBusy=false,navT=0;/* hd = aantal geschiedenis-plekjes dat wij zelf hebben toegevoegd */
+const navDepth=()=>LAYERS.reduce((n,l)=>n+(l[1]()?1:0),0);
+function navSync(){
+  if(navBusy)return;/* wacht tot een eerdere 'terug' klaar is */
+  const want=navDepth();
+  if(hd<want){while(hd<want)history.pushState({bb:++hd},'')}
+  else if(hd>want){const n=hd-want;hd=want;navBusy=true;history.go(-n);
+    clearTimeout(navT);navT=setTimeout(()=>{navBusy=false;navSync()},1000)}}
+window.addEventListener('popstate',e=>{
+  if(navBusy){navBusy=false;clearTimeout(navT);navSync();return}/* dit was onze eigen 'terug' na het sluiten van een laag */
+  hd=(e.state&&e.state.bb)||0;/* de gebruiker drukte op 'vorige': sluit de bovenste laag(en) */
+  for(let i=0;i<LAYERS.length&&navDepth()>hd;i++){const top=LAYERS.slice().reverse().find(l=>l[1]());if(!top)break;top[2]()}
+  navSync()});
+/* alles wat een laag opent of sluit via een class op <body> (of de categorielijst) wordt automatisch opgepikt */
+new MutationObserver(navSync).observe(document.body,{attributes:true,attributeFilter:['class']});
+new MutationObserver(navSync).observe($('catlist'),{attributes:true,attributeFilter:['class']});
+/* na een herlading staan er nog oude plekjes in de geschiedenis: eerst netjes terug naar het begin */
+(()=>{const b=(history.state&&history.state.bb)||0;if(b>0){hd=b;navSync()}})();
+
 function start(){
   if(!CFG.API_URL||/PLAK_HIER/.test(CFG.API_URL)){showErr('De app is nog niet ingesteld: vul de Web-app-URL in js/config.js in.');return}
   if(!getTok()){showLogin();return}
