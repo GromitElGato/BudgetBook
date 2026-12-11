@@ -25,6 +25,9 @@ const dot=n=>`<div class="dot" style="background:${cat(n).color};color:${ink(cat
 const typ=e=>svc(e)?'Saving':(e.type||cat(e.category).type);/* alles in een spaarcategorie is spaargeld; anders staat het type op de transactie */
 const vc=e=>({Income:'pos',Saving:'sav'}[typ(e)]||'neg');
 const sums=l=>{const m={};l.forEach(e=>m[e.category]=(m[e.category]||0)+e.amount);return m};
+/* korte bevestiging onderaan, verdwijnt vanzelf */
+let toastT=null;
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2200)}
 /* ---------- meerdere transacties selecteren ---------- */
 let selMode=false;const sel=new Set();
 function selReset(){selMode=false;sel.clear();document.body.classList.remove('selmode')}
@@ -114,7 +117,9 @@ function render(){
 function entries(month){
   let h='',last='';
   const rec=month.filter(e=>e.seriesId),norm=month.filter(e=>!e.seriesId);
-  norm.forEach(e=>{if(e.date!==last){last=e.date;const[,m,d]=e.date.split('-');h+=`<div class="day">${+d} ${MN[+m-1]}</div>`}h+=item(e)});
+  const dn={};norm.forEach(e=>dn[e.date]=(dn[e.date]||0)+sgn(e)*e.amount);/* dagtotaal = netto effect op je saldo; spaargeld telt niet mee */
+  norm.forEach(e=>{if(e.date!==last){last=e.date;const[,m,d]=e.date.split('-'),n=Math.round(dn[e.date]*100)/100;
+    h+=`<div class="day dtot"><span>${+d} ${MN[+m-1]}</span>${n?`<b class="${n>0?'pos':'neg'}">${n>0?'+':'−'}${eur(Math.abs(n))}</b>`:''}</div>`}h+=item(e)});
   if(rec.length){
     const net=rec.reduce((s,e)=>s+sgn(e)*e.amount,0);
     h+=`<div class="rhead"><span>Herhalende kosten</span><b class="${net>0?'pos':net<0?'neg':''}">${net<0?'−':net>0?'+':''}${eur(Math.abs(net))}</b></div>`+[...rec].sort((x,y)=>(x.category===inv())-(y.category===inv())).map(e=>item(e,true)).join('');/* beleggen onderaan */
@@ -209,7 +214,7 @@ async function saveCat(){
   if(D.categories.some(c=>c.name!==cOld&&c.name.toLowerCase()===name.toLowerCase())){alert('Deze categorie bestaat al');return}
   const old=cOld&&D.categories.find(c=>c.name===cOld);
   act('saveCategory',[{oldName:cOld,name,color:cColor}],()=>{
-    if(cOld&&cOld!==name&&S.cats.has(cOld)){S.cats.delete(cOld);S.cats.add(name)}closeCat()})}
+    if(cOld&&cOld!==name&&S.cats.has(cOld)){S.cats.delete(cOld);S.cats.add(name)}closeCat();toast('Opgeslagen ✓')})}
 async function delCat(){
   const c=D.categories.find(x=>x.name===cOld);if(!c)return;
   const used=D.entries.some(e=>e.category===c.name)||D.series.some(s=>s.category===c.name);
@@ -345,7 +350,7 @@ async function save(){
   if(editId&&inSeries(editId)){
     scope=await ask('Terugkerende transactie aanpassen',[{label:'Alleen deze transactie',v:'one',cls:'pri'},{label:'Deze en alle toekomstige',v:'future'}]);
     if(!scope)return}
-  act('saveEntry',[e,scope],closeForm);
+  act('saveEntry',[e,scope],()=>{closeForm();toast('Opgeslagen ✓')});
 }
 async function del(id){
   id=id||editId;const e=D.entries.find(x=>x.id===id);let scope='one';
