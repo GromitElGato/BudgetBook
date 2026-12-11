@@ -22,11 +22,12 @@
 <div class="wrap">
   <div class="top hide" id="top">
     <span id="stitle">Zoeken</span>
-    <button class="ibtn" onclick="toggleSearch()" aria-label="Sluit zoeken">✕</button>
+    <button class="ibtn" onclick="closeTop()" aria-label="Sluiten">✕</button>
   </div>
   <div class="hero" id="hero"><div class="mnav" id="pill"><button id="pv" onclick="mv(-1)" aria-label="Vorige (lang indrukken: begin)"><svg viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 2L3 10l6.5 8"/></svg></button><span id="mn"></span><button id="nx" onclick="mv(1)" aria-label="Volgende (lang indrukken: nu)"><svg viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 2L9 10l-6.5 8"/></svg></button><button class="hsearch" onclick="toggleSearch()" aria-label="Zoeken"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button></div>
     <div class="two"><div><small>Inkomsten</small><b id="inc"></b></div><div><small>Uitgaven</small><b id="exp"></b></div><div><small>Beleggingen</small><b id="bel"></b></div><div><small>Spaargeld</small><b id="sv"></b></div></div></div>
   <div id="v-entries"></div><div id="v-cats" class="hide"></div><div id="v-report" class="hide"></div>
+  <div id="v-drill" class="hide"></div>
   <div id="v-search" class="hide">
     <div class="card" style="margin-top:6px">
       <input class="f" id="sq" placeholder="Zoek op onderwerp (deel van de titel)" autocomplete="off" autocapitalize="off" oninput="S.q=this.value;runSearch(true);showSug('sug-sq',this.value,'pickSearch')" onblur="hideSug('sug-sq')">

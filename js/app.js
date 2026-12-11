@@ -57,7 +57,7 @@ let lpT=null,heldItem=false,lpX=0,lpY=0;/* lang indrukken op een transactie star
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.item[data-id]');if(!t)return;
   if(heldItem){heldItem=false;return}
   if(selMode)toggleSel(t.dataset.id);else viewEntry(t.dataset.id)});
-document.addEventListener('pointerdown',e=>{const t=e.target.closest&&e.target.closest('.item[data-id]');if(!t||e.button>0)return;
+document.addEventListener('pointerdown',e=>{const t=e.target.closest&&e.target.closest('.item[data-id]');if(!t||e.button>0||view==='drill')return;
   heldItem=false;clearTimeout(lpT);lpX=e.clientX;lpY=e.clientY;const id=t.dataset.id;
   lpT=setTimeout(()=>{heldItem=true;if(navigator.vibrate)navigator.vibrate(12);if(!selMode)selStart();toggleSel(id,true)},500)});
 ['pointerup','pointercancel'].forEach(v=>document.addEventListener(v,()=>clearTimeout(lpT)));
@@ -92,9 +92,9 @@ function tab(t){selReset();if(t==='report'&&view!=='report')ry=cur.getFullYear()
   b.addEventListener('contextmenu',e=>e.preventDefault())});
 function toggleSearch(){selReset();if(view==='search'){view=lastView}else{lastView=view;view='search';drawSChips()}show()}
 function show(){
-  ['entries','cats','report','search'].forEach(x=>$('v-'+x).classList.toggle('hide',x!==view));
-  ['entries','cats','report'].forEach(x=>$('b-'+x).classList.toggle('on',x===view));
-  const s=view==='search';$('hero').classList.toggle('hide',s);$('pill').classList.toggle('hide',s);$('top').classList.toggle('hide',!s);
+  ['entries','cats','report','search','drill'].forEach(x=>$('v-'+x).classList.toggle('hide',x!==view));
+  ['entries','cats','report'].forEach(x=>$('b-'+x).classList.toggle('on',x===(view==='drill'?'cats':view)));
+  const s=view==='search'||view==='drill';$('stitle').textContent=view==='drill'&&DR?DR.title:'Zoeken';$('hero').classList.toggle('hide',s);$('pill').classList.toggle('hide',s);$('top').classList.toggle('hide',!s);
   render();navSync()}
 
 /* nieuwste bovenaan: eerst op datum, en bij dezelfde datum op het moment van aanmaken (e.created, in ms).
@@ -109,7 +109,7 @@ function render(){
   const inc=per.filter(e=>sgn(e)>0).reduce((s,e)=>s+e.amount,0),bel=per.filter(isBel).reduce((s,e)=>s+e.amount,0),exp=per.filter(isExp).reduce((s,e)=>s+e.amount,0),sv=per.filter(e=>typ(e)==='Saving').reduce((s,e)=>s+e.amount,0);
   $('mn').textContent=rep?ry:MN[cur.getMonth()]+' '+cur.getFullYear();$('nx').disabled=atNow();$('pv').disabled=atFirst();
   $('inc').textContent=num(inc);$('exp').textContent=num(exp);$('bel').textContent=num(bel);$('sv').textContent=num(sv);fitAmts();/* zonder €-teken: zo blijven de cijfers groter */
-  if(view==='entries')entries(month);if(view==='cats')cats(month);if(view==='report')report();if(view==='search')runSearch();
+  if(view==='entries')entries(month);if(view==='cats')cats(month);if(view==='report')report();if(view==='search')runSearch();if(view==='drill'&&DR)drillView();
   navSync()}
 function entries(month){
   let h='',last='';
@@ -138,11 +138,15 @@ function cats(month){
   <div class="card"><h3>Categorieën beheren</h3>${manage()}<button class="more" onclick="openCat()">+ Nieuwe categorie</button></div>`;
 }
 /* doorklikken: tik op een categorie in Categorieën en zie de transacties van die maand (zoekweergave, vooraf ingevuld) */
+let DR=null;/* {name,kind,title}: de categorie waarop je doorklikte */
 function drill(name,kind){
-  selReset();const[y,m]=key(cur).split('-').map(Number);
-  S.q='';S.cats=new Set([name]);S.kind=kind;S.from=key(cur)+'-01';S.to=key(cur)+'-'+pad2(new Date(y,m,0).getDate());
-  $('sq').value='';$('sf').value=S.from;$('st').value=S.to;hideSugNow('sug-sq');
-  lastView=view;view='search';drawSChips();show()}
+  selReset();DR={name,kind,title:name+' · '+MN[cur.getMonth()]+' '+cur.getFullYear()};
+  lastView=view;view='drill';show()}
+function closeDrill(){view=lastView==='drill'?'cats':lastView;show()}
+function closeTop(){view==='drill'?closeDrill():toggleSearch()}
+function drillView(){
+  const l=byNew(D.entries.filter(e=>e.date.startsWith(key(cur))&&e.category===DR.name&&kindOf(e)===DR.kind)),tot=l.reduce((s,e)=>s+e.amount,0);
+  $('v-drill').innerHTML=`<div class="day">${l.length} ${l.length===1?'transactie':'transacties'} · totaal ${eur(tot)}</div>`+l.map(e=>item(e,true)).join('')+(l.length?'':'<div class="empty">Geen transacties</div>')}
 $('v-cats').addEventListener('click',e=>{const r=e.target.closest('.crow[data-cat]');if(r)drill(r.dataset.cat,r.dataset.kind)});
 function manage(){
   const G=[['General','Categorieën'],['Saving','Sparen']];
@@ -612,8 +616,9 @@ checkNew();
    Annuleer, Opslaan of ✕ blijven kloppen. Volgorde: onderste laag eerst, bovenste laag laatst. */
 const LAYERS=[
   ['month',()=>key(cur)!==key(new Date()),                            ()=>{const d=new Date();cur=new Date(d.getFullYear(),d.getMonth(),1);render()}],
-  ['tab',   ()=>(view==='search'?lastView:view)!=='entries',          ()=>tab('entries')],
+  ['tab',   ()=>(view==='search'||view==='drill'?lastView:view)!=='entries',          ()=>tab('entries')],
   ['search',()=>view==='search',                                       ()=>toggleSearch()],
+  ['drill', ()=>view==='drill',                                        ()=>closeDrill()],
   ['select',()=>selMode,                                               ()=>selStop()],
   ['view',  ()=>document.body.classList.contains('viewing'),           ()=>closeView()],
   ['form',  ()=>document.body.classList.contains('open'),              ()=>closeForm()],
