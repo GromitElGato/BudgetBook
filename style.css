@@ -357,15 +357,14 @@ body{padding-top:0}
 .two2 input.f{min-width:0;max-width:100%}
 input[type=date].f{min-width:0;max-width:100%;display:block}
 
-@media (max-width:389px){.hero .mnav{--mf:clamp(20px,6.2vw,24px)}}   /* smalle toestellen: maandnaam iets kleiner, zodat ze niet onder het zoekicoon schuift */
 
 /* ===== ronde 22: onderbalk met grafiekicoontjes en tandwiel; rustiger transactieformulier ===== */
 /* onderbalk: Maand en Jaar krijgen een klein staafdiagram (drie balkjes, middelste het hoogst); het tandwiel staat uiterst rechts */
 .tabs button{display:flex;align-items:center;justify-content:center;gap:6px}
 .tabs .gi{flex:none;width:18px;height:18px}
 .tabs .tgear{flex:0 0 50px;width:50px;padding:0;margin-left:4px}
-.tabs .tgear svg{width:24px;height:24px}
-@media(max-width:359px){.tabs{gap:3px;padding-left:6px;padding-right:6px}.tabs button{gap:4px}.tabs .gi{width:15px;height:15px}.tabs .tgear{flex-basis:42px;width:42px;margin-left:2px}.tabs .tgear svg{width:21px;height:21px}}
+.tabs .tgear svg{width:20px;height:20px}
+@media(max-width:359px){.tabs{gap:3px;padding-left:6px;padding-right:6px}.tabs button{gap:4px}.tabs .gi{width:15px;height:15px}.tabs .tgear{flex-basis:42px;width:42px;margin-left:2px}.tabs .tgear svg{width:18px;height:18px}}
 
 /* formulier: kop vast (grepel), inhoud scrolt, Opslaan blijft altijd in beeld */
 #sheet{display:flex;flex-direction:column;overflow:hidden;padding:10px 0 0;max-height:92vh;max-height:92dvh}
@@ -406,3 +405,4 @@ input[type=date].fin::-webkit-date-and-time-value{text-align:left}
 .shead small{display:block;font-size:14px;font-weight:500;color:var(--sub);margin-top:1px}
 #splittot{margin:8px 6px 0}
 .sbox button.link{padding:8px 4px 2px}
+@media (max-width:339px){.hero .mnav{--mf:clamp(20px,6.2vw,24px)}}   /* alleen zeer smalle toestellen (320 px): maandnaam iets kleiner, zodat de pijl het zoekicoon niet raakt */
