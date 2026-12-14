@@ -4,8 +4,7 @@ let D={entries:[],categories:[],series:[],startBalance:0},cur=new Date(),view='e
 cur=new Date(cur.getFullYear(),cur.getMonth(),1);
 let pendingNew=/[?&]nieuw=1/.test(location.search);/* komt van de snelkoppeling 'Nieuwe transactie' */
 if(pendingNew)try{history.replaceState(history.state,'',location.pathname)}catch(e){}
-const S={q:'',from:'',to:'',cats:new Set(),kind:''};/* kind: '' (alles) | exp | inc | bel | sav */
-const KINDS=[['exp','Uitgaven'],['inc','Inkomsten'],['bel','Beleggingen'],['sav','Spaargeld']];
+const S={q:'',from:'',to:'',cats:new Set()};
 const MN=['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'];
 const $=id=>document.getElementById(id);
 const eur=n=>'€\u00a0'+n.toLocaleString('nl-BE',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -263,23 +262,21 @@ function report(){
 }
 
 /* zoeken: titel, datumbereik en categorieën, apart of gecombineerd */
-function drawSKinds(){$('skinds').innerHTML=KINDS.map(([k,l])=>`<button class="${S.kind===k?'on':''}" style="${S.kind===k?'background:var(--acc)':''}" onclick="togK('${k}')">${l}</button>`).join('')}
-function togK(k){S.kind=S.kind===k?'':k;drawSKinds();runSearch(true)}
-function drawSChips(){drawSKinds();$('schips').innerHTML=D.categories.map((c,i)=>{const on=S.cats.has(c.name);
+function drawSChips(){$('schips').innerHTML=D.categories.map((c,i)=>{const on=S.cats.has(c.name);
   return`<button class="${on?'on':''}" style="${on?'background:'+c.color+';color:'+ink(c.color):''}" onclick="togS(${i})">${esc(c.name)}</button>`}).join('')}
 function togS(i){const n=D.categories[i].name;S.cats.has(n)?S.cats.delete(n):S.cats.add(n);drawSChips();runSearch(true)}
-function resetSearch(){S.q=S.from=S.to=S.kind='';S.cats.clear();$('sq').value=$('sf').value=$('st').value='';hideSugNow('sug-sq');drawSChips();runSearch(true)}
+function resetSearch(){S.q=S.from=S.to='';S.cats.clear();$('sq').value=$('sf').value=$('st').value='';hideSugNow('sug-sq');drawSChips();runSearch(true)}
 const kindOf=e=>isBel(e)?'bel':typ(e)==='Saving'?'sav':sgn(e)>0?'inc':'exp';/* zelfde indeling als in Categorieën */
 function filtered(){
   const q=norm(S.q.trim());
-  return byNew(D.entries.filter(e=>(!q||norm(e.title).includes(q))&&(!S.from||e.date>=S.from)&&(!S.to||e.date<=S.to)&&(!S.cats.size||S.cats.has(e.category))&&(!S.kind||kindOf(e)===S.kind)));
+  return byNew(D.entries.filter(e=>(!q||norm(e.title).includes(q))&&(!S.from||e.date>=S.from)&&(!S.to||e.date<=S.to)&&(!S.cats.size||S.cats.has(e.category))));
 }
 function runSearch(reset){
   if(reset===true)lim=200;
   const r=filtered();
   if(selMode&&reset===true){const ok=new Set(r.map(e=>e.id));[...sel].forEach(i=>ok.has(i)||sel.delete(i));updateSelBar()}
-  const net=S.kind?r.reduce((s,e)=>s+e.amount,0):r.reduce((s,e)=>s+sgn(e)*e.amount,0);/* met een soortfilter: gewoon het totaal, zoals in Categorieën */
-  $('sres').innerHTML=`<div class="day">${r.length} ${r.length===1?'transactie':'transacties'} · ${S.kind?'totaal':'netto'} ${eur(net)}</div>`+
+  const net=r.reduce((s,e)=>s+sgn(e)*e.amount,0);
+  $('sres').innerHTML=`<div class="day">${r.length} ${r.length===1?'transactie':'transacties'} · netto ${eur(net)}</div>`+
     r.slice(0,lim).map(e=>item(e,true)).join('')+(r.length>lim?`<button class="more" onclick="lim+=200;runSearch()">Toon meer</button>`:'')+(r.length?'':'<div class="empty">Niets gevonden</div>');
 }
 
@@ -419,7 +416,7 @@ const dt=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(Date.UTC(y,m-
 function totals(l){const t={inc:0,exp:0,bel:0,sav:0};l.forEach(e=>{const k=typ(e);if(svc(e)&&k!=='Saving')return;if(k==='Income')t.inc+=e.amount;else if(k==='Saving')t.sav+=e.amount;else if(isBel(e))t.bel+=e.amount;else t.exp+=e.amount});return t}
 function filterLines(){const l=[];
   if(S.q.trim())l.push('Onderwerp bevat: "'+S.q.trim()+'"');if(S.from)l.push('Van: '+fmt(S.from));if(S.to)l.push('Tot en met: '+fmt(S.to));
-  if(S.cats.size)l.push('Categorieën: '+[...S.cats].join(', '));if(S.kind)l.push('Soort: '+KINDS.find(k=>k[0]===S.kind)[1]);return l.length?l:['Geen filters (alle transacties)']}
+  if(S.cats.size)l.push('Categorieën: '+[...S.cats].join(', '));return l.length?l:['Geen filters (alle transacties)']}
 function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},5000)}
 
 function mkSheet(aoa,w,dc,ac,filter){

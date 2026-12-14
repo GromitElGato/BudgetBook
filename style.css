@@ -344,3 +344,6 @@ body{padding-top:0}
 #selbar button.dng{background:#c8203f;padding:10px 12px;display:flex;align-items:center}
 #csheet .btns{flex-wrap:wrap}
 #csheet .btns .cancel,#csheet .btns .save,#csheet .btns .del{flex:1 1 40%!important}
+
+/* knop 'Categorie' (wijzigen) in de selectiebalk: potloodje erachter */
+#selbar button.go{display:flex;align-items:center;gap:6px}

@@ -35,7 +35,6 @@
       <div class="two2"><div><label>Van</label><input class="f" id="sf" type="date" onchange="S.from=this.value;runSearch(true)"></div>
       <div><label>Tot en met</label><input class="f" id="st" type="date" onchange="S.to=this.value;runSearch(true)"></div></div>
       <span class="lbl">Categorieën (geen selectie = alle)</span><div class="chips" id="schips" style="margin-bottom:4px"></div>
-      <span class="lbl">Soort (geen selectie = alle)</span><div class="chips" id="skinds" style="margin-bottom:4px"></div>
       <button class="link" onclick="resetSearch()">Filters wissen</button>
       <span class="lbl" style="margin-top:6px">Download deze resultaten</span>
       <div class="two2"><button class="dlbtn" onclick="exportSearch('pdf',this)">⬇ PDF</button><button class="dlbtn" onclick="exportSearch('xlsx',this)">⬇ Excel</button></div>
@@ -47,7 +46,7 @@
 <button class="sync" id="sync" onclick="sync()" aria-label="Synchroniseren"><svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.62" stroke-linecap="butt" stroke-linejoin="miter"><path d="M7.06 18.8A8.4 8.4 0 0 1 10 3.84"/><path d="M16.94 5.2A8.4 8.4 0 0 1 14 20.16"/><path d="M10 0.2L14.4 3.6L10 7Z" fill="currentColor" stroke="none"/><path d="M14 23.8L9.6 20.4L14 17Z" fill="currentColor" stroke="none"/></svg></button>
 <div class="tabs"><button id="b-entries" class="on" onclick="tab('entries')">Transacties</button><button id="b-cats" onclick="tab('cats')">Categorieën</button><button id="b-report" onclick="tab('report')">Rapport</button></div>
 
-<div id="selbar"><button class="x" onclick="selStop()" aria-label="Stop met selecteren">✕</button><span id="selcnt"><b>0</b><small> geselecteerd</small></span><button onclick="selAll()">Alles</button><button class="go" onclick="selCat()">Categorie</button><button class="dng" onclick="selDel()" aria-label="Verwijder de geselecteerde transacties"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 10v7M14 10v7"/></svg></button></div>
+<div id="selbar"><button class="x" onclick="selStop()" aria-label="Stop met selecteren">✕</button><span id="selcnt"><b>0</b><small> geselecteerd</small></span><button onclick="selAll()">Alles</button><button class="go" onclick="selCat()" aria-label="Categorie wijzigen">Categorie <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg></button><button class="dng" onclick="selDel()" aria-label="Verwijder de geselecteerde transacties"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 10v7M14 10v7"/></svg></button></div>
 <div id="vscrim" onclick="closeView()"></div>
 <div id="vsheet"><div class="grab"></div>
   <div class="vbar">
