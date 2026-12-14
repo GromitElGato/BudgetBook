@@ -383,10 +383,10 @@ async function del(id){
   if(!scope)return;act('deleteEntry',[id,scope],closeForm);
 }
 /* ---------- export (Excel + PDF) ---------- */
-const H='https:'+'\x2f\x2f';
-/* [url, SRI-hash]. De browser weigert het script dan als het ook maar één teken afwijkt. */
-const LIBS={xlsx:[[H+'cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js','sha512-r22gChDnGvBylk90+2e/ycr3RVrDi8DIOkIGNhJlKfuyQM4tIRAI062MaV8sfjQKYVGjOBaZBOA87z+IhZE9DA==']],
-  pdf:[[H+'cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js','sha512-qZvrmS2ekKPF2mSznTQsxqPgnpkI4DNTlrdUmTzrDgektczlKNRRhy5X5AAOnx5S09ydFYWWNSfcEqDTTHgtNA=='],[H+'cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js','sha512-2/YdOMV+YNpanLCF5MdQwaoFRVbTmrJ4u4EpqS/USXAQNUDgI5uwYi6J98WVtJKcfe1AbgerygzDFToxAlOGEQ==']]};
+/* De exportbibliotheken staan in js/vendor (zelf gehost, vaste versies): geen scripts van andere sites, en ze werken ook offline.
+   Versies: jsPDF 4.2.1, jspdf-autotable 5.0.9, SheetJS 0.18.5 (mini-build: genoeg om Excel te schrijven). Bijwerken = nieuwe bestanden in js/vendor, namen hieronder en in service-worker.js aanpassen. */
+const LIBS={xlsx:[['js/vendor/xlsx-0.18.5.mini.min.js']],
+  pdf:[['js/vendor/jspdf-4.2.1.min.js'],['js/vendor/jspdf-autotable-5.0.9.min.js']]};
 const loaded={};
 const loadJs=([src,sri])=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.crossOrigin='anonymous';if(sri)s.integrity=sri;s.onload=ok;s.onerror=()=>ko(new Error('Kon de exportbibliotheek niet laden. Controleer je internetverbinding.'));document.head.appendChild(s)});
 async function need(k){if(loaded[k])return;for(const u of LIBS[k])await loadJs(u);loaded[k]=1}
