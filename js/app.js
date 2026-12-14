@@ -88,9 +88,9 @@ function tab(t){selReset();if(t==='report'&&view!=='report')ry=cur.getFullYear()
   b.addEventListener('contextmenu',e=>e.preventDefault())});
 function toggleSearch(){selReset();if(view==='search'){view=lastView}else{lastView=view;view='search';drawSChips()}show()}
 function show(){
-  ['entries','cats','report','search','drill'].forEach(x=>$('v-'+x).classList.toggle('hide',x!==view));
+  ['entries','cats','report','search','drill','settings'].forEach(x=>$('v-'+x).classList.toggle('hide',x!==view));
   ['entries','cats','report'].forEach(x=>$('b-'+x).classList.toggle('on',x===(view==='drill'?'cats':view)));
-  const s=view==='search'||view==='drill';$('stitle').textContent=view==='drill'&&DR?DR.title:'Zoeken';$('hero').classList.toggle('hide',s);$('pill').classList.toggle('hide',s);$('top').classList.toggle('hide',!s);
+  const s=view==='search'||view==='drill'||view==='settings';$('stitle').textContent=view==='drill'&&DR?DR.title:view==='settings'?'Instellingen':'Zoeken';$('hero').classList.toggle('hide',s);$('pill').classList.toggle('hide',s);$('top').classList.toggle('hide',!s);
   render();navSync()}
 
 /* nieuwste bovenaan: eerst op datum, en bij dezelfde datum op het moment van aanmaken (e.created, in ms).
@@ -105,7 +105,7 @@ function render(){
   const tot=f=>roundAmt(per.filter(f).reduce((s,e)=>s+e.amount,0)),inc=tot(e=>sgn(e)>0),bel=tot(isBel),exp=tot(isExp),sv=tot(e=>typ(e)==='Saving');
   $('mn').textContent=rep?ry:MN[cur.getMonth()]+' '+cur.getFullYear();$('nx').disabled=atNow();$('pv').disabled=atFirst();
   $('inc').textContent=num(inc);$('exp').textContent=num(exp);$('bel').textContent=num(bel);$('sv').textContent=num(sv);fitAmts();/* zonder €-teken: zo blijven de cijfers groter */
-  if(view==='entries')entries(month);if(view==='cats')cats(month);if(view==='report')report();if(view==='search')runSearch();if(view==='drill'&&DR)drillView();
+  if(view==='entries')entries(month);if(view==='cats')cats(month);if(view==='report')report();if(view==='search')runSearch();if(view==='drill'&&DR)drillView();if(view==='settings')settings();
   if(pendingNew&&D.categories.length&&!document.body.classList.contains('open')){pendingNew=false;openForm()}
   navSync()}
 function entries(month){
@@ -134,16 +134,18 @@ function donut(r){
 function cats(month){
   const b=rows(month.filter(isBel),'Expense','bel'),e=rows(month.filter(isExp),'Expense','exp'),i=rows(month.filter(x=>sgn(x)>0),'Income','inc'),s=rows(month.filter(x=>typ(x)==='Saving'),'Saving','sav');
   $('v-cats').innerHTML=`<div class="card"><h3>Uitgaven</h3>${donut(e)}</div><div class="card"><h3>Per categorie</h3>${e.html||'<div class="empty">—</div>'}</div>
-  ${b.tot?`<div class="card"><h3>Beleggingen</h3>${b.html}</div>`:''}${s.tot?`<div class="card"><h3>Spaargeld</h3>${s.html}</div>`:''}${i.tot?`<div class="card"><h3>Inkomsten</h3>${i.html}</div>`:''}
-  <div class="card"><h3>Categorieën beheren</h3>${manage()}<button class="more" data-click="openCat">+ Nieuwe categorie</button></div>`;
+  ${b.tot?`<div class="card"><h3>Beleggingen</h3>${b.html}</div>`:''}${s.tot?`<div class="card"><h3>Spaargeld</h3>${s.html}</div>`:''}${i.tot?`<div class="card"><h3>Inkomsten</h3>${i.html}</div>`:''}`;
 }
-/* doorklikken: tik op een categorie in Categorieën en zie de transacties van die maand (zoekweergave, vooraf ingevuld) */
+/* doorklikken: tik op een categorie in het tabblad Maand en zie de transacties van die maand (zoekweergave, vooraf ingevuld) */
 let DR=null;/* {name,kind,title}: de categorie waarop je doorklikte */
 function drill(name,kind){
   selReset();DR={name,kind,title:name+' · '+MN[cur.getMonth()]+' '+cur.getFullYear()};
   lastView=view;view='drill';show()}
 function closeDrill(){view=lastView==='drill'?'cats':lastView;show()}
-function closeTop(){view==='drill'?closeDrill():toggleSearch()}
+function closeTop(){view==='drill'?closeDrill():view==='settings'?closeSettings():toggleSearch()}
+/* instellingen (tandwiel): categorieën beheren, back-up en dit apparaat */
+function openSettings(){selReset();lastView=view;view='settings';window.scrollTo(0,0);show()}
+function closeSettings(){view=lastView==='settings'||lastView==='search'||lastView==='drill'?'entries':lastView;show()}
 function drillView(){
   const l=byNew(D.entries.filter(e=>e.date.startsWith(key(cur))&&e.category===DR.name&&kindOf(e)===DR.kind)),tot=l.reduce((s,e)=>s+e.amount,0);
   $('v-drill').innerHTML=`<div class="day">${l.length} ${l.length===1?'transactie':'transacties'} · totaal ${eur(tot)}</div>`+l.map(e=>item(e,true)).join('')+(l.length?'':'<div class="empty">Geen transacties</div>')}
@@ -184,7 +186,7 @@ function endDrag(st){
   const t=g.dataset.t,names=[...g.querySelectorAll('.citem')].map(x=>x.dataset.n),old=D.categories.filter(c=>kind(c)===t&&!c.archived).map(c=>c.name);
   if(names.join('|')===old.join('|'))return;
   act('reorderCategories',[t,names])}
-$('v-cats').addEventListener('pointerdown',e=>{
+$('v-settings').addEventListener('pointerdown',e=>{
   const el=e.target.closest('.citem');if(!el||dr)return;
   const st={el,x:e.clientX,y:e.clientY,last:e.clientY,id:e.pointerId,on:false};
   st.timer=setTimeout(()=>startDrag(st),400);dr=st});
@@ -196,7 +198,7 @@ document.addEventListener('pointermove',e=>{
   if(!dr||e.pointerId!==dr.id)return;const st=dr;dr=null;clearTimeout(st.timer);if(st.on)endDrag(st)}));
 document.addEventListener('touchmove',e=>{if(dr&&dr.on)e.preventDefault()},{passive:false});
 document.addEventListener('click',e=>{if(sup){e.stopPropagation();e.preventDefault();sup=false}},true);
-$('v-cats').addEventListener('contextmenu',e=>{if(e.target.closest('.citem'))e.preventDefault()});
+$('v-settings').addEventListener('contextmenu',e=>{if(e.target.closest('.citem'))e.preventDefault()});
 let cOld=null,cColor='#5b5bf0';
 function openCat(i){
   const c=i===undefined?null:D.categories[i];cOld=c?c.name:null;cColor=c?safe(c.color):PAL[Math.floor(Math.random()*PAL.length)];
@@ -231,6 +233,13 @@ async function delCat(){
     to=await ask(`Naar welke categorie moeten de bestaande transacties van “${c.name}” worden overgezet?`,alt.map(x=>({label:x.name,v:x.name})));
     if(!to)return}
   act('deleteCategory',[c.name,to],()=>{S.cats.delete(c.name);closeCat()})}
+function settings(){
+  $('v-settings').innerHTML=`<div class="card"><h3>Categorieën beheren</h3>${manage()}<button class="more" data-click="openCat">+ Nieuwe categorie</button></div>
+   <div class="card"><h3>Back-up</h3><p class="sub">Download al je gegevens.</p>
+   <div class="two2"><button class="dlbtn" data-click="exportAll" data-a="pdf">⬇ PDF</button><button class="dlbtn" data-click="exportAll" data-a="xlsx">⬇ Excel</button></div></div>
+   <div class="card"><h3>Dit apparaat</h3><p class="sub">Wist je sessie en de opgeslagen gegevens van dit apparaat.</p><div class="two2" style="grid-template-columns:1fr"><button class="dlbtn" data-click="logout">Uitloggen</button></div>
+   ${appNew>APPV?`<p class="sub" style="margin:12px 0 0;text-align:center"><b>Er staat een update klaar: sluit de app helemaal af en open hem opnieuw</b></p>`:''}</div>`;
+}
 function report(){
   const y=ry,yr=D.entries.filter(e=>e.date.startsWith(y+'-')),mi=Array(12).fill(0),me=Array(12).fill(0),ms=Array(12).fill(0),mb=Array(12).fill(0);
   yr.forEach(e=>{const t=typ(e);if(svc(e)&&t!=='Saving')return;(t==='Income'?mi:t==='Saving'?ms:isBel(e)?mb:me)[+e.date.slice(5,7)-1]+=e.amount});
@@ -239,10 +248,7 @@ function report(){
   $('v-report').innerHTML=`<div class="card"><h3>${y} in cijfers</h3>${line('Inkomsten',eur(ti),'pos')}${line('Uitgaven',eur(te),'neg')}${line('Beleggingen',eur(tb),'',cat(inv()).color)}${line('Spaargeld',eur(ts),'sav')}<div class="qline"></div>${line('Beleggingsquote',ti?Math.round(tb/ti*100)+'%':'—','')}${line('Spaarquote',ti?Math.round(ts/ti*100)+'%':'—','')}</div>
    <div class="card"><h3>Per maand</h3><div class="key"><span><em style="background:var(--pos)"></em>Inkomsten</span><span><em style="background:var(--neg)"></em>Uitgaven</span><span><em style="background:${cat(inv()).color}"></em>Belegd</span><span><em style="background:var(--acc)"></em>Spaargeld</span></div><div class="bars">${mi.map((v,i)=>`<div><div class="pair"><i style="height:${v/mx*100}%;background:var(--pos)"></i><i style="height:${me[i]/mx*100}%;background:var(--neg)"></i><i style="height:${mb[i]/mx*100}%;background:${cat(inv()).color}"></i><i style="height:${ms[i]/mx*100}%;background:var(--acc)"></i></div><small>${MN[i][0].toUpperCase()}</small></div>`).join('')}</div></div>
    <div class="card"><h3>Uitgaven ${y}</h3>${donut(ex)}</div><div class="card"><h3>Per categorie</h3>${ex.html||'<div class="empty">—</div>'}</div>
-   <div class="card"><h3>Back-up</h3><p class="sub">Download al je gegevens.</p>
-   <div class="two2"><button class="dlbtn" data-click="exportAll" data-a="pdf">⬇ PDF</button><button class="dlbtn" data-click="exportAll" data-a="xlsx">⬇ Excel</button></div></div>
-   <div class="card"><h3>Dit apparaat</h3><p class="sub">Wist je sessie en de opgeslagen gegevens van dit apparaat.</p><div class="two2" style="grid-template-columns:1fr"><button class="dlbtn" data-click="logout">Uitloggen</button></div>
-   ${appNew>APPV?`<p class="sub" style="margin:12px 0 0;text-align:center"><b>Er staat een update klaar: sluit de app helemaal af en open hem opnieuw</b></p>`:''}</div>`;
+`;
 }
 
 /* zoeken: titel, datumbereik en categorieën, apart of gecombineerd */
@@ -584,7 +590,7 @@ function refresh(){
 /* nieuwste versie die de service worker al binnengehaald heeft (hoger dan APP_VERSION = update staat klaar maar draait nog niet) */
 const APPV=typeof APP_VERSION==='number'?APP_VERSION:0;/* 0 = version.js niet geladen (bv. halverwege een update) */
 let appNew=0;
-function checkNew(){try{caches.keys().then(ks=>{appNew=Math.max(0,...ks.map(k=>{const m=/^budget-static-v(\d+)$/.exec(k);return m?+m[1]:0}));if(view==='report')render()}).catch(()=>{})}catch(e){}}
+function checkNew(){try{caches.keys().then(ks=>{appNew=Math.max(0,...ks.map(k=>{const m=/^budget-static-v(\d+)$/.exec(k);return m?+m[1]:0}));if(view==='settings')render()}).catch(()=>{})}catch(e){}}
 checkNew();
 /* ===== 'vorige'-knop van de telefoon =====
    Elke open "laag" (een oudere maand, andere tab, zoeken, selecteren, bekijken, formulier, categorie bewerken, dropdown, bevestiging)
@@ -594,9 +600,10 @@ checkNew();
    Annuleer, Opslaan of ✕ blijven kloppen. Volgorde: onderste laag eerst, bovenste laag laatst. */
 const LAYERS=[
   ['month',()=>key(cur)!==key(new Date()),                            ()=>{const d=new Date();cur=new Date(d.getFullYear(),d.getMonth(),1);render()}],
-  ['tab',   ()=>(view==='search'||view==='drill'?lastView:view)!=='entries',          ()=>tab('entries')],
+  ['tab',   ()=>(view==='search'||view==='drill'||view==='settings'?lastView:view)!=='entries',          ()=>tab('entries')],
   ['search',()=>view==='search',                                       ()=>toggleSearch()],
   ['drill', ()=>view==='drill',                                        ()=>closeDrill()],
+  ['settings',()=>view==='settings',                                   ()=>closeSettings()],
   ['select',()=>selMode,                                               ()=>selStop()],
   ['view',  ()=>document.body.classList.contains('viewing'),           ()=>closeView()],
   ['form',  ()=>document.body.classList.contains('open'),              ()=>closeForm()],
@@ -626,7 +633,7 @@ new MutationObserver(navSync).observe($('catlist2'),{attributes:true,attributeFi
 
 /* ===== gebeurtenissen: geen inline handlers meer (zo kan de CSP 'unsafe-inline' weigeren) =====
    Knoppen dragen data-click="naam" en eventueel data-a="argument". Alleen functies in deze lijst kunnen zo worden aangeroepen. */
-const ACT={toggleSplit,closeForm,closeCat,vEdit,vDel,vClone,toggleSearch,toggleCdd,toggleCdd2,tab,sync:()=>sync(),setType,selStop,selDel,selCat,selAll,saveCat,save,resetSearch,openForm:()=>openForm(),mv,
+const ACT={toggleSplit,closeForm,closeCat,vEdit,vDel,vClone,toggleSearch,openSettings,toggleCdd,toggleCdd2,tab,sync:()=>sync(),setType,selStop,selDel,selCat,selAll,saveCat,save,resetSearch,openForm:()=>openForm(),mv,
   exportSearch,exportAll,delCat,closeView,closeTop,archCat,openCat,pickColor,logout,togS,moreRes,pickTitle,pickSearch,pickCat,pickCat2};
 document.addEventListener('click',e=>{
   const el=e.target.closest&&e.target.closest('[data-click]');if(!el)return;

@@ -351,3 +351,12 @@ body{padding-top:0}
 
 /* knop 'Categorie' (wijzigen) in de selectiebalk: potloodje erachter */
 #selbar button.go{display:flex;align-items:center;gap:6px}
+
+/* zoekscherm: datumvelden mogen krimpen i.p.v. buiten het scherm te lopen (een flex-kind en een date-input hebben standaard een minimumbreedte) */
+.two2>div{min-width:0}
+.two2 input.f{min-width:0;max-width:100%}
+input[type=date].f{min-width:0;max-width:100%;display:block}
+
+/* tandwiel naast het zoekicoon (rechtsboven in de paarse balk) */
+.hero .mnav .hsearch.hgear{right:48px}
+@media (max-width:389px){.hero .mnav{--mf:clamp(20px,6.2vw,24px)}}   /* smalle toestellen: maandnaam iets kleiner, zodat ze niet onder de twee knoppen schuift */
