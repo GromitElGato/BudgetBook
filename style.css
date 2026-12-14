@@ -409,3 +409,8 @@ input[type=date].fin::-webkit-date-and-time-value{text-align:left}
 #splittot{margin:8px 6px 0}
 .sbox button.link{padding:8px 4px 2px}
 @media (max-width:339px){.hero .mnav{--mf:clamp(20px,6.2vw,24px)}}   /* alleen zeer smalle toestellen (320 px): maandnaam iets kleiner, zodat de pijl het zoekicoon niet raakt */
+
+/* bedrag: veld groeit mee met de tekst, zodat € + bedrag gecentreerd staan */
+.amtw .gr{display:inline-grid}
+.amtw .gr::after{content:attr(data-v) " ";grid-area:1/1;visibility:hidden;white-space:pre;font-size:44px;font-weight:700;letter-spacing:-1px}
+.amtw #amt{grid-area:1/1;width:0;min-width:100%;padding:0}

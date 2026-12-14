@@ -288,11 +288,24 @@ function showSug(id,q,pick){
 }
 function hideSugNow(id){const b=$(id);b.classList.add('hide');b.innerHTML='';SUG[id]=[]}
 function hideSug(id){setTimeout(()=>hideSugNow(id),200)}
-function pickTitle(i){const t=(SUG['sug-title']||[])[i];if(t==null)return;$('title').value=t;hideSugNow('sug-title')}
+function pickTitle(i){const t=(SUG['sug-title']||[])[i];if(t==null)return;$('title').value=t;hideSugNow('sug-title');autoCat()}
+/* categorie voorstellen: dezelfde titel als een eerdere transactie krijgt meteen de categorie die je daar het vaakst voor koos.
+   Kies je zelf een categorie (of bewerk je een bestaande transactie), dan blijft jouw keuze staan. */
+let catTouched=false;
+function autoCat(){
+  if(catTouched||editId)return;
+  const t=norm($('title').value.trim());if(!t)return;
+  const ok=new Set(forType(ftype).map(c=>c.name)),n=Object.create(null),last=Object.create(null);
+  D.entries.forEach(e=>{if(norm(e.title||'')!==t||!ok.has(e.category)||(typ(e)==='Income')!==(ftype==='Income'))return;
+    n[e.category]=(n[e.category]||0)+1;if(!last[e.category]||e.date>last[e.category])last[e.category]=e.date});
+  const best=Object.keys(n).sort((a,b)=>n[b]-n[a]||last[b].localeCompare(last[a]))[0];
+  if(best&&best!==fcat){fcat=best;drawChips()}}
 function pickSearch(i){const t=(SUG['sug-sq']||[])[i];if(t==null)return;$('sq').value=t;S.q=t;hideSugNow('sug-sq');runSearch(true)}
 
 /* formulier: enkel Uitgave of Inkomst; een spaarcategorie maakt er vanzelf 'sparen' van */
 let keepSav='';/* oude 'sparen'-transactie in een gewone categorie: blijft sparen zolang de categorie niet wijzigt */
+/* het bedrag-veld is exact zo breed als wat erin staat, zodat € + bedrag echt in het midden staan */
+const amtFit=()=>{$('amtg').dataset.v=$('amt').value||'0,00'};
 function setType(t){ftype=t;['Expense','Income'].forEach(x=>$('t-'+x).classList.toggle('on',t===x));
   if(!D.categories.some(c=>c.name===fcat)){const cs=forType();fcat=cs[0]?cs[0].name:''}
   drawChips();if(splitOn)drawChips2()}
@@ -307,7 +320,7 @@ function drawChips(){const cs=forType(ftype,fcat),c0=cs.find(c=>c.name===fcat);
 function toggleCdd(){const l=$('catlist');l.classList.toggle('hide');if(!l.classList.contains('hide'))l.scrollIntoView({block:'nearest'})}
 /* scherm rechtop vergrendelen waar de telefoon dat toelaat */
 try{screen.orientation.lock('portrait').catch(()=>{})}catch(e){}
-function pickCat(i){fcat=forType(ftype,fcat)[i].name;$('catlist').classList.add('hide');drawChips()}
+function pickCat(i){catTouched=true;fcat=forType(ftype,fcat)[i].name;$('catlist').classList.add('hide');drawChips()}
 /* splitsen: één bedrag over twee categorieën; wordt bij het opslaan twee transacties met dezelfde titel en datum */
 let splitOn=false,splitOK=true,fcat2='';
 function resetSplit(e,clone){splitOn=false;splitOK=!(e&&!clone&&e.seriesId);fcat2='';
@@ -325,11 +338,11 @@ function toggleCdd2(){const l=$('catlist2');l.classList.toggle('hide');if(!l.cla
 function pickCat2(i){fcat2=forType(ftype,fcat2)[i].name;$('catlist2').classList.add('hide');drawChips2()}
 function openForm(id,clone){
   editId=id&&!clone?id:null;$('catlist').classList.add('hide');const e=id?D.entries.find(x=>x.id===id):null;
-  keepSav='';hideSugNow('sug-title');
+  keepSav='';hideSugNow('sug-title');catTouched=!!e;
   if(e){fcat=e.category;const t=typ(e);ftype=t==='Saving'?'Expense':t;if(t==='Saving'&&!isSavCat(fcat))keepSav=fcat}
   else{if(ftype==='Saving')ftype='Expense';if(isSavCat(fcat)||cat(fcat).archived)fcat=''}
   setType(ftype);resetSplit(e,clone);
-  $('amt').value=e?String(e.amount).replace('.',','):'';$('title').value=e?e.title:'';
+  $('amt').value=e?String(e.amount).replace('.',','):'';amtFit();$('title').value=e?e.title:'';
   $('date').value=e&&!clone?e.date:todayStr();
   const s=e&&!clone&&e.seriesId?D.series.find(x=>x.id===e.seriesId):null;$('rep').value=s?s.freq:'none';
   document.body.classList.add('open');if(!e||clone)setTimeout(()=>$('amt').focus(),300)}
@@ -645,7 +658,8 @@ document.addEventListener('click',e=>{
   f(/^-?\d+$/.test(a)?+a:a,el)});
 [['sug-title'],['sug-sq']].forEach(([id])=>$(id).addEventListener('mousedown',e=>e.preventDefault()));
 ['amt','amt2'].forEach(id=>$(id).addEventListener('input',updSplit));
-$('title').addEventListener('input',e=>showSug('sug-title',e.target.value,'pickTitle'));
+$('amt').addEventListener('input',amtFit);amtFit();
+$('title').addEventListener('input',e=>{showSug('sug-title',e.target.value,'pickTitle');autoCat()});
 $('title').addEventListener('blur',()=>hideSug('sug-title'));
 $('sq').addEventListener('input',e=>{S.q=e.target.value;runSearch(true);showSug('sug-sq',e.target.value,'pickSearch')});
 $('sq').addEventListener('blur',()=>hideSug('sug-sq'));
