@@ -90,6 +90,7 @@ function toggleSearch(){selReset();if(view==='search'){view=lastView}else{lastVi
 function show(){
   ['entries','cats','report','search','drill','settings'].forEach(x=>$('v-'+x).classList.toggle('hide',x!==view));
   ['entries','cats','report'].forEach(x=>$('b-'+x).classList.toggle('on',x===(view==='drill'?'cats':view)));
+  $('b-settings').classList.toggle('on',view==='settings');/* het tandwiel staat in de onderbalk en licht op zolang Instellingen open is */
   const s=view==='search'||view==='drill'||view==='settings';$('stitle').textContent=view==='drill'&&DR?DR.title:view==='settings'?'Instellingen':'Zoeken';$('hero').classList.toggle('hide',s);$('pill').classList.toggle('hide',s);$('top').classList.toggle('hide',!s);
   render();navSync()}
 
@@ -144,7 +145,7 @@ function drill(name,kind){
 function closeDrill(){view=lastView==='drill'?'cats':lastView;show()}
 function closeTop(){view==='drill'?closeDrill():view==='settings'?closeSettings():toggleSearch()}
 /* instellingen (tandwiel): categorieën beheren, back-up en dit apparaat */
-function openSettings(){selReset();lastView=view;view='settings';window.scrollTo(0,0);show()}
+function openSettings(){if(view==='settings')return;selReset();lastView=view;view='settings';window.scrollTo(0,0);show()}
 function closeSettings(){view=lastView==='settings'||lastView==='search'||lastView==='drill'?'entries':lastView;show()}
 function drillView(){
   const l=byNew(D.entries.filter(e=>e.date.startsWith(key(cur))&&e.category===DR.name&&kindOf(e)===DR.kind)),tot=l.reduce((s,e)=>s+e.amount,0);
@@ -295,8 +296,10 @@ let keepSav='';/* oude 'sparen'-transactie in een gewone categorie: blijft spare
 function setType(t){ftype=t;['Expense','Income'].forEach(x=>$('t-'+x).classList.toggle('on',t===x));
   if(!D.categories.some(c=>c.name===fcat)){const cs=forType();fcat=cs[0]?cs[0].name:''}
   drawChips();if(splitOn)drawChips2()}
+/* de gekozen categorie als rij in het formulier: kleurpunt + naam (de lijst met alle categorieën klapt eronder open) */
+function catRow(b,c){b.innerHTML=c?`<i class="cdot" style="background:${c.color}"></i><span>${esc(c.name)}</span>`:'<i class="cdot"></i><span class="ph">Kies een categorie</span>'}
 function drawChips(){const cs=forType(ftype,fcat),c0=cs.find(c=>c.name===fcat);
-  const b=$('catbtn');b.textContent=c0?c0.name:'—';b.style.background=c0?c0.color:'#888';b.style.color=c0?ink(c0.color):'#fff';
+  catRow($('catbtn'),c0);
   const sv=isSavCat(fcat)||keepSav===fcat&&!!fcat,bl=!sv&&ftype==='Expense'&&fcat===inv();
   $('savhint').classList.toggle('hide',!sv&&!bl);
   $('savhint').textContent=bl?'Beleggingscategorie: telt als belegd, niet als uitgave.':'Spaarcategorie: telt als spaargeld, niet als uitgave of inkomst.';
@@ -316,7 +319,7 @@ function toggleSplit(){
 function updSplit(){const a=parseAmt($('amt').value)||0,b=parseAmt($('amt2').value)||0;
   $('splittot').textContent=splitOn&&(a||b)?`Totaal ${eur(Math.round((a+b)*100)/100)} (${eur(a)} + ${eur(b)})`:''}
 function drawChips2(){const cs=forType(ftype,fcat2),c0=cs.find(c=>c.name===fcat2),b=$('catbtn2');
-  b.textContent=c0?c0.name:'—';b.style.background=c0?c0.color:'#888';b.style.color=c0?ink(c0.color):'#fff';
+  catRow(b,c0);
   $('catlist2').innerHTML=cs.map((c,i)=>`<button type="button" class="${c.name===fcat2?'on':''}" style="background:${c.color};color:${ink(c.color)}" data-click="pickCat2" data-a="${i}">${esc(c.name)}</button>`).join('')}
 function toggleCdd2(){const l=$('catlist2');l.classList.toggle('hide');if(!l.classList.contains('hide'))l.scrollIntoView({block:'nearest'})}
 function pickCat2(i){fcat2=forType(ftype,fcat2)[i].name;$('catlist2').classList.add('hide');drawChips2()}

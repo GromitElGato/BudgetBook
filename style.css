@@ -357,6 +357,52 @@ body{padding-top:0}
 .two2 input.f{min-width:0;max-width:100%}
 input[type=date].f{min-width:0;max-width:100%;display:block}
 
-/* tandwiel naast het zoekicoon (rechtsboven in de paarse balk) */
-.hero .mnav .hsearch.hgear{right:48px}
-@media (max-width:389px){.hero .mnav{--mf:clamp(20px,6.2vw,24px)}}   /* smalle toestellen: maandnaam iets kleiner, zodat ze niet onder de twee knoppen schuift */
+@media (max-width:389px){.hero .mnav{--mf:clamp(20px,6.2vw,24px)}}   /* smalle toestellen: maandnaam iets kleiner, zodat ze niet onder het zoekicoon schuift */
+
+/* ===== ronde 22: onderbalk met grafiekicoontjes en tandwiel; rustiger transactieformulier ===== */
+/* onderbalk: Maand en Jaar krijgen een klein staafdiagram (drie balkjes, middelste het hoogst); het tandwiel staat uiterst rechts */
+.tabs button{display:flex;align-items:center;justify-content:center;gap:6px}
+.tabs .gi{flex:none;width:18px;height:18px}
+.tabs .tgear{flex:0 0 50px;width:50px;padding:0;margin-left:4px}
+.tabs .tgear svg{width:24px;height:24px}
+@media(max-width:359px){.tabs{gap:3px;padding-left:6px;padding-right:6px}.tabs button{gap:4px}.tabs .gi{width:15px;height:15px}.tabs .tgear{flex-basis:42px;width:42px;margin-left:2px}.tabs .tgear svg{width:21px;height:21px}}
+
+/* formulier: kop vast (grepel), inhoud scrolt, Opslaan blijft altijd in beeld */
+#sheet{display:flex;flex-direction:column;overflow:hidden;padding:10px 0 0;max-height:92vh;max-height:92dvh}
+#sheet .grab{flex:none;margin-bottom:12px}
+.sbody{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 20px 14px}
+.sfoot{flex:none;padding:12px 20px calc(16px + env(safe-area-inset-bottom));border-top:1px solid color-mix(in srgb,var(--fg) 10%,transparent)}
+.sfoot .btns{margin:0;align-items:stretch}
+.sfoot .btns .cancel{flex:0 0 auto!important;padding:15px 18px;background:none;color:var(--mut)}
+.sfoot .btns .save{flex:1 1 auto!important}
+.amtw{margin:18px 0 18px}
+.amtw #amt::placeholder{color:color-mix(in srgb,var(--fg) 28%,transparent)}
+/* één zacht vlak met rijen (icoon + waarde), zoals in het kijkscherm van een transactie */
+.grp{background:var(--bg);border-radius:16px;overflow:hidden}
+.grp>*+*{border-top:1px solid color-mix(in srgb,var(--fg) 10%,transparent)}
+.grp .sug{margin:0;border-width:0;border-radius:0}
+.frow{position:relative;margin:0}
+.frow:focus-within{background:color-mix(in srgb,var(--acc) 7%,transparent)}
+.frow>svg{position:absolute;left:14px;top:28px;margin-top:-11px;color:var(--mut);pointer-events:none}
+.fin{display:block;width:100%;min-height:56px;margin:0;padding:0 16px 0 50px;background:none;border:0;border-radius:0;outline:0;font:inherit;font-size:18px;font-weight:600;color:var(--fg);text-align:left;appearance:none;-webkit-appearance:none}
+.fin::placeholder{color:var(--sub);font-weight:500;opacity:1}
+select.fin{padding-right:44px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center}
+input[type=date].fin{min-width:0;max-width:100%}
+input[type=date].fin::-webkit-date-and-time-value{text-align:left}
+/* categorie: rij met kleurpunt; de lijst klapt eronder open als compacte pilletjes */
+.frow.cdd{margin:0}
+.cbtn.fin{display:flex;align-items:center;gap:14px;padding:0 16px 0 14px;color:var(--fg);border:0;border-radius:0}
+.cbtn.fin::after{margin-left:auto;color:var(--mut)}
+.cbtn.fin span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cbtn.fin .ph{color:var(--sub);font-weight:500}
+.cdot{width:22px;height:22px;border-radius:7px;flex:none;border:1px solid #8888;background:#888}
+.cdd .clist{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:2px 12px 14px;max-height:none;overflow:visible;border-radius:0;box-shadow:none;background:none}
+.cdd .clist button{width:auto;margin:0;padding:9px 14px;border-radius:99px;font-size:16px;font-weight:700}
+.cdd .clist button.on::before{content:'✓';margin-right:6px}
+#savhint{margin:8px 6px 0}
+#splitbtn{margin:8px 4px 0;padding:6px 0}
+.sbox{background:none;padding:0;margin:12px 0 0}
+.shead{font-size:16px;font-weight:800;margin:0 4px 8px}
+.shead small{display:block;font-size:14px;font-weight:500;color:var(--sub);margin-top:1px}
+#splittot{margin:8px 6px 0}
+.sbox button.link{padding:8px 4px 2px}
