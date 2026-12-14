@@ -257,8 +257,8 @@ function report(){
    <div class="card"><h3>Uitgaven ${y}</h3>${donut(ex)}</div><div class="card"><h3>Per categorie</h3>${ex.html||'<div class="empty">—</div>'}</div>
    <div class="card"><h3>Back-up</h3><p class="sub">Download al je gegevens.</p>
    <div class="two2"><button class="dlbtn" onclick="exportAll('pdf',this)">⬇ PDF</button><button class="dlbtn" onclick="exportAll('xlsx',this)">⬇ Excel</button></div></div>
-   <div class="card"><h3>Dit apparaat</h3><p class="sub">Wist je sessie en de opgeslagen gegevens van dit apparaat.</p><div class="two2" style="grid-template-columns:1fr"><button class="dlbtn" onclick="refreshApp(this)">App vernieuwen</button><button class="dlbtn" onclick="logout()">Uitloggen</button></div>
-   ${appNew>APPV?`<p class="sub" style="margin:12px 0 0;text-align:center"><b>Er staat een update klaar: tik op “App vernieuwen”</b></p>`:''}</div>`;
+   <div class="card"><h3>Dit apparaat</h3><p class="sub">Wist je sessie en de opgeslagen gegevens van dit apparaat.</p><div class="two2" style="grid-template-columns:1fr"><button class="dlbtn" onclick="logout()">Uitloggen</button></div>
+   ${appNew>APPV?`<p class="sub" style="margin:12px 0 0;text-align:center"><b>Er staat een update klaar: sluit de app helemaal af en open hem opnieuw</b></p>`:''}</div>`;
 }
 
 /* zoeken: titel, datumbereik en categorieën, apart of gecombineerd */
@@ -642,16 +642,6 @@ function refresh(){
       saveCache(d);D=fixD(d);$('stale').classList.add('hide');
       applyPending();render()},
     e=>{document.body.classList.remove('busy');if(e&&e.auth)return;$('stale').classList.remove('hide')})}
-/* App vernieuwen: haalt de nieuwste bestanden op, wist de opgeslagen app-bestanden (niet je gegevens of niet-gesynchroniseerde wijzigingen) en laadt opnieuw. Doe je dit zonder internet, dan gebeurt er niets. */
-async function refreshApp(b){
-  if(!navigator.onLine){alert('Vernieuwen lukt alleen met internet.');return}
-  if(b){b.textContent='Bezig…';b.disabled=true}
-  const files=['./','style.css','js/app.js','js/config.js','js/kleuren.js','js/version.js','manifest.json','service-worker.js'];
-  const res=await Promise.all(files.map(f=>fetch(f,{cache:'reload'}).then(r=>r.ok,()=>false)));
-  if(res.some(x=>!x)){if(b){b.textContent='App vernieuwen';b.disabled=false}alert('Vernieuwen lukt nu niet: controleer je internetverbinding en probeer opnieuw.');return}
-  try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));
-    const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}
-  location.reload()}
 /* nieuwste versie die de service worker al binnengehaald heeft (hoger dan APP_VERSION = update staat klaar maar draait nog niet) */
 const APPV=typeof APP_VERSION==='number'?APP_VERSION:0;/* 0 = version.js niet geladen (bv. halverwege een update) */
 let appNew=0;
