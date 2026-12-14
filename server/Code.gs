@@ -126,7 +126,7 @@ function locked_(f) { const l = LockService.getScriptLock(); l.waitLock(60000); 
 
 /* voegt de kolom 'type' toe aan Entries en Recurring (bestaande rijen krijgen het type van hun categorie); gebeurt automatisch, eenmalig */
 /* de controle hieronder hoeft maar één keer: daarna wordt onthouden dat alles klopt (setup() wist die markering weer) */
-const SCHEMA_V = '2';   // verhoog dit getal als er een kolom bijkomt: de controle loopt dan eenmalig opnieuw (v2 = kolom 'created')
+const SCHEMA_V = '3';   // verhoog dit getal als er een kolom bijkomt: de controle loopt dan eenmalig opnieuw (v2 = kolom 'created', v3 = kolom 'archived' bij Categories)
 function ensureSchema_() {
   const p = PropertiesService.getScriptProperties();
   if (p.getProperty('SCHEMA_OK') === SCHEMA_V) return;
@@ -140,6 +140,9 @@ function ensureSchemaRun_() {
   });
   const eSh = sheet_('Entries'), cc = E_H.indexOf('created') + 1;   // kolom 'created' (bestaande rijen blijven leeg = ouder dan alles met een tijd)
   if (eSh.getRange(1, cc).getValue() !== 'created') { eSh.getRange(1, cc).setValue('created'); eSh.getRange(1, cc, eSh.getMaxRows(), 1).setNumberFormat('0'); }
+  const cSh = sheet_('Categories');   // kolom 'archived' (D) bij Categories: 'ja' = gearchiveerd
+  if (cSh.getMaxColumns() < 4) cSh.insertColumnsAfter(cSh.getMaxColumns(), 4 - cSh.getMaxColumns());
+  if (cSh.getRange(1, 4).getValue() !== 'archived') cSh.getRange(1, 4).setValue('archived');
   const todo = [['Entries', E_H], ['Recurring', R_H]].filter(([n, h]) => sheet_(n).getRange(1, h.indexOf('type') + 1).getValue() !== 'type');
   if (!todo.length) return;
   const cats = Object.fromEntries(read_('Categories').map(c => [c.name, c.type]));
@@ -263,7 +266,7 @@ function getAll() { return locked_(() => { generate_(); return snapshot_(); }); 
 /* De app werkt lokaal en stuurt alle wijzigingen pas door als je op de sync-knop drukt (in porties van 10).
    ops = [{fn, args}, ...] in de volgorde waarin ze gemaakt zijn; alles gebeurt in één keer.
    Schrijfacties op Entries/Recurring/Settings wissen zelf hun cache; Categories wordt na elke bewerking gewist. */
-function syncOps(ops) {
+function syncOps(ops, last) {   // last === false: tussenportie, de app hoeft dan nog geen gegevens terug (sneller)
   return locked_(() => {
     const list = ops || [];
     list.forEach((o, i) => {
@@ -273,7 +276,7 @@ function syncOps(ops) {
       catch (err) { throw new Error('wijziging ' + (i + 1) + ' van ' + list.length + ': ' + err.message); }
     });
     generate_();
-    return snapshot_();
+    return last === false ? { partial: true } : snapshot_();
   });
 }
 
@@ -363,13 +366,20 @@ function deleteCategory(name, moveTo) { return locked_(() => { deleteCategory_(n
 // zet de volgorde van de categorieën van één soort ('General' of 'Saving'; names = alle namen in de nieuwe volgorde)
 function reorderCategories_(type, names) {
   const sh = sheet_('Categories'), v = sh.getDataRange().getValues(), pos = [], rows = {};
-  v.forEach((r, i) => { if (i > 0 && kind_(r[1]) === type) { pos.push(i); rows[r[0]] = r.slice(0, 3); } });
+  v.forEach((r, i) => { if (i > 0 && kind_(r[1]) === type && !r[3]) { pos.push(i); rows[r[0]] = r.slice(0, 4); } });   // gearchiveerde categorieën doen niet mee
   if (!Array.isArray(names) || names.length !== pos.length || new Set(names).size !== names.length || names.some(n => !rows[n]))
     throw new Error('De volgorde kon niet worden opgeslagen, probeer opnieuw');
-  pos.forEach((p, k) => sh.getRange(p + 1, 1, 1, 3).setValues([rows[names[k]]]));
+  pos.forEach((p, k) => sh.getRange(p + 1, 1, 1, 4).setValues([rows[names[k]]]));
 }
 function reorderCategories(type, names) { return locked_(() => { reorderCategories_(type, names); clearRC_('Categories'); return snapshot_(); }); }
 
+// archiveren: de categorie verdwijnt uit de keuzelijst, maar alle transacties en overzichten blijven kloppen (kolom D = 'ja')
+function archiveCategory_(name, flag) {
+  if (flag && name === invest_()) throw new Error('De beleggingscategorie kan niet gearchiveerd worden');
+  const sh = sheet_('Categories'), v = sh.getDataRange().getValues(), i = v.findIndex((r, k) => k > 0 && r[0] === name);
+  if (i < 0) return;
+  sh.getRange(i + 1, 4).setValue(flag ? 'ja' : '');
+}
 function deleteEntry_(id, scope) {
   const old = read_('Entries').find(x => x.id === id);
   if (old && old.seriesId) {
@@ -380,7 +390,7 @@ function deleteEntry_(id, scope) {
 }
 function deleteEntry(id, scope) { return locked_(() => { deleteEntry_(id, scope); return snapshot_(); }); }
 
-const OPS_ = { saveEntry: saveEntry_, deleteEntry: deleteEntry_, saveCategory: saveCategory_, deleteCategory: deleteCategory_, reorderCategories: reorderCategories_ };
+const OPS_ = { saveEntry: saveEntry_, deleteEntry: deleteEntry_, saveCategory: saveCategory_, deleteCategory: deleteCategory_, archiveCategory: archiveCategory_, reorderCategories: reorderCategories_ };
 
 // ruwe inhoud van alle tabbladen, voor de back-up
 function getBackup() {
@@ -444,7 +454,7 @@ function setup() {
     if (sh.getLastRow() === 0) { sh.appendRow(h); sh.setFrozenRows(1); if (rows) sh.getRange(2, 1, rows.length, rows[0].length).setValues(rows); }
     return sh; };
   const E = mk('Entries', E_H), R = mk('Recurring', R_H);
-  mk('Categories', ['name','type','color'], CATS);
+  mk('Categories', ['name','type','color','archived'], CATS);
   const SET = mk('Settings', ['key','value'], [['startBalance', 0]]);
   const keys = SET.getRange(1, 1, SET.getLastRow(), 1).getValues().flat();
   ['startSparen', 'startBeleggen'].forEach(k => { if (keys.indexOf(k) < 0) SET.appendRow([k, 0]); });

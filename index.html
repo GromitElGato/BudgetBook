@@ -47,7 +47,7 @@
 <button class="sync" id="sync" onclick="sync()" aria-label="Synchroniseren"><svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.62" stroke-linecap="butt" stroke-linejoin="miter"><path d="M7.06 18.8A8.4 8.4 0 0 1 10 3.84"/><path d="M16.94 5.2A8.4 8.4 0 0 1 14 20.16"/><path d="M10 0.2L14.4 3.6L10 7Z" fill="currentColor" stroke="none"/><path d="M14 23.8L9.6 20.4L14 17Z" fill="currentColor" stroke="none"/></svg></button>
 <div class="tabs"><button id="b-entries" class="on" onclick="tab('entries')">Transacties</button><button id="b-cats" onclick="tab('cats')">Categorieën</button><button id="b-report" onclick="tab('report')">Rapport</button></div>
 
-<div id="selbar"><button class="x" onclick="selStop()" aria-label="Stop met selecteren">✕</button><span id="selcnt"><b>0</b><small> geselecteerd</small></span><button onclick="selAll()">Alles</button><button class="go" onclick="selCat()">Categorie wijzigen</button></div>
+<div id="selbar"><button class="x" onclick="selStop()" aria-label="Stop met selecteren">✕</button><span id="selcnt"><b>0</b><small> geselecteerd</small></span><button onclick="selAll()">Alles</button><button class="go" onclick="selCat()">Categorie</button><button class="dng" onclick="selDel()" aria-label="Verwijder de geselecteerde transacties"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 10v7M14 10v7"/></svg></button></div>
 <div id="vscrim" onclick="closeView()"></div>
 <div id="vsheet"><div class="grab"></div>
   <div class="vbar">
@@ -63,16 +63,23 @@
   <span class="lbl">Naam</span><input class="f" id="cname" maxlength="30" placeholder="Bv. Kleding">
   <div class="chint hide" id="chint">Dit is je beleggingscategorie: ze tellen als “Beleggingen” en niet als uitgaven. Je kunt ze hernoemen en een andere kleur geven, maar niet verwijderen.</div>
   <span class="lbl">Kleur</span><div class="swatches" id="cswatch"></div>
-  <div class="btns"><button class="cancel" onclick="closeCat()">Annuleer</button><button class="save" onclick="saveCat()">Opslaan</button><button class="del hide" id="cdel" onclick="delCat()">Verwijder</button></div>
+  <div class="btns"><button class="cancel" onclick="closeCat()">Annuleer</button><button class="save" onclick="saveCat()">Opslaan</button><button class="cancel hide" id="carch" onclick="archCat()">Archiveer</button><button class="del hide" id="cdel" onclick="delCat()">Verwijder</button></div>
 </div>
 <div id="scrim" onclick="closeForm()"></div>
 <div id="sheet"><div class="grab"></div>
   <div class="seg"><button id="t-Expense" onclick="setType('Expense')">Uitgave</button><button id="t-Income" onclick="setType('Income')">Inkomst</button></div>
-  <div class="amtw"><span>€</span><input id="amt" type="text" inputmode="decimal" placeholder="0,00" autocomplete="off"></div>
+  <div class="amtw"><span>€</span><input id="amt" type="text" inputmode="decimal" placeholder="0,00" autocomplete="off" oninput="updSplit()"></div>
   <span class="lbl">Titel</span><input class="f" id="title" placeholder="Bv. Colruyt" autocomplete="off" oninput="showSug('sug-title',this.value,'pickTitle')" onblur="hideSug('sug-title')">
   <div class="sug hide" id="sug-title" onmousedown="event.preventDefault()"></div>
   <span class="lbl">Categorie</span><div class="cdd"><button type="button" class="cbtn" id="catbtn" onclick="toggleCdd()"></button><div class="clist hide" id="catlist"></div></div>
   <div class="chint hide" id="savhint">Spaarcategorie: telt als spaargeld, niet als uitgave of inkomst.</div>
+  <button type="button" class="link" id="splitbtn" onclick="toggleSplit()">+ Splitsen over een tweede categorie</button>
+  <div class="sbox hide" id="splitbox">
+    <span class="lbl">Tweede deel: bedrag</span><input class="f" id="amt2" type="text" inputmode="decimal" placeholder="0,00" autocomplete="off" oninput="updSplit()">
+    <span class="lbl">Tweede deel: categorie</span><div class="cdd"><button type="button" class="cbtn" id="catbtn2" onclick="toggleCdd2()"></button><div class="clist hide" id="catlist2"></div></div>
+    <div class="chint" id="splittot"></div>
+    <button type="button" class="link" onclick="toggleSplit()">Splitsen annuleren</button>
+  </div>
   <span class="lbl">Datum</span><input class="f" id="date" type="date">
   <span class="lbl">Herhaling</span>
   <select class="f" id="rep"><option value="none">Niet herhalen</option><option value="weekly">Elke week</option><option value="monthly">Elke maand</option><option value="yearly">Elk jaar</option></select>

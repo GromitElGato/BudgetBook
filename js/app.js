@@ -2,6 +2,8 @@
 try{if(window.top!==window.self)window.top.location=window.self.location}catch(e){document.documentElement.innerHTML=''}
 let D={entries:[],categories:[],series:[],startBalance:0},cur=new Date(),view='entries',lastView='entries',editId=null,ftype='Expense',fcat='',lim=200;
 cur=new Date(cur.getFullYear(),cur.getMonth(),1);
+let pendingNew=/[?&]nieuw=1/.test(location.search);/* komt van de snelkoppeling 'Nieuwe transactie' */
+if(pendingNew)try{history.replaceState(history.state,'',location.pathname)}catch(e){}
 const S={q:'',from:'',to:'',cats:new Set(),kind:''};/* kind: '' (alles) | exp | inc | bel | sav */
 const KINDS=[['exp','Uitgaven'],['inc','Inkomsten'],['bel','Beleggingen'],['sav','Spaargeld']];
 const MN=['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'];
@@ -18,7 +20,7 @@ const isBel=e=>sgn(e)<0&&e.category===inv();/* belegging: gaat van het saldo af,
 const isExp=e=>sgn(e)<0&&!isBel(e);
 const soort=e=>isBel(e)?'Belegging':SRT[typ(e)];
 const kind=c=>c.type==='Saving'?'Saving':'General';/* gewone of spaarcategorie */
-const forType=t=>[...D.categories.filter(c=>kind(c)==='General'),...D.categories.filter(c=>kind(c)==='Saving')];/* elke categorie mag voor uitgave, inkomst en sparen */
+const forType=(t,keep)=>{const ok=c=>!c.archived||c.name===keep;return[...D.categories.filter(c=>kind(c)==='General'&&ok(c)),...D.categories.filter(c=>kind(c)==='Saving'&&ok(c))]};/* gearchiveerde categorieën staan niet in de keuzelijst, tenzij ze al gekozen zijn *//* elke categorie mag voor uitgave, inkomst en sparen */
 const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
 const todayStr=()=>{const d=new Date();return key(d)+'-'+String(d.getDate()).padStart(2,'0')};
 const dot=n=>`<div class="dot" style="background:${cat(n).color};color:${ink(cat(n).color)}">${esc((n||'?')[0])}</div>`;
@@ -53,6 +55,14 @@ async function selCat(){
   const toSav=isSavCat(name);
   actMany(todo.map(e=>{let t=e.type||typ(e);if(toSav)t='Saving';else if(t==='Saving'&&isSavCat(e.category))t='Expense';
     return['saveEntry',[{id:e.id,title:e.title,category:name,type:t,amount:e.amount,date:e.date,repeat:'none',sid:uid(),newId:uid()},'one']]}),selStop)}
+/* alle geselecteerde transacties verwijderen (bij een herhalende transactie enkel de gekozen keer) */
+async function selDel(){
+  const list=[...sel].map(id=>D.entries.find(e=>e.id===id)).filter(Boolean);
+  if(!list.length){alert('Selecteer eerst een of meer transacties');return}
+  const rec=list.filter(e=>e.seriesId).length;
+  const ok=await ask(`${list.length} ${list.length===1?'transactie':'transacties'} definitief verwijderen?${rec?' Bij herhalende transacties verdwijnt enkel de gekozen keer.':''}`,[{label:'Ja, verwijder',v:1,cls:'dng'}]);
+  if(!ok)return;
+  actMany(list.map(e=>['deleteEntry',[e.id,'one']]),selStop)}
 const item=(e,sd)=>`<div class="item${selMode&&sel.has(e.id)?' sel':''}" data-id="${esc(e.id)}">${dot(e.category)}<div class="t"><b>${esc(e.title)}${e.seriesId?' <span class="rep">↻</span>':''}</b><span>${sd?esc(fmt(e.date))+' · ':''}${esc(e.category)}</span></div><div class="val ${vc(e)}">${typ(e)==='Income'?'+':typ(e)==='Saving'?'':'−'}${eur(e.amount)}</div></div>`;
 
 /* tik op een transactie (geen inline onclick met data uit de sheet) */
@@ -113,6 +123,7 @@ function render(){
   $('mn').textContent=rep?ry:MN[cur.getMonth()]+' '+cur.getFullYear();$('nx').disabled=atNow();$('pv').disabled=atFirst();
   $('inc').textContent=num(inc);$('exp').textContent=num(exp);$('bel').textContent=num(bel);$('sv').textContent=num(sv);fitAmts();/* zonder €-teken: zo blijven de cijfers groter */
   if(view==='entries')entries(month);if(view==='cats')cats(month);if(view==='report')report();if(view==='search')runSearch();if(view==='drill'&&DR)drillView();
+  if(pendingNew&&D.categories.length&&!document.body.classList.contains('open')){pendingNew=false;openForm()}
   navSync()}
 function entries(month){
   let h='',last='';
@@ -157,12 +168,15 @@ $('v-cats').addEventListener('click',e=>{const r=e.target.closest('.crow[data-ca
 function manage(){
   const G=[['General','Categorieën'],['Saving','Sparen']];
   return G.map(([t,l])=>{
-    const L=D.categories.map((c,i)=>[c,i]).filter(x=>kind(x[0])===t);if(!L.length)return'';
-    return `<div class="mgrp" data-t="${t}"><div class="day" style="height:0;margin:0;padding:0;overflow:hidden"></div>`+L.map(([c,i])=>`<div class="item citem" data-n="${esc(c.name)}" style="box-shadow:none;padding:8px 4px;margin:0" onclick="openCat(${i})">${dot(c.name)}<div class="t"><b>${esc(c.name)}</b></div><span style="color:var(--mut);font-size:20px">›</span></div>`).join('')+`</div>`}).join('')}
+    const L=D.categories.map((c,i)=>[c,i]).filter(x=>kind(x[0])===t&&!x[0].archived);if(!L.length)return'';
+    return `<div class="mgrp" data-t="${t}"><div class="day" style="height:0;margin:0;padding:0;overflow:hidden"></div>`+L.map(([c,i])=>`<div class="item citem" data-n="${esc(c.name)}" style="box-shadow:none;padding:8px 4px;margin:0" onclick="openCat(${i})">${dot(c.name)}<div class="t"><b>${esc(c.name)}</b></div><span style="color:var(--mut);font-size:20px">›</span></div>`).join('')+`</div>`}).join('')+archList()}
+function archList(){
+  const A=D.categories.map((c,i)=>[c,i]).filter(x=>x[0].archived);if(!A.length)return'';
+  return `<div class="day" style="margin-top:22px">Gearchiveerd</div>`+A.map(([c,i])=>`<div class="item aitem" style="box-shadow:none;padding:8px 4px;margin:0;opacity:.75" onclick="openCat(${i})">${dot(c.name)}<div class="t"><b>${esc(c.name)}</b></div><span style="color:var(--mut);font-size:20px">›</span></div>`).join('')}
 /* categorieën verslepen: lang indrukken, dan slepen; enkel binnen de eigen groep */
 let dr=null,sup=false;
 function applyOrder(t,names){
-  const pos=[];D.categories.forEach((c,i)=>{if(kind(c)===t)pos.push(i)});
+  const pos=[];D.categories.forEach((c,i)=>{if(kind(c)===t&&!c.archived)pos.push(i)});
   const by=Object.fromEntries(D.categories.map(c=>[c.name,c])),copy=D.categories.slice();
   pos.forEach((p,k)=>copy[p]=by[names[k]]);D.categories=copy}
 function upd(){
@@ -184,7 +198,7 @@ function endDrag(st){
   clearInterval(st.iv);const el=st.el,g=el.parentElement;
   el.style.transform='';el.classList.remove('dragging');document.body.classList.remove('dragmode');
   sup=true;setTimeout(()=>sup=false,100);
-  const t=g.dataset.t,names=[...g.querySelectorAll('.citem')].map(x=>x.dataset.n),old=D.categories.filter(c=>kind(c)===t).map(c=>c.name);
+  const t=g.dataset.t,names=[...g.querySelectorAll('.citem')].map(x=>x.dataset.n),old=D.categories.filter(c=>kind(c)===t&&!c.archived).map(c=>c.name);
   if(names.join('|')===old.join('|'))return;
   act('reorderCategories',[t,names])}
 $('v-cats').addEventListener('pointerdown',e=>{
@@ -204,7 +218,7 @@ let cOld=null,cColor='#5b5bf0';
 function openCat(i){
   const c=i===undefined?null:D.categories[i];cOld=c?c.name:null;cColor=c?safe(c.color):PAL[Math.floor(Math.random()*PAL.length)];
   $('ctitle').textContent=c?'Categorie bewerken':'Nieuwe categorie';$('cname').value=c?c.name:'';
-  const lock=!!cOld&&cOld===inv();$('chint').classList.toggle('hide',!lock);$('cdel').classList.toggle('hide',!cOld||lock);
+  const lock=!!cOld&&cOld===inv();$('chint').classList.toggle('hide',!lock);$('cdel').classList.toggle('hide',!cOld||lock);$('carch').classList.toggle('hide',!cOld||lock);$('carch').textContent=c&&c.archived?'Terugzetten':'Archiveer';
   drawSwatches();document.body.classList.add('cedit');if(!c)setTimeout(()=>$('cname').focus(),300)}
 function closeCat(){document.body.classList.remove('cedit')}
 function pickColor(c){cColor=c;drawSwatches()}
@@ -216,10 +230,15 @@ async function saveCat(){
   const old=cOld&&D.categories.find(c=>c.name===cOld);
   act('saveCategory',[{oldName:cOld,name,color:cColor}],()=>{
     if(cOld&&cOld!==name&&S.cats.has(cOld)){S.cats.delete(cOld);S.cats.add(name)}closeCat();toast('Opgeslagen ✓')})}
+async function archCat(){
+  const c=D.categories.find(x=>x.name===cOld);if(!c)return;
+  const flag=!c.archived,rec=D.series.some(s=>s.category===c.name);
+  if(flag&&!await ask(`“${c.name}” archiveren? Ze verdwijnt uit de keuzelijst, maar al je transacties en overzichten blijven kloppen.${rec?' Herhalende transacties in deze categorie lopen gewoon door.':''} Je kunt haar altijd terugzetten.`,[{label:'Ja, archiveer',v:'ok',cls:'pri'}]))return;
+  act('archiveCategory',[c.name,flag],()=>{closeCat();toast(flag?'Gearchiveerd ✓':'Teruggezet ✓')})}
 async function delCat(){
   const c=D.categories.find(x=>x.name===cOld);if(!c)return;
   const used=D.entries.some(e=>e.category===c.name)||D.series.some(s=>s.category===c.name);
-  const alt=D.categories.filter(x=>x.name!==c.name);
+  const alt=D.categories.filter(x=>x.name!==c.name&&!x.archived);
   if(used&&!alt.length){alert('Deze categorie wordt nog gebruikt en er is geen andere categorie om de transacties naartoe te verplaatsen. Maak eerst een nieuwe categorie aan.');return}
   /* stap 1: altijd eerst bevestigen */
   if(!await ask(`“${c.name}” definitief verwijderen?`,[{label:'Ja, verwijder',v:'ok',cls:'dng'}]))return;
@@ -289,8 +308,8 @@ let keepSav='';/* oude 'sparen'-transactie in een gewone categorie: blijft spare
 const isSavCat=n=>cat(n).type==='Saving';
 function setType(t){ftype=t;['Expense','Income'].forEach(x=>$('t-'+x).classList.toggle('on',t===x));
   if(!D.categories.some(c=>c.name===fcat)){const cs=forType();fcat=cs[0]?cs[0].name:''}
-  drawChips()}
-function drawChips(){const cs=forType(ftype),c0=cs.find(c=>c.name===fcat);
+  drawChips();if(splitOn)drawChips2()}
+function drawChips(){const cs=forType(ftype,fcat),c0=cs.find(c=>c.name===fcat);
   const b=$('catbtn');b.textContent=c0?c0.name:'—';b.style.background=c0?c0.color:'#888';b.style.color=c0?ink(c0.color):'#fff';
   const sv=isSavCat(fcat)||keepSav===fcat&&!!fcat,bl=!sv&&ftype==='Expense'&&fcat===inv();
   $('savhint').classList.toggle('hide',!sv&&!bl);
@@ -299,13 +318,29 @@ function drawChips(){const cs=forType(ftype),c0=cs.find(c=>c.name===fcat);
 function toggleCdd(){const l=$('catlist');l.classList.toggle('hide');if(!l.classList.contains('hide'))l.scrollIntoView({block:'nearest'})}
 /* scherm rechtop vergrendelen waar de telefoon dat toelaat */
 try{screen.orientation.lock('portrait').catch(()=>{})}catch(e){}
-function pickCat(i){fcat=forType(ftype)[i].name;$('catlist').classList.add('hide');drawChips()}
+function pickCat(i){fcat=forType(ftype,fcat)[i].name;$('catlist').classList.add('hide');drawChips()}
+/* splitsen: één bedrag over twee categorieën; wordt bij het opslaan twee transacties met dezelfde titel en datum */
+let splitOn=false,splitOK=true,fcat2='';
+const parseAmt=v=>parseFloat(String(v).replace(/[€\s]/g,'').replace(',','.'));
+function resetSplit(e,clone){splitOn=false;splitOK=!(e&&!clone&&e.seriesId);fcat2='';
+  $('splitbox').classList.add('hide');$('amt2').value='';$('splittot').textContent='';$('catlist2').classList.add('hide');$('splitbtn').classList.toggle('hide',!splitOK)}
+function toggleSplit(){
+  splitOn=!splitOn;$('splitbox').classList.toggle('hide',!splitOn);$('splitbtn').classList.toggle('hide',splitOn||!splitOK);
+  if(splitOn){if(!fcat2||!forType(ftype,fcat2).some(c=>c.name===fcat2)){const o=forType(ftype).find(c=>c.name!==fcat);fcat2=o?o.name:fcat}drawChips2();updSplit();setTimeout(()=>$('amt2').focus(),50)}
+  else{$('amt2').value='';$('catlist2').classList.add('hide');updSplit()}}
+function updSplit(){const a=parseAmt($('amt').value)||0,b=parseAmt($('amt2').value)||0;
+  $('splittot').textContent=splitOn&&(a||b)?`Totaal ${eur(Math.round((a+b)*100)/100)} (${eur(a)} + ${eur(b)})`:''}
+function drawChips2(){const cs=forType(ftype,fcat2),c0=cs.find(c=>c.name===fcat2),b=$('catbtn2');
+  b.textContent=c0?c0.name:'—';b.style.background=c0?c0.color:'#888';b.style.color=c0?ink(c0.color):'#fff';
+  $('catlist2').innerHTML=cs.map((c,i)=>`<button type="button" class="${c.name===fcat2?'on':''}" style="background:${c.color};color:${ink(c.color)}" onclick="pickCat2(${i})">${esc(c.name)}</button>`).join('')}
+function toggleCdd2(){const l=$('catlist2');l.classList.toggle('hide');if(!l.classList.contains('hide'))l.scrollIntoView({block:'nearest'})}
+function pickCat2(i){fcat2=forType(ftype,fcat2)[i].name;$('catlist2').classList.add('hide');drawChips2()}
 function openForm(id,clone){
   editId=id&&!clone?id:null;$('catlist').classList.add('hide');const e=id?D.entries.find(x=>x.id===id):null;
   keepSav='';hideSugNow('sug-title');
   if(e){fcat=e.category;const t=typ(e);ftype=t==='Saving'?'Expense':t;if(t==='Saving'&&!isSavCat(fcat))keepSav=fcat}
-  else{if(ftype==='Saving')ftype='Expense';if(isSavCat(fcat))fcat=''}
-  setType(ftype);
+  else{if(ftype==='Saving')ftype='Expense';if(isSavCat(fcat)||cat(fcat).archived)fcat=''}
+  setType(ftype);resetSplit(e,clone);
   $('amt').value=e?String(e.amount).replace('.',','):'';$('title').value=e?e.title:'';
   $('date').value=e&&!clone?e.date:todayStr();
   const s=e&&!clone&&e.seriesId?D.series.find(x=>x.id===e.seriesId):null;$('rep').value=s?s.freq:'none';
@@ -351,6 +386,13 @@ async function save(){
   if(editId&&inSeries(editId)){
     scope=await ask('Terugkerende transactie aanpassen',[{label:'Alleen deze transactie',v:'one',cls:'pri'},{label:'Deze en alle toekomstige',v:'future'}]);
     if(!scope)return}
+  if(splitOn){
+    const a2=parseAmt($('amt2').value);
+    if(!a2||a2<=0){alert('Vul het bedrag van het tweede deel in');return}
+    if(!fcat2){alert('Kies een categorie voor het tweede deel');return}
+    e.created=Date.now()+1;/* het eerste deel komt in de lijst bovenaan */
+    const e2={id:null,title:$('title').value.trim()||fcat2,category:fcat2,type:isSavCat(fcat2)?'Saving':ftype,amount:a2,date:e.date,repeat:e.repeat,sid:uid(),newId:uid(),created:Date.now()};
+    actMany([['saveEntry',[e,'one']],['saveEntry',[e2,'one']]],()=>{closeForm();toast('Opgeslagen ✓')});return}
   act('saveEntry',[e,scope],()=>{closeForm();toast('Opgeslagen ✓')});
 }
 async function del(id){
@@ -477,14 +519,17 @@ function lSaveCategory(c){
   if(!c.oldName){if(!D.categories.some(x=>x.name===name))D.categories.push({name,type:'General',color});return}
   const i=D.categories.findIndex(x=>x.name===c.oldName);if(i<0)throw new Error('Categorie niet gevonden');
   const isInv=c.oldName===inv(),type=D.categories[i].type;/* het type van een bestaande categorie blijft ongewijzigd */
-  D.categories[i]={name,type,color};
+  D.categories[i]={name,type,color,archived:D.categories[i].archived||''};
   if(name!==c.oldName){recatL(c.oldName,name);if(isInv){D.settings=D.settings||{};D.settings.investCat=name}}
 }
+function lArchiveCategory(name,flag){
+  if(flag&&name===inv())throw new Error('De beleggingscategorie kan niet gearchiveerd worden');
+  const c=D.categories.find(x=>x.name===name);if(c)c.archived=flag?'ja':''}
 function lDeleteCategory(name,moveTo){
   if(name===inv())throw new Error('De beleggingscategorie kan niet verwijderd worden');
   if(moveTo)recatL(name,moveTo);
   D.categories=D.categories.filter(x=>x.name!==name)}
-const LOCAL={saveEntry:lSaveEntry,deleteEntry:lDeleteEntry,saveCategory:lSaveCategory,deleteCategory:lDeleteCategory,reorderCategories:applyOrder};
+const LOCAL={saveEntry:lSaveEntry,deleteEntry:lDeleteEntry,saveCategory:lSaveCategory,deleteCategory:lDeleteCategory,archiveCategory:lArchiveCategory,reorderCategories:applyOrder};
 /* niet-gesynchroniseerde wijzigingen blijven bewaard op het toestel, ook als je de app sluit */
 const OPK='budget_ops';
 function loadOps(){try{const a=JSON.parse(localStorage.getItem(OPK)||'[]');return Array.isArray(a)?a.filter(o=>o&&typeof o.fn==='string'&&Array.isArray(o.args)):[]}catch(e){return[]}}
@@ -514,8 +559,9 @@ function sync(auto){
     if(auto){setSync(ops.length?'dirty':'')}
     else syFail(m)};
   const step=()=>{
-    const batch=ops.slice(0,SYNC_CHUNK);
-    api('syncOps',[batch.map(o=>({fn:o.fn,args:o.args}))]).then(d=>{
+    const batch=ops.slice(0,SYNC_CHUNK),more=ops.length>batch.length;
+    api('syncOps',[batch.map(o=>({fn:o.fn,args:o.args})),!more]).then(d=>{
+        if(more&&d){gen++;ops=ops.slice(batch.length);saveOps();step();return}   /* tussenportie: de server stuurt geen gegevens terug, enkel de laatste portie doet dat */
         if(!d||!d.entries){fail('geen gegevens ontvangen van de server.');return}
         saveCache(d);gen++;D=fixD(d);ops=ops.slice(batch.length);saveOps();
         ops.forEach(o=>{try{LOCAL[o.fn](...o.args)}catch(e){}});   /* resterende en nieuwe wijzigingen opnieuw lokaal toepassen */
@@ -619,7 +665,7 @@ const LAYERS=[
   ['view',  ()=>document.body.classList.contains('viewing'),           ()=>closeView()],
   ['form',  ()=>document.body.classList.contains('open'),              ()=>closeForm()],
   ['cedit', ()=>document.body.classList.contains('cedit'),             ()=>closeCat()],
-  ['drop',  ()=>document.body.classList.contains('open')&&!$('catlist').classList.contains('hide'),()=>$('catlist').classList.add('hide')],
+  ['drop',  ()=>document.body.classList.contains('open')&&(!$('catlist').classList.contains('hide')||!$('catlist2').classList.contains('hide')),()=>{$('catlist').classList.add('hide');$('catlist2').classList.add('hide')}],
   ['ask',   ()=>document.body.classList.contains('asking'),            ()=>{if(askCancel)askCancel();else document.body.classList.remove('asking')}]
 ];
 let hd=0,navBusy=false,navT=0;/* hd = aantal geschiedenis-plekjes dat wij zelf hebben toegevoegd */
@@ -638,6 +684,7 @@ window.addEventListener('popstate',e=>{
 /* alles wat een laag opent of sluit via een class op <body> (of de categorielijst) wordt automatisch opgepikt */
 new MutationObserver(navSync).observe(document.body,{attributes:true,attributeFilter:['class']});
 new MutationObserver(navSync).observe($('catlist'),{attributes:true,attributeFilter:['class']});
+new MutationObserver(navSync).observe($('catlist2'),{attributes:true,attributeFilter:['class']});
 /* na een herlading staan er nog oude plekjes in de geschiedenis: eerst netjes terug naar het begin */
 (()=>{const b=(history.state&&history.state.bb)||0;if(b>0){hd=b;navSync()}})();
 

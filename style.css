@@ -336,3 +336,11 @@ body{padding-top:0}
 #t-Income.on,#t-Saving.on{background:var(--posbg)}
 /* datum en categorie onder de titel: rustiger (grijzer, minder vet) */
 .item .t span{color:var(--sub);font-weight:500}
+
+/* ===== ronde 21: splitsen, bulk verwijderen, categorie archiveren ===== */
+.sbox{border-left:4px solid var(--acct);padding-left:12px;margin:8px 0 4px}
+#splitbtn{display:block;margin:6px 0 0;text-align:left}
+#splittot{font-weight:700}
+#selbar button.dng{background:#c8203f;padding:10px 12px;display:flex;align-items:center}
+#csheet .btns{flex-wrap:wrap}
+#csheet .btns .cancel,#csheet .btns .save,#csheet .btns .del{flex:1 1 40%!important}
