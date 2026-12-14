@@ -2,8 +2,8 @@
 <html lang="nl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Budget Book</title>
-<!-- Beperkt waar de pagina naartoe mag verbinden en welke scripts erin mogen. 'unsafe-inline' blijft nodig zolang index.html inline onclick-handlers gebruikt. -->
-<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'none'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com; img-src 'self' data: blob:">
+<!-- Beperkt waar de pagina naartoe mag verbinden en welke scripts erin mogen. Er staan geen inline scripts of onclick-handlers meer in de pagina (zie data-click en de ACT-lijst in js/app.js), dus 'unsafe-inline' is niet nodig. -->
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'none'; script-src 'self' https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com; img-src 'self' data: blob:">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#5b5bf0">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -22,67 +22,67 @@
 <div class="wrap">
   <div class="top hide" id="top">
     <span id="stitle">Zoeken</span>
-    <button class="ibtn" onclick="closeTop()" aria-label="Sluiten">✕</button>
+    <button class="ibtn" data-click="closeTop" aria-label="Sluiten">✕</button>
   </div>
-  <div class="hero" id="hero"><div class="mnav" id="pill"><button id="pv" onclick="mv(-1)" aria-label="Vorige (lang indrukken: begin)"><svg viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 2L3 10l6.5 8"/></svg></button><span id="mn"></span><button id="nx" onclick="mv(1)" aria-label="Volgende (lang indrukken: nu)"><svg viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 2L9 10l-6.5 8"/></svg></button><button class="hsearch" onclick="toggleSearch()" aria-label="Zoeken"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button></div>
+  <div class="hero" id="hero"><div class="mnav" id="pill"><button id="pv" data-click="mv" data-a="-1" aria-label="Vorige (lang indrukken: begin)"><svg viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 2L3 10l6.5 8"/></svg></button><span id="mn"></span><button id="nx" data-click="mv" data-a="1" aria-label="Volgende (lang indrukken: nu)"><svg viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 2L9 10l-6.5 8"/></svg></button><button class="hsearch" data-click="toggleSearch" aria-label="Zoeken"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button></div>
     <div class="two"><div><small>Inkomsten</small><b id="inc"></b></div><div><small>Uitgaven</small><b id="exp"></b></div><div><small>Beleggingen</small><b id="bel"></b></div><div><small>Spaargeld</small><b id="sv"></b></div></div></div>
   <div id="v-entries"></div><div id="v-cats" class="hide"></div><div id="v-report" class="hide"></div>
   <div id="v-drill" class="hide"></div>
   <div id="v-search" class="hide">
     <div class="card" style="margin-top:6px">
-      <input class="f" id="sq" placeholder="Zoek op onderwerp (deel van de titel)" autocomplete="off" autocapitalize="off" oninput="S.q=this.value;runSearch(true);showSug('sug-sq',this.value,'pickSearch')" onblur="hideSug('sug-sq')">
-      <div class="sug hide" id="sug-sq" onmousedown="event.preventDefault()"></div>
-      <div class="two2"><div><label>Van</label><input class="f" id="sf" type="date" onchange="S.from=this.value;runSearch(true)"></div>
-      <div><label>Tot en met</label><input class="f" id="st" type="date" onchange="S.to=this.value;runSearch(true)"></div></div>
+      <input class="f" id="sq" placeholder="Zoek op onderwerp (deel van de titel)" autocomplete="off" autocapitalize="off">
+      <div class="sug hide" id="sug-sq"></div>
+      <div class="two2"><div><label>Van</label><input class="f" id="sf" type="date"></div>
+      <div><label>Tot en met</label><input class="f" id="st" type="date"></div></div>
       <span class="lbl">Categorieën (geen selectie = alle)</span><div class="chips" id="schips" style="margin-bottom:4px"></div>
-      <button class="link" onclick="resetSearch()">Filters wissen</button>
+      <button class="link" data-click="resetSearch">Filters wissen</button>
       <span class="lbl" style="margin-top:6px">Download deze resultaten</span>
-      <div class="two2"><button class="dlbtn" onclick="exportSearch('pdf',this)">⬇ PDF</button><button class="dlbtn" onclick="exportSearch('xlsx',this)">⬇ Excel</button></div>
+      <div class="two2"><button class="dlbtn" data-click="exportSearch" data-a="pdf">⬇ PDF</button><button class="dlbtn" data-click="exportSearch" data-a="xlsx">⬇ Excel</button></div>
     </div>
     <div id="sres"></div>
   </div>
 </div>
-<button class="fab" onclick="openForm()" aria-label="Nieuwe transactie"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button>
-<button class="sync" id="sync" onclick="sync()" aria-label="Synchroniseren"><svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.62" stroke-linecap="butt" stroke-linejoin="miter"><path d="M7.06 18.8A8.4 8.4 0 0 1 10 3.84"/><path d="M16.94 5.2A8.4 8.4 0 0 1 14 20.16"/><path d="M10 0.2L14.4 3.6L10 7Z" fill="currentColor" stroke="none"/><path d="M14 23.8L9.6 20.4L14 17Z" fill="currentColor" stroke="none"/></svg></button>
-<div class="tabs"><button id="b-entries" class="on" onclick="tab('entries')">Transacties</button><button id="b-cats" onclick="tab('cats')">Categorieën</button><button id="b-report" onclick="tab('report')">Rapport</button></div>
+<button class="fab" data-click="openForm" aria-label="Nieuwe transactie"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button>
+<button class="sync" id="sync" data-click="sync" aria-label="Synchroniseren"><svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.62" stroke-linecap="butt" stroke-linejoin="miter"><path d="M7.06 18.8A8.4 8.4 0 0 1 10 3.84"/><path d="M16.94 5.2A8.4 8.4 0 0 1 14 20.16"/><path d="M10 0.2L14.4 3.6L10 7Z" fill="currentColor" stroke="none"/><path d="M14 23.8L9.6 20.4L14 17Z" fill="currentColor" stroke="none"/></svg></button>
+<div class="tabs"><button id="b-entries" class="on" data-click="tab" data-a="entries">Transacties</button><button id="b-cats" data-click="tab" data-a="cats">Categorieën</button><button id="b-report" data-click="tab" data-a="report">Rapport</button></div>
 
-<div id="selbar"><button class="x" onclick="selStop()" aria-label="Stop met selecteren">✕</button><span id="selcnt"><b>0</b><small> geselecteerd</small></span><button onclick="selAll()">Alles</button><button class="go" onclick="selCat()" aria-label="Categorie wijzigen">Categorie <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg></button><button class="dng" onclick="selDel()" aria-label="Verwijder de geselecteerde transacties"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 10v7M14 10v7"/></svg></button></div>
-<div id="vscrim" onclick="closeView()"></div>
+<div id="selbar"><button class="x" data-click="selStop" aria-label="Stop met selecteren">✕</button><span id="selcnt"><b>0</b><small> geselecteerd</small></span><button data-click="selAll">Alles</button><button class="go" data-click="selCat" aria-label="Categorie wijzigen">Categorie <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg></button><button class="dng" data-click="selDel" aria-label="Verwijder de geselecteerde transacties"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 10v7M14 10v7"/></svg></button></div>
+<div id="vscrim" data-click="closeView"></div>
 <div id="vsheet"><div class="grab"></div>
   <div class="vbar">
-    <button class="ibtn" onclick="vEdit()" aria-label="Bewerk"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg></button>
-    <button class="ibtn" onclick="vClone()" aria-label="Dupliceer"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg></button>
-    <button class="ibtn dng" onclick="vDel()" aria-label="Verwijder"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg></button>
+    <button class="ibtn" data-click="vEdit" aria-label="Bewerk"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg></button>
+    <button class="ibtn" data-click="vClone" aria-label="Dupliceer"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg></button>
+    <button class="ibtn dng" data-click="vDel" aria-label="Verwijder"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg></button>
   </div>
   <div id="vbody"></div>
 </div>
-<div id="cscrim" onclick="closeCat()"></div>
+<div id="cscrim" data-click="closeCat"></div>
 <div id="csheet"><div class="grab"></div>
   <h4 id="ctitle" style="margin:0 0 14px;text-align:center;font-size:16px"></h4>
   <span class="lbl">Naam</span><input class="f" id="cname" maxlength="30" placeholder="Bv. Kleding">
   <div class="chint hide" id="chint">Dit is je beleggingscategorie: ze tellen als “Beleggingen” en niet als uitgaven. Je kunt ze hernoemen en een andere kleur geven, maar niet verwijderen.</div>
   <span class="lbl">Kleur</span><div class="swatches" id="cswatch"></div>
-  <div class="btns"><button class="cancel" onclick="closeCat()">Annuleer</button><button class="save" onclick="saveCat()">Opslaan</button><button class="cancel hide" id="carch" onclick="archCat()">Archiveer</button><button class="del hide" id="cdel" onclick="delCat()">Verwijder</button></div>
+  <div class="btns"><button class="cancel" data-click="closeCat">Annuleer</button><button class="save" data-click="saveCat">Opslaan</button><button class="cancel hide" id="carch" data-click="archCat">Archiveer</button><button class="del hide" id="cdel" data-click="delCat">Verwijder</button></div>
 </div>
-<div id="scrim" onclick="closeForm()"></div>
+<div id="scrim" data-click="closeForm"></div>
 <div id="sheet"><div class="grab"></div>
-  <div class="seg"><button id="t-Expense" onclick="setType('Expense')">Uitgave</button><button id="t-Income" onclick="setType('Income')">Inkomst</button></div>
-  <div class="amtw"><span>€</span><input id="amt" type="text" inputmode="decimal" placeholder="0,00" autocomplete="off" oninput="updSplit()"></div>
-  <span class="lbl">Titel</span><input class="f" id="title" placeholder="Bv. Colruyt" autocomplete="off" oninput="showSug('sug-title',this.value,'pickTitle')" onblur="hideSug('sug-title')">
-  <div class="sug hide" id="sug-title" onmousedown="event.preventDefault()"></div>
-  <span class="lbl">Categorie</span><div class="cdd"><button type="button" class="cbtn" id="catbtn" onclick="toggleCdd()"></button><div class="clist hide" id="catlist"></div></div>
+  <div class="seg"><button id="t-Expense" data-click="setType" data-a="Expense">Uitgave</button><button id="t-Income" data-click="setType" data-a="Income">Inkomst</button></div>
+  <div class="amtw"><span>€</span><input id="amt" type="text" inputmode="decimal" placeholder="0,00" autocomplete="off"></div>
+  <span class="lbl">Titel</span><input class="f" id="title" placeholder="Bv. Colruyt" autocomplete="off">
+  <div class="sug hide" id="sug-title"></div>
+  <span class="lbl">Categorie</span><div class="cdd"><button type="button" class="cbtn" id="catbtn" data-click="toggleCdd"></button><div class="clist hide" id="catlist"></div></div>
   <div class="chint hide" id="savhint">Spaarcategorie: telt als spaargeld, niet als uitgave of inkomst.</div>
-  <button type="button" class="link" id="splitbtn" onclick="toggleSplit()">+ Splitsen over een tweede categorie</button>
+  <button type="button" class="link" id="splitbtn" data-click="toggleSplit">+ Splitsen over een tweede categorie</button>
   <div class="sbox hide" id="splitbox">
-    <span class="lbl">Tweede deel: bedrag</span><input class="f" id="amt2" type="text" inputmode="decimal" placeholder="0,00" autocomplete="off" oninput="updSplit()">
-    <span class="lbl">Tweede deel: categorie</span><div class="cdd"><button type="button" class="cbtn" id="catbtn2" onclick="toggleCdd2()"></button><div class="clist hide" id="catlist2"></div></div>
+    <span class="lbl">Tweede deel: bedrag</span><input class="f" id="amt2" type="text" inputmode="decimal" placeholder="0,00" autocomplete="off">
+    <span class="lbl">Tweede deel: categorie</span><div class="cdd"><button type="button" class="cbtn" id="catbtn2" data-click="toggleCdd2"></button><div class="clist hide" id="catlist2"></div></div>
     <div class="chint" id="splittot"></div>
-    <button type="button" class="link" onclick="toggleSplit()">Splitsen annuleren</button>
+    <button type="button" class="link" data-click="toggleSplit">Splitsen annuleren</button>
   </div>
   <span class="lbl">Datum</span><input class="f" id="date" type="date">
   <span class="lbl">Herhaling</span>
   <select class="f" id="rep"><option value="none">Niet herhalen</option><option value="weekly">Elke week</option><option value="monthly">Elke maand</option><option value="yearly">Elk jaar</option></select>
-  <div class="btns"><button class="cancel" onclick="closeForm()">Annuleer</button><button class="save" onclick="save()">Opslaan</button></div>
+  <div class="btns"><button class="cancel" data-click="closeForm">Annuleer</button><button class="save" data-click="save">Opslaan</button></div>
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="scrim2"></div><div id="ask"><h4 id="askT"></h4><div id="askB"></div></div>
@@ -91,5 +91,6 @@
 <script src="js/version.js"></script>
 <script src="js/config.js"></script>
 <script src="js/kleuren.js"></script>
+<script src="js/logica.js"></script>
 <script src="js/app.js"></script>
 </body></html>

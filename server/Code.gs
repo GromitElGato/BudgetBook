@@ -66,12 +66,15 @@ function checkToken_(t) {
 /* inloggen met toegangscode; na 5 foute pogingen een blokkade die telkens langer wordt (1, 2, 4, 8, max. 15 minuten) */
 function login_(code) {
   const p = PropertiesService.getScriptProperties(), lock = LockService.getScriptLock();
+  const wait0 = Number(p.getProperty('LOCK_UNTIL') || 0);   // tijdens een blokkade geen lock nemen: zo kan een stroom pogingen de rest van de app niet ophouden
+  if (Date.now() < wait0) return { ok: false, code: 'forbidden', error: 'Te veel foute pogingen. Probeer het over ' + Math.ceil((wait0 - Date.now()) / 60000) + ' minuten opnieuw.' };
   lock.waitLock(10000);
   try {
     const until = Number(p.getProperty('LOCK_UNTIL') || 0);
     if (Date.now() < until) return { ok: false, code: 'forbidden', error: 'Te veel foute pogingen. Probeer het over ' + Math.ceil((until - Date.now()) / 60000) + ' minuten opnieuw.' };
     if (!p.getProperty('PASS_HASH')) return { ok: false, code: 'error', error: 'De beveiliging is nog niet ingesteld in Apps Script (setupSecurity).' };
-    if (code && same_(hash_(String(code)), p.getProperty('PASS_HASH'))) { p.setProperty('FAILS', '0'); p.setProperty('STRIKES', '0'); return { ok: true, token: makeToken_() }; }
+    // een code langer dan 200 tekens kan nooit juist zijn: die wordt niet gehasht (bespaart rekentijd), maar telt wel als foute poging
+    if (code && String(code).length <= 200 && same_(hash_(String(code)), p.getProperty('PASS_HASH'))) { p.setProperty('FAILS', '0'); p.setProperty('STRIKES', '0'); return { ok: true, token: makeToken_() }; }
     const f = Number(p.getProperty('FAILS') || 0) + 1;
     if (f >= 5) {
       const strikes = Math.min(Number(p.getProperty('STRIKES') || 0) + 1, 5), min = Math.min(Math.pow(2, strikes - 1), 15);
@@ -200,7 +203,9 @@ function del_(name, pred) {
 function invest_() { const r = read_('Settings').find(x => x.key === 'investCat'); return (r && r.value) || 'Beleggen'; }
 function setSetting_(k, v) {
   const sh = sheet_('Settings'), keys = sh.getRange(1, 1, sh.getLastRow(), 1).getValues().flat(), i = keys.indexOf(k);
-  if (i > 0) sh.getRange(i + 1, 2).setValue(v); else sh.appendRow([k, v]);
+  // tekst wordt als tekst opgeslagen: een waarde die met '=' begint mag nooit een formule worden
+  if (i > 0) { const c = sh.getRange(i + 1, 2); if (typeof v === 'string') c.setNumberFormat('@'); c.setValue(v); }
+  else { if (typeof v === 'string') sh.getRange(sh.getLastRow() + 1, 2).setNumberFormat('@'); sh.appendRow([k, v]); }
   clearRC_('Settings');
 }
 /* zet de categorie van alle transacties en herhalingen om naar een andere naam */
@@ -266,17 +271,21 @@ function getAll() { return locked_(() => { generate_(); return snapshot_(); }); 
 /* De app werkt lokaal en stuurt alle wijzigingen pas door als je op de sync-knop drukt (in porties van 10).
    ops = [{fn, args}, ...] in de volgorde waarin ze gemaakt zijn; alles gebeurt in één keer.
    Schrijfacties op Entries/Recurring/Settings wissen zelf hun cache; Categories wordt na elke bewerking gewist. */
+/* Een wijziging die mislukt blokkeert de rest niet meer: ze komt met haar volgnummer terug in `failed`
+   ([{i, fn, error}], i = plaats in deze portie), en de app beslist wat ermee gebeurt. Alle bewerkingen zijn herhaalbaar (idempotent). */
 function syncOps(ops, last) {   // last === false: tussenportie, de app hoeft dan nog geen gegevens terug (sneller)
   return locked_(() => {
-    const list = ops || [];
+    const list = Array.isArray(ops) ? ops : [], failed = [];
     list.forEach((o, i) => {
-      const f = has_(OPS_, o.fn) ? OPS_[o.fn] : null;
-      if (!f) throw new Error('Onbekende bewerking: ' + o.fn);
-      try { f.apply(null, o.args || []); clearRC_('Categories'); clearRC_('Settings'); }
-      catch (err) { throw new Error('wijziging ' + (i + 1) + ' van ' + list.length + ': ' + err.message); }
+      try {
+        const f = o && has_(OPS_, o.fn) ? OPS_[o.fn] : null;
+        if (!f) throw new Error('Onbekende bewerking');
+        f.apply(null, Array.isArray(o.args) ? o.args : []);
+      } catch (err) { failed.push({ i: i, fn: String((o && o.fn) || ''), error: String((err && err.message) || err) }); }
+      clearRC_('Categories'); clearRC_('Settings');
     });
     generate_();
-    return last === false ? { partial: true } : snapshot_();
+    return last === false ? { partial: true, failed: failed } : Object.assign(snapshot_(), { failed: failed });
   });
 }
 
@@ -288,8 +297,9 @@ function saveEntry_(e, scope) {
   if (!validDate_(e.date)) throw new Error('Ongeldige datum');
   [e.id, e.sid, e.newId].forEach(x => { if (x && !ID_RE_.test(String(x))) throw new Error('Ongeldig id'); });
   e = Object.assign({}, e, { title: String(e.title || '').trim().slice(0, 200), repeat: rep });
-  const amount = Number(e.amount), freq = rep === 'none' ? '' : rep;
-  if (!(amount > 0 && amount < 1e9)) throw new Error('Het bedrag moet groter zijn dan 0');
+  const amount0 = Number(e.amount), freq = rep === 'none' ? '' : rep;
+  const amount = Math.round(amount0 * 100) / 100;   // altijd op centen afgerond
+  if (!(amount >= 0.01 && amount < 1e9)) throw new Error('Het bedrag moet groter zijn dan 0 en kleiner dan 1.000.000.000');
   const created = Number(e.created) > 1e12 && Number(e.created) < 4e12 ? Math.floor(Number(e.created)) : Date.now();   // tijdstip waarop de transactie in de app is aangemaakt
   const type = e.type;
   if (['Expense', 'Income', 'Saving'].indexOf(type) < 0) throw new Error('Kies een soort: uitgave, inkomst of sparen');
@@ -407,7 +417,8 @@ function getBackup() {
    De toegangscode staat in Script Properties en wordt niet mee gekopieerd. Mislukt een back-up, dan krijg je een mail. */
 const BACKUP_KEEP = 12;
 const BACKUP_FOLDER = 'Budget Book back-ups';
-const BACKUP_FOLDER_ID = '1Pk5dhRuoM7Fp7cmo90hYoHUGiIG_yw1d';   // optioneel: plak hier de ID van een eigen Drive-map (het stuk achter /folders/ in de link). Leeg = map met de naam hierboven, die automatisch wordt aangemaakt.
+// Het map-ID staat NIET in de code, maar in Scripteigenschappen (BACKUP_FOLDER_ID): het stuk achter /folders/ in de Drive-link. Niet ingesteld = map met de naam hierboven, die automatisch wordt aangemaakt.
+const backupFolderId_ = () => (prop_('BACKUP_FOLDER_ID') || '').trim();
 const BACKUP_PREFIX = 'Budget Book back-up ';
 function backupNu() {
   const lock = LockService.getScriptLock();
@@ -415,8 +426,9 @@ function backupNu() {
   try {
     SpreadsheetApp.flush();
     const ss = SpreadsheetApp.getActive(), src = DriveApp.getFileById(ss.getId());
-    const it = BACKUP_FOLDER_ID ? null : DriveApp.getFoldersByName(BACKUP_FOLDER);
-    const folder = BACKUP_FOLDER_ID ? DriveApp.getFolderById(BACKUP_FOLDER_ID) : (it.hasNext() ? it.next() : DriveApp.createFolder(BACKUP_FOLDER));
+    const fid = backupFolderId_();
+    const it = fid ? null : DriveApp.getFoldersByName(BACKUP_FOLDER);
+    const folder = fid ? DriveApp.getFolderById(fid) : (it.hasNext() ? it.next() : DriveApp.createFolder(BACKUP_FOLDER));
     const stamp = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH-mm');
     src.makeCopy(BACKUP_PREFIX + stamp, folder);
     const all = [], fi = folder.getFiles();

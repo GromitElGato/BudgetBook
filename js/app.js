@@ -8,24 +8,8 @@ const S={q:'',from:'',to:'',cats:new Set()};
 const MN=['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'];
 const $=id=>document.getElementById(id);
 const eur=n=>'€\u00a0'+n.toLocaleString('nl-BE',{minimumFractionDigits:2,maximumFractionDigits:2});
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-const fmt=d=>d.split('-').reverse().join('/');
-const cat=n=>D.categories.find(c=>c.name===n)||{type:'Expense',color:'#888'};
-const inv=()=>(D.settings&&D.settings.investCat)||'Beleggen';/* naam van de beleggingscategorie */
-const svc=e=>cat(e.category).type==='Saving';/* transactie in een spaarcategorie */
-const sgn=e=>svc(e)?0:(typ(e)==='Income'?1:typ(e)==='Saving'?0:-1);/* alles in een spaarcategorie en elke 'sparen' telt niet mee in het saldo */
-const isBel=e=>sgn(e)<0&&e.category===inv();/* belegging: gaat van het saldo af, maar is geen uitgave */
-const isExp=e=>sgn(e)<0&&!isBel(e);
-const soort=e=>isBel(e)?'Belegging':SRT[typ(e)];
-const kind=c=>c.type==='Saving'?'Saving':'General';/* gewone of spaarcategorie */
-const forType=(t,keep)=>{const ok=c=>!c.archived||c.name===keep;return[...D.categories.filter(c=>kind(c)==='General'&&ok(c)),...D.categories.filter(c=>kind(c)==='Saving'&&ok(c))]};/* gearchiveerde categorieën staan niet in de keuzelijst, tenzij ze al gekozen zijn *//* elke categorie mag voor uitgave, inkomst en sparen */
-const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
-const todayStr=()=>{const d=new Date();return key(d)+'-'+String(d.getDate()).padStart(2,'0')};
+/* De rekenregels (categorieën, saldo, herhalingen, lokale wijzigingen) staan in logica.js */
 const dot=n=>`<div class="dot" style="background:${cat(n).color};color:${ink(cat(n).color)}">${esc((n||'?')[0])}</div>`;
-const typ=e=>svc(e)?'Saving':(e.type||cat(e.category).type);/* alles in een spaarcategorie is spaargeld; anders staat het type op de transactie */
-const vc=e=>({Income:'pos',Saving:'sav'}[typ(e)]||'neg');
-const sums=l=>{const m={};l.forEach(e=>m[e.category]=(m[e.category]||0)+e.amount);return m};
 /* korte bevestiging onderaan, verdwijnt vanzelf */
 let toastT=null;
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2200)}
@@ -118,7 +102,7 @@ function render(){
   fixD(D);
   const k=key(cur),month=byNew(D.entries.filter(e=>e.date.startsWith(k)));
   const rep=view==='report',per=rep?D.entries.filter(e=>e.date.startsWith(ry+'-')):month;/* bovenaan: maand, of jaar bij het rapport */
-  const inc=per.filter(e=>sgn(e)>0).reduce((s,e)=>s+e.amount,0),bel=per.filter(isBel).reduce((s,e)=>s+e.amount,0),exp=per.filter(isExp).reduce((s,e)=>s+e.amount,0),sv=per.filter(e=>typ(e)==='Saving').reduce((s,e)=>s+e.amount,0);
+  const tot=f=>roundAmt(per.filter(f).reduce((s,e)=>s+e.amount,0)),inc=tot(e=>sgn(e)>0),bel=tot(isBel),exp=tot(isExp),sv=tot(e=>typ(e)==='Saving');
   $('mn').textContent=rep?ry:MN[cur.getMonth()]+' '+cur.getFullYear();$('nx').disabled=atNow();$('pv').disabled=atFirst();
   $('inc').textContent=num(inc);$('exp').textContent=num(exp);$('bel').textContent=num(bel);$('sv').textContent=num(sv);fitAmts();/* zonder €-teken: zo blijven de cijfers groter */
   if(view==='entries')entries(month);if(view==='cats')cats(month);if(view==='report')report();if(view==='search')runSearch();if(view==='drill'&&DR)drillView();
@@ -138,7 +122,7 @@ function entries(month){
   $('v-entries').innerHTML=h||'<div class="empty">Nog geen transacties deze maand</div>';
 }
 function rows(l,type,kind){
-  const m=sums(l),cs=D.categories.filter(c=>m[c.name]).sort((a,b)=>m[b.name]-m[a.name]),tot=cs.reduce((s,c)=>s+m[c.name],0);
+  const m=sums(l),cs=D.categories.filter(c=>m[c.name]).sort((a,b)=>m[b.name]-m[a.name]),tot=roundAmt(cs.reduce((s,c)=>s+m[c.name],0));
   return{cs,m,tot,html:cs.map(c=>`<div class="crow"${kind?` data-cat="${esc(c.name)}" data-kind="${kind}"`:''}><div class="h"><span>${esc(c.name)}</span><span>${eur(m[c.name])}</span></div><div class="bar"><i style="width:${m[c.name]/tot*100}%;background:${c.color}"></i></div></div>`).join('')}
 }
 function donut(r){
@@ -151,7 +135,7 @@ function cats(month){
   const b=rows(month.filter(isBel),'Expense','bel'),e=rows(month.filter(isExp),'Expense','exp'),i=rows(month.filter(x=>sgn(x)>0),'Income','inc'),s=rows(month.filter(x=>typ(x)==='Saving'),'Saving','sav');
   $('v-cats').innerHTML=`<div class="card"><h3>Uitgaven</h3>${donut(e)}</div><div class="card"><h3>Per categorie</h3>${e.html||'<div class="empty">—</div>'}</div>
   ${b.tot?`<div class="card"><h3>Beleggingen</h3>${b.html}</div>`:''}${s.tot?`<div class="card"><h3>Spaargeld</h3>${s.html}</div>`:''}${i.tot?`<div class="card"><h3>Inkomsten</h3>${i.html}</div>`:''}
-  <div class="card"><h3>Categorieën beheren</h3>${manage()}<button class="more" onclick="openCat()">+ Nieuwe categorie</button></div>`;
+  <div class="card"><h3>Categorieën beheren</h3>${manage()}<button class="more" data-click="openCat">+ Nieuwe categorie</button></div>`;
 }
 /* doorklikken: tik op een categorie in Categorieën en zie de transacties van die maand (zoekweergave, vooraf ingevuld) */
 let DR=null;/* {name,kind,title}: de categorie waarop je doorklikte */
@@ -168,10 +152,10 @@ function manage(){
   const G=[['General','Categorieën'],['Saving','Sparen']];
   return G.map(([t,l])=>{
     const L=D.categories.map((c,i)=>[c,i]).filter(x=>kind(x[0])===t&&!x[0].archived);if(!L.length)return'';
-    return `<div class="mgrp" data-t="${t}"><div class="day" style="height:0;margin:0;padding:0;overflow:hidden"></div>`+L.map(([c,i])=>`<div class="item citem" data-n="${esc(c.name)}" style="box-shadow:none;padding:8px 4px;margin:0" onclick="openCat(${i})">${dot(c.name)}<div class="t"><b>${esc(c.name)}</b></div><span style="color:var(--mut);font-size:20px">›</span></div>`).join('')+`</div>`}).join('')+archList()}
+    return `<div class="mgrp" data-t="${t}"><div class="day" style="height:0;margin:0;padding:0;overflow:hidden"></div>`+L.map(([c,i])=>`<div class="item citem" data-n="${esc(c.name)}" style="box-shadow:none;padding:8px 4px;margin:0" data-click="openCat" data-a="${i}">${dot(c.name)}<div class="t"><b>${esc(c.name)}</b></div><span style="color:var(--mut);font-size:20px">›</span></div>`).join('')+`</div>`}).join('')+archList()}
 function archList(){
   const A=D.categories.map((c,i)=>[c,i]).filter(x=>x[0].archived);if(!A.length)return'';
-  return `<div class="day" style="margin-top:22px">Gearchiveerd</div>`+A.map(([c,i])=>`<div class="item aitem" style="box-shadow:none;padding:8px 4px;margin:0;opacity:.75" onclick="openCat(${i})">${dot(c.name)}<div class="t"><b>${esc(c.name)}</b></div><span style="color:var(--mut);font-size:20px">›</span></div>`).join('')}
+  return `<div class="day" style="margin-top:22px">Gearchiveerd</div>`+A.map(([c,i])=>`<div class="item aitem" style="box-shadow:none;padding:8px 4px;margin:0;opacity:.75" data-click="openCat" data-a="${i}">${dot(c.name)}<div class="t"><b>${esc(c.name)}</b></div><span style="color:var(--mut);font-size:20px">›</span></div>`).join('')}
 /* categorieën verslepen: lang indrukken, dan slepen; enkel binnen de eigen groep */
 let dr=null,sup=false;
 function applyOrder(t,names){
@@ -221,7 +205,7 @@ function openCat(i){
   drawSwatches();document.body.classList.add('cedit');if(!c)setTimeout(()=>$('cname').focus(),300)}
 function closeCat(){document.body.classList.remove('cedit')}
 function pickColor(c){cColor=c;drawSwatches()}
-function drawSwatches(){$('cswatch').innerHTML=PAL.map(c=>`<button class="${c===cColor?'on':''}" style="background:${c}" onclick="pickColor('${c}')" aria-label="${c}"></button>`).join('')}
+function drawSwatches(){$('cswatch').innerHTML=PAL.map(c=>`<button class="${c===cColor?'on':''}" style="background:${c}" data-click="pickColor" data-a="${c}" aria-label="${c}"></button>`).join('')}
 async function saveCat(){
   const name=$('cname').value.trim();
   if(!name){alert('Geef een naam op');return}
@@ -256,28 +240,28 @@ function report(){
    <div class="card"><h3>Per maand</h3><div class="key"><span><em style="background:var(--pos)"></em>Inkomsten</span><span><em style="background:var(--neg)"></em>Uitgaven</span><span><em style="background:${cat(inv()).color}"></em>Belegd</span><span><em style="background:var(--acc)"></em>Spaargeld</span></div><div class="bars">${mi.map((v,i)=>`<div><div class="pair"><i style="height:${v/mx*100}%;background:var(--pos)"></i><i style="height:${me[i]/mx*100}%;background:var(--neg)"></i><i style="height:${mb[i]/mx*100}%;background:${cat(inv()).color}"></i><i style="height:${ms[i]/mx*100}%;background:var(--acc)"></i></div><small>${MN[i][0].toUpperCase()}</small></div>`).join('')}</div></div>
    <div class="card"><h3>Uitgaven ${y}</h3>${donut(ex)}</div><div class="card"><h3>Per categorie</h3>${ex.html||'<div class="empty">—</div>'}</div>
    <div class="card"><h3>Back-up</h3><p class="sub">Download al je gegevens.</p>
-   <div class="two2"><button class="dlbtn" onclick="exportAll('pdf',this)">⬇ PDF</button><button class="dlbtn" onclick="exportAll('xlsx',this)">⬇ Excel</button></div></div>
-   <div class="card"><h3>Dit apparaat</h3><p class="sub">Wist je sessie en de opgeslagen gegevens van dit apparaat.</p><div class="two2" style="grid-template-columns:1fr"><button class="dlbtn" onclick="logout()">Uitloggen</button></div>
+   <div class="two2"><button class="dlbtn" data-click="exportAll" data-a="pdf">⬇ PDF</button><button class="dlbtn" data-click="exportAll" data-a="xlsx">⬇ Excel</button></div></div>
+   <div class="card"><h3>Dit apparaat</h3><p class="sub">Wist je sessie en de opgeslagen gegevens van dit apparaat.</p><div class="two2" style="grid-template-columns:1fr"><button class="dlbtn" data-click="logout">Uitloggen</button></div>
    ${appNew>APPV?`<p class="sub" style="margin:12px 0 0;text-align:center"><b>Er staat een update klaar: sluit de app helemaal af en open hem opnieuw</b></p>`:''}</div>`;
 }
 
 /* zoeken: titel, datumbereik en categorieën, apart of gecombineerd */
 function drawSChips(){$('schips').innerHTML=D.categories.map((c,i)=>{const on=S.cats.has(c.name);
-  return`<button class="${on?'on':''}" style="${on?'background:'+c.color+';color:'+ink(c.color):''}" onclick="togS(${i})">${esc(c.name)}</button>`}).join('')}
+  return`<button class="${on?'on':''}" style="${on?'background:'+c.color+';color:'+ink(c.color):''}" data-click="togS" data-a="${i}">${esc(c.name)}</button>`}).join('')}
 function togS(i){const n=D.categories[i].name;S.cats.has(n)?S.cats.delete(n):S.cats.add(n);drawSChips();runSearch(true)}
 function resetSearch(){S.q=S.from=S.to='';S.cats.clear();$('sq').value=$('sf').value=$('st').value='';hideSugNow('sug-sq');drawSChips();runSearch(true)}
-const kindOf=e=>isBel(e)?'bel':typ(e)==='Saving'?'sav':sgn(e)>0?'inc':'exp';/* zelfde indeling als in Categorieën */
 function filtered(){
   const q=norm(S.q.trim());
   return byNew(D.entries.filter(e=>(!q||norm(e.title).includes(q))&&(!S.from||e.date>=S.from)&&(!S.to||e.date<=S.to)&&(!S.cats.size||S.cats.has(e.category))));
 }
+function moreRes(){lim+=200;runSearch()}
 function runSearch(reset){
   if(reset===true)lim=200;
   const r=filtered();
   if(selMode&&reset===true){const ok=new Set(r.map(e=>e.id));[...sel].forEach(i=>ok.has(i)||sel.delete(i));updateSelBar()}
   const net=r.reduce((s,e)=>s+sgn(e)*e.amount,0);
   $('sres').innerHTML=`<div class="day">${r.length} ${r.length===1?'transactie':'transacties'} · netto ${eur(net)}</div>`+
-    r.slice(0,lim).map(e=>item(e,true)).join('')+(r.length>lim?`<button class="more" onclick="lim+=200;runSearch()">Toon meer</button>`:'')+(r.length?'':'<div class="empty">Niets gevonden</div>');
+    r.slice(0,lim).map(e=>item(e,true)).join('')+(r.length>lim?`<button class="more" data-click="moreRes">Toon meer</button>`:'')+(r.length?'':'<div class="empty">Niets gevonden</div>');
 }
 
 /* suggesties: eerder gebruikte titels die beginnen met wat je typt (meest gebruikt eerst) */
@@ -292,7 +276,7 @@ function titleSug(q){
 function showSug(id,q,pick){
   const box=$(id),l=titleSug(q),n=q.trim().length;SUG[id]=l;
   if(!l.length){box.classList.add('hide');box.innerHTML='';return}
-  box.innerHTML=l.map((t,i)=>`<button type="button" onclick="${pick}(${i})"><b>${esc(t.slice(0,n))}</b>${esc(t.slice(n))}</button>`).join('');
+  box.innerHTML=l.map((t,i)=>`<button type="button" data-click="${pick}" data-a="${i}"><b>${esc(t.slice(0,n))}</b>${esc(t.slice(n))}</button>`).join('');
   box.classList.remove('hide');
 }
 function hideSugNow(id){const b=$(id);b.classList.add('hide');b.innerHTML='';SUG[id]=[]}
@@ -302,7 +286,6 @@ function pickSearch(i){const t=(SUG['sug-sq']||[])[i];if(t==null)return;$('sq').
 
 /* formulier: enkel Uitgave of Inkomst; een spaarcategorie maakt er vanzelf 'sparen' van */
 let keepSav='';/* oude 'sparen'-transactie in een gewone categorie: blijft sparen zolang de categorie niet wijzigt */
-const isSavCat=n=>cat(n).type==='Saving';
 function setType(t){ftype=t;['Expense','Income'].forEach(x=>$('t-'+x).classList.toggle('on',t===x));
   if(!D.categories.some(c=>c.name===fcat)){const cs=forType();fcat=cs[0]?cs[0].name:''}
   drawChips();if(splitOn)drawChips2()}
@@ -311,14 +294,13 @@ function drawChips(){const cs=forType(ftype,fcat),c0=cs.find(c=>c.name===fcat);
   const sv=isSavCat(fcat)||keepSav===fcat&&!!fcat,bl=!sv&&ftype==='Expense'&&fcat===inv();
   $('savhint').classList.toggle('hide',!sv&&!bl);
   $('savhint').textContent=bl?'Beleggingscategorie: telt als belegd, niet als uitgave.':'Spaarcategorie: telt als spaargeld, niet als uitgave of inkomst.';
-  $('catlist').innerHTML=cs.map((c,i)=>`<button type="button" class="${c.name===fcat?'on':''}" style="background:${c.color};color:${ink(c.color)}" onclick="pickCat(${i})">${esc(c.name)}</button>`).join('')}
+  $('catlist').innerHTML=cs.map((c,i)=>`<button type="button" class="${c.name===fcat?'on':''}" style="background:${c.color};color:${ink(c.color)}" data-click="pickCat" data-a="${i}">${esc(c.name)}</button>`).join('')}
 function toggleCdd(){const l=$('catlist');l.classList.toggle('hide');if(!l.classList.contains('hide'))l.scrollIntoView({block:'nearest'})}
 /* scherm rechtop vergrendelen waar de telefoon dat toelaat */
 try{screen.orientation.lock('portrait').catch(()=>{})}catch(e){}
 function pickCat(i){fcat=forType(ftype,fcat)[i].name;$('catlist').classList.add('hide');drawChips()}
 /* splitsen: één bedrag over twee categorieën; wordt bij het opslaan twee transacties met dezelfde titel en datum */
 let splitOn=false,splitOK=true,fcat2='';
-const parseAmt=v=>parseFloat(String(v).replace(/[€\s]/g,'').replace(',','.'));
 function resetSplit(e,clone){splitOn=false;splitOK=!(e&&!clone&&e.seriesId);fcat2='';
   $('splitbox').classList.add('hide');$('amt2').value='';$('splittot').textContent='';$('catlist2').classList.add('hide');$('splitbtn').classList.toggle('hide',!splitOK)}
 function toggleSplit(){
@@ -329,7 +311,7 @@ function updSplit(){const a=parseAmt($('amt').value)||0,b=parseAmt($('amt2').val
   $('splittot').textContent=splitOn&&(a||b)?`Totaal ${eur(Math.round((a+b)*100)/100)} (${eur(a)} + ${eur(b)})`:''}
 function drawChips2(){const cs=forType(ftype,fcat2),c0=cs.find(c=>c.name===fcat2),b=$('catbtn2');
   b.textContent=c0?c0.name:'—';b.style.background=c0?c0.color:'#888';b.style.color=c0?ink(c0.color):'#fff';
-  $('catlist2').innerHTML=cs.map((c,i)=>`<button type="button" class="${c.name===fcat2?'on':''}" style="background:${c.color};color:${ink(c.color)}" onclick="pickCat2(${i})">${esc(c.name)}</button>`).join('')}
+  $('catlist2').innerHTML=cs.map((c,i)=>`<button type="button" class="${c.name===fcat2?'on':''}" style="background:${c.color};color:${ink(c.color)}" data-click="pickCat2" data-a="${i}">${esc(c.name)}</button>`).join('')}
 function toggleCdd2(){const l=$('catlist2');l.classList.toggle('hide');if(!l.classList.contains('hide'))l.scrollIntoView({block:'nearest'})}
 function pickCat2(i){fcat2=forType(ftype,fcat2)[i].name;$('catlist2').classList.add('hide');drawChips2()}
 function openForm(id,clone){
@@ -358,7 +340,7 @@ function viewEntry(id){
   $('vbody').innerHTML=`<div class="vtitle">${esc(e.title)}</div><div class="vrows">
   <div class="${vc(e)}">${VI.amt}<span>${sg}${eur(e.amount)}</span><em>${soort(e)}</em></div>
   <div>${VI.cat}<span class="cd" style="background:${cat(e.category).color}"></span><span style="margin-left:-6px">${esc(e.category)}</span></div>
-  <div>${VI.date}<span>${wd} ${+d} ${MN[+m-1]} ${y}</span></div>
+  <div>${VI.date}<span>${wd} ${+d} ${MN[+m-1]} ${esc(y)}</span></div>
   ${e.seriesId?`<div>${VI.rep}<span>${(sr&&FREQ[sr.freq])||'Herhalend'}</span></div>`:''}</div>`;
   document.body.classList.add('viewing')}
 function closeView(){document.body.classList.remove('viewing')}
@@ -374,21 +356,22 @@ function ask(title,opts){return new Promise(res=>{
   document.body.classList.add('asking')})}
 const inSeries=id=>{const e=D.entries.find(x=>x.id===id);return e&&e.seriesId};
 async function save(){
-  const amount=parseFloat($('amt').value.replace(/[€\s]/g,'').replace(',','.'));
-  if(!amount||amount<=0){alert('Vul een bedrag in');return}
+  const amount=parseAmt($('amt').value);
+  if(!validAmt(roundAmt(amount))){alert('Vul een geldig bedrag in, bv. 12,50 of 1.234,56 (hoogstens 2 decimalen).');return}
   if(!$('date').value){alert('Kies een datum');return}
+  if(!validDate($('date').value)){alert('Ongeldige datum: het jaar moet tussen 1990 en 2100 liggen.');return}
   if($('date').value>todayStr()&&$('rep').value==='none'){alert('De datum mag niet in de toekomst liggen. Kies een herhaling als dit later start.');return}
-  const e={id:editId,title:$('title').value.trim()||fcat,category:fcat,type:isSavCat(fcat)||keepSav===fcat?'Saving':ftype,amount,date:$('date').value,repeat:$('rep').value,sid:uid(),newId:uid(),created:Date.now()};
+  const e={id:editId,title:$('title').value.trim()||fcat,category:fcat,type:isSavCat(fcat)||keepSav===fcat?'Saving':ftype,amount:roundAmt(amount),date:$('date').value,repeat:$('rep').value,sid:uid(),newId:uid(),created:Date.now()};
   let scope='one';
   if(editId&&inSeries(editId)){
     scope=await ask('Terugkerende transactie aanpassen',[{label:'Alleen deze transactie',v:'one',cls:'pri'},{label:'Deze en alle toekomstige',v:'future'}]);
     if(!scope)return}
   if(splitOn){
     const a2=parseAmt($('amt2').value);
-    if(!a2||a2<=0){alert('Vul het bedrag van het tweede deel in');return}
+    if(!validAmt(roundAmt(a2))){alert('Vul een geldig bedrag in voor het tweede deel, bv. 12,50.');return}
     if(!fcat2){alert('Kies een categorie voor het tweede deel');return}
     e.created=Date.now()+1;/* het eerste deel komt in de lijst bovenaan */
-    const e2={id:null,title:$('title').value.trim()||fcat2,category:fcat2,type:isSavCat(fcat2)?'Saving':ftype,amount:a2,date:e.date,repeat:e.repeat,sid:uid(),newId:uid(),created:Date.now()};
+    const e2={id:null,title:$('title').value.trim()||fcat2,category:fcat2,type:isSavCat(fcat2)?'Saving':ftype,amount:roundAmt(a2),date:e.date,repeat:e.repeat,sid:uid(),newId:uid(),created:Date.now()};
     actMany([['saveEntry',[e,'one']],['saveEntry',[e2,'one']]],()=>{closeForm();toast('Opgeslagen ✓')});return}
   act('saveEntry',[e,scope],()=>{closeForm();toast('Opgeslagen ✓')});
 }
@@ -400,7 +383,6 @@ async function del(id){
   if(!scope)return;act('deleteEntry',[id,scope],closeForm);
 }
 /* ---------- export (Excel + PDF) ---------- */
-const SRT={Income:'Inkomst',Saving:'Sparen',Expense:'Uitgave'};
 const H='https:'+'\x2f\x2f';
 /* [url, SRI-hash]. De browser weigert het script dan als het ook maar één teken afwijkt. */
 const LIBS={xlsx:[[H+'cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js','sha512-r22gChDnGvBylk90+2e/ycr3RVrDi8DIOkIGNhJlKfuyQM4tIRAI062MaV8sfjQKYVGjOBaZBOA87z+IhZE9DA==']],
@@ -413,7 +395,6 @@ let dlBtn=null;   /* de knop die is ingedrukt: alleen die toont dat hij bezig is
 async function wrap(f){const b=dlBtn;dlBtn=null;if(b)b.classList.add('dlbusy');document.body.classList.add('busy');try{await f()}catch(e){alert(e.message||e)}finally{document.body.classList.remove('busy');if(b)b.classList.remove('dlbusy')}}
 const num=n=>n.toLocaleString('nl-BE',{minimumFractionDigits:2,maximumFractionDigits:2});
 const dt=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(Date.UTC(y,m-1,d,12))};
-function totals(l){const t={inc:0,exp:0,bel:0,sav:0};l.forEach(e=>{const k=typ(e);if(svc(e)&&k!=='Saving')return;if(k==='Income')t.inc+=e.amount;else if(k==='Saving')t.sav+=e.amount;else if(isBel(e))t.bel+=e.amount;else t.exp+=e.amount});return t}
 function filterLines(){const l=[];
   if(S.q.trim())l.push('Onderwerp bevat: "'+S.q.trim()+'"');if(S.from)l.push('Van: '+fmt(S.from));if(S.to)l.push('Tot en met: '+fmt(S.to));
   if(S.cats.size)l.push('Categorieën: '+[...S.cats].join(', '));return l.length?l:['Geen filters (alle transacties)']}
@@ -465,67 +446,6 @@ function exportAll(k,b){
 
 /* ---------- lokaal werken + handmatig synchroniseren ---------- */
 const uid=()=>(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);
-const pad2=n=>String(n).padStart(2,'0');
-const isoD=t=>t.toISOString().slice(0,10);
-const prevDay=s=>{const[y,m,d]=s.split('-').map(Number);return isoD(new Date(Date.UTC(y,m-1,d-1)))};
-const eomStr=()=>{const[y,m]=todayStr().split('-').map(Number);return isoD(new Date(Date.UTC(y,m,0)))};
-function occN(s,n){
-  const[y,m,d]=s.start.split('-').map(Number);
-  if(s.freq==='weekly')return isoD(new Date(Date.UTC(y,m-1,d+7*n)));
-  const t=m-1+(s.freq==='yearly'?12*n:n),yy=y+Math.floor(t/12),mm=((t%12)+12)%12;
-  const dim=new Date(Date.UTC(yy,mm+1,0)).getUTCDate();
-  return yy+'-'+pad2(mm+1)+'-'+pad2(Math.min(d,dim))}
-function genLocal(){
-  const td=eomStr(),have=new Set(D.entries.filter(e=>e.seriesId).map(e=>e.seriesId+'|'+e.occ));
-  D.series.forEach(s=>{
-    const skip=new Set(s.skip?String(s.skip).split(','):[]),last=s.end&&s.end<td?s.end:td;
-    for(let n=0;n<5000;n++){const o=occN(s,n);if(o>last)break;
-      if(!have.has(s.id+'|'+o)&&!skip.has(o))D.entries.push({id:s.id+'_'+o,date:o,title:s.title,category:s.category,amount:Number(s.amount),seriesId:s.id,occ:o,type:s.type})}})}
-function recatL(from,to){D.entries.forEach(e=>{if(e.category===from)e.category=to});D.series.forEach(s=>{if(s.category===from)s.category=to})}
-function retypeL(c,t){D.entries.forEach(e=>{if(e.category===c)e.type=t});D.series.forEach(s=>{if(s.category===c)s.type=t})}
-function putEntry(o){const i=D.entries.findIndex(x=>x.id===o.id);if(i>=0)D.entries[i]=o;else D.entries.push(o)}
-function lSaveEntry(e,scope){
-  const amount=Number(e.amount),freq=e.repeat==='none'?'':e.repeat,type=e.type;
-  const c=D.categories.find(x=>x.name===e.category);
-  if(!c)throw new Error('Categorie niet gevonden');
-  const newSeries=start=>{D.series=D.series.filter(x=>x.id!==e.sid);D.series.push({id:e.sid,title:e.title,category:e.category,amount,start,freq,end:'',skip:'',type});return e.sid};
-  if(!e.id){
-    if(freq)newSeries(e.date);
-    else putEntry({id:e.newId,date:e.date,title:e.title,category:e.category,amount,type,seriesId:'',occ:'',created:e.created||Date.now()});
-  }else{
-    const old=D.entries.find(x=>x.id===e.id);if(!old)throw new Error('Transactie niet gevonden');
-    const base={id:old.id,date:e.date,title:e.title,category:e.category,amount,seriesId:old.seriesId||'',occ:old.occ||'',type,created:old.created};
-    if(!old.seriesId){if(freq){base.seriesId=newSeries(e.date);base.occ=e.date}putEntry(base)}
-    else if(scope==='one')putEntry(base);
-    else{
-      const s=D.series.find(x=>x.id===old.seriesId);s.end=prevDay(old.occ);
-      D.entries=D.entries.filter(x=>!(x.seriesId===s.id&&x.occ>old.occ));
-      if(!freq){base.seriesId='';base.occ='';putEntry(base)}
-      else{D.entries=D.entries.filter(x=>x.id!==old.id);newSeries(e.date)}}}
-  genLocal()}
-function lDeleteEntry(id,scope){
-  const old=D.entries.find(x=>x.id===id);if(!old)return;
-  if(old.seriesId){
-    const s=D.series.find(x=>x.id===old.seriesId);
-    if(scope==='future'){s.end=prevDay(old.occ);D.entries=D.entries.filter(x=>!(x.seriesId===s.id&&x.occ>=old.occ))}
-    else{s.skip=(s.skip?s.skip+',':'')+old.occ;D.entries=D.entries.filter(x=>x.id!==id)}
-  }else D.entries=D.entries.filter(x=>x.id!==id)}
-function lSaveCategory(c){
-  const name=String(c.name||'').trim(),color=/^#[0-9a-fA-F]{6}$/.test(c.color)?c.color.toLowerCase():'#757575';
-  if(!name)throw new Error('Geef een naam op');
-  if(!c.oldName){if(!D.categories.some(x=>x.name===name))D.categories.push({name,type:'General',color});return}
-  const i=D.categories.findIndex(x=>x.name===c.oldName);if(i<0)throw new Error('Categorie niet gevonden');
-  const isInv=c.oldName===inv(),type=D.categories[i].type;/* het type van een bestaande categorie blijft ongewijzigd */
-  D.categories[i]={name,type,color,archived:D.categories[i].archived||''};
-  if(name!==c.oldName){recatL(c.oldName,name);if(isInv){D.settings=D.settings||{};D.settings.investCat=name}}
-}
-function lArchiveCategory(name,flag){
-  if(flag&&name===inv())throw new Error('De beleggingscategorie kan niet gearchiveerd worden');
-  const c=D.categories.find(x=>x.name===name);if(c)c.archived=flag?'ja':''}
-function lDeleteCategory(name,moveTo){
-  if(name===inv())throw new Error('De beleggingscategorie kan niet verwijderd worden');
-  if(moveTo)recatL(name,moveTo);
-  D.categories=D.categories.filter(x=>x.name!==name)}
 const LOCAL={saveEntry:lSaveEntry,deleteEntry:lDeleteEntry,saveCategory:lSaveCategory,deleteCategory:lDeleteCategory,archiveCategory:lArchiveCategory,reorderCategories:applyOrder};
 /* niet-gesynchroniseerde wijzigingen blijven bewaard op het toestel, ook als je de app sluit */
 const OPK='budget_ops';
@@ -550,23 +470,39 @@ const SYNC_CHUNK=10;
 function sync(auto){
   if(syncing)return;syncing=true;
   setSync('done spin');document.body.classList.add('busy');
+  const parked=[];   /* wijzigingen die de server weigerde: {fn,args,err}. De rest van de wachtrij gaat gewoon door. */
   const end=()=>{syncing=false;document.body.classList.remove('busy')};
+  const requeue=()=>{const re=parked.splice(0).map(({fn,args})=>({fn,args}));if(re.length){ops.push(...re);saveOps()}return re};
   /* handmatig: vraag wat te doen. Automatisch (enkel bij het openen): stil blijven, de knop blijft rood en je synchroniseert zelf met de knop */
-  const fail=m=>{end();
+  const fail=m=>{requeue();end();
     if(auto){setSync(ops.length?'dirty':'')}
     else syFail(m)};
+  const finish=()=>{
+    const errs=parked.map(x=>x.err),re=requeue();end();
+    if(!re.length){setSync('done');doneT=setTimeout(()=>setSync(''),2500);return}
+    re.forEach(o=>{try{LOCAL[o.fn](...o.args)}catch(e){}});render();setSync('dirty');   /* ze blijven bewaard en lokaal zichtbaar tot jij beslist */
+    if(!auto)rejected(re,errs)};
   const step=()=>{
     const batch=ops.slice(0,SYNC_CHUNK),more=ops.length>batch.length;
     api('syncOps',[batch.map(o=>({fn:o.fn,args:o.args})),!more]).then(d=>{
+        if(d&&Array.isArray(d.failed))d.failed.forEach(f=>{const o=batch[f.i];if(o)parked.push({fn:o.fn,args:o.args,err:f.error})});
         if(more&&d){gen++;ops=ops.slice(batch.length);saveOps();step();return}   /* tussenportie: de server stuurt geen gegevens terug, enkel de laatste portie doet dat */
         if(!d||!d.entries){fail('geen gegevens ontvangen van de server.');return}
-        saveCache(d);gen++;D=fixD(d);ops=ops.slice(batch.length);saveOps();
+        delete d.failed;saveCache(d);gen++;D=fixD(d);ops=ops.slice(batch.length);saveOps();
         ops.forEach(o=>{try{LOCAL[o.fn](...o.args)}catch(e){}});   /* resterende en nieuwe wijzigingen opnieuw lokaal toepassen */
         render();
         if(ops.length){step();return}
-        end();setSync('done');doneT=setTimeout(()=>setSync(''),2500)},
-      e=>{if(e&&e.auth){end();setSync(ops.length?'dirty':'');return}fail(e&&e.message||String(e))})};
+        finish()},
+      e=>{if(e&&e.auth){requeue();end();setSync(ops.length?'dirty':'');return}fail(e&&e.message||String(e))})};
   step()}
+/* de server weigerde een of meer wijzigingen: de rest is wél doorgekomen */
+async function rejected(list,errs){
+  const n=list.length,msg=[...new Set(errs)].slice(0,3).join(' · ');
+  const r=await ask(`${n} ${n===1?'wijziging werd':'wijzigingen werden'} door de server geweigerd (${msg}). Alle andere wijzigingen zijn wel opgeslagen.`,
+    [{label:'Opnieuw proberen',v:'retry',cls:'pri'},{label:'Deze wijzigingen weggooien',v:'drop',cls:'dng'}]);
+  if(r==='retry'){sync();return}
+  if(r==='drop'&&await ask(`Weet je het zeker? ${n===1?'Deze wijziging gaat':'Deze '+n+' wijzigingen gaan'} definitief verloren.`,[{label:'Ja, weggooien',v:'ok',cls:'dng'}])){
+    ops=ops.filter(o=>!list.includes(o));saveOps();setSync(ops.length?'dirty':'');load()}}
 /* ---------- synchroniseren ----------
    Enkel bij het openen van de app wordt er één keer automatisch gesynchroniseerd (als er nog wijzigingen openstonden).
    Daarna gebeurt het alleen nog met de sync-knop. Niet gesynchroniseerde wijzigingen blijven veilig op het toestel bewaard. */
@@ -575,7 +511,8 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 async function syFail(m){
   setSync(ops.length?'dirty':'');
   const r=await ask('Synchroniseren mislukt: '+m,[{label:'Opnieuw proberen',v:'retry',cls:'pri'},{label:'Mijn wijzigingen weggooien en herladen',v:'drop',cls:'dng'}]);
-  if(r==='retry')sync();else if(r==='drop'){ops=[];saveOps();setSync('');load()}}
+  if(r==='retry')sync();
+  else if(r==='drop'&&await ask(`Weet je het zeker? ${ops.length} niet-gesynchroniseerde ${ops.length===1?'wijziging gaat':'wijzigingen gaan'} definitief verloren.`,[{label:'Ja, alles weggooien',v:'ok',cls:'dng'}])){ops=[];saveOps();setSync('');load()}}
 
 /* ===== verbinding met Apps Script + toegangscode ===== */
 const CFG=window.CONFIG||{};
@@ -584,9 +521,11 @@ const getTok=()=>{try{return localStorage.getItem(TK)||''}catch(e){return ''}};
 const setTok=t=>{try{t?localStorage.setItem(TK,t):localStorage.removeItem(TK)}catch(e){}};
 async function post(body){
   if(!navigator.onLine)throw new Error('Geen internetverbinding. Probeer het opnieuw zodra je online bent.');
-  let r;try{r=await fetch(CFG.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body),redirect:'follow'})}
-  catch(e){throw new Error('De server is niet bereikbaar. Controleer je verbinding en probeer opnieuw.')}
-  let j;try{j=await r.json()}catch(e){throw new Error('Ongeldig antwoord van de server (controleer de Web-app-URL en de implementatie-instellingen).')}
+  /* geen eindeloos wachten als Apps Script blijft hangen (de server wacht zelf al maximaal 60 s op de vergrendeling) */
+  const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),90000);
+  let r;try{r=await fetch(CFG.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body),redirect:'follow',signal:ac.signal})}
+  catch(e){clearTimeout(tm);throw new Error(ac.signal.aborted?'De server antwoordt niet (na 90 s gestopt). Je wijzigingen blijven bewaard; probeer het zo opnieuw.':'De server is niet bereikbaar. Controleer je verbinding en probeer opnieuw.')}
+  let j;try{j=await r.json()}catch(e){throw new Error('Ongeldig antwoord van de server (controleer de Web-app-URL en de implementatie-instellingen).')}finally{clearTimeout(tm)}
   return j}
 async function api(fn,args){
   const j=await post({token:getTok(),action:fn,args:args||[]});
@@ -684,6 +623,24 @@ new MutationObserver(navSync).observe($('catlist'),{attributes:true,attributeFil
 new MutationObserver(navSync).observe($('catlist2'),{attributes:true,attributeFilter:['class']});
 /* na een herlading staan er nog oude plekjes in de geschiedenis: eerst netjes terug naar het begin */
 (()=>{const b=(history.state&&history.state.bb)||0;if(b>0){hd=b;navSync()}})();
+
+/* ===== gebeurtenissen: geen inline handlers meer (zo kan de CSP 'unsafe-inline' weigeren) =====
+   Knoppen dragen data-click="naam" en eventueel data-a="argument". Alleen functies in deze lijst kunnen zo worden aangeroepen. */
+const ACT={toggleSplit,closeForm,closeCat,vEdit,vDel,vClone,toggleSearch,toggleCdd,toggleCdd2,tab,sync:()=>sync(),setType,selStop,selDel,selCat,selAll,saveCat,save,resetSearch,openForm:()=>openForm(),mv,
+  exportSearch,exportAll,delCat,closeView,closeTop,archCat,openCat,pickColor,logout,togS,moreRes,pickTitle,pickSearch,pickCat,pickCat2};
+document.addEventListener('click',e=>{
+  const el=e.target.closest&&e.target.closest('[data-click]');if(!el)return;
+  const f=Object.prototype.hasOwnProperty.call(ACT,el.dataset.click)&&ACT[el.dataset.click];if(!f)return;
+  let a=el.dataset.a;if(a===undefined)return f();
+  f(/^-?\d+$/.test(a)?+a:a,el)});
+[['sug-title'],['sug-sq']].forEach(([id])=>$(id).addEventListener('mousedown',e=>e.preventDefault()));
+['amt','amt2'].forEach(id=>$(id).addEventListener('input',updSplit));
+$('title').addEventListener('input',e=>showSug('sug-title',e.target.value,'pickTitle'));
+$('title').addEventListener('blur',()=>hideSug('sug-title'));
+$('sq').addEventListener('input',e=>{S.q=e.target.value;runSearch(true);showSug('sug-sq',e.target.value,'pickSearch')});
+$('sq').addEventListener('blur',()=>hideSug('sug-sq'));
+$('sf').addEventListener('change',e=>{S.from=e.target.value;runSearch(true)});
+$('st').addEventListener('change',e=>{S.to=e.target.value;runSearch(true)});
 
 function start(){
   if(!CFG.API_URL||/PLAK_HIER/.test(CFG.API_URL)){showErr('De app is nog niet ingesteld: vul de Web-app-URL in js/config.js in.');return}
