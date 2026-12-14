@@ -324,8 +324,8 @@ body{padding-top:0}
 
 /* ===== ronde 20: beter leesbare groen/rood/paars als tekst; subtielere regel onder de titel ===== */
 /* --pos/--neg/--acct zijn tekstkleuren (donkerder in licht, lichter in donker); --posbg/--negbg zijn vlakken waarop witte letters/icoon staan */
-:root{--pos:#087a4b;--neg:#c8203f;--acct:#4a4ae6;--sub:#6f7589;--posbg:#087a4b;--negbg:#c8203f}
-@media(prefers-color-scheme:dark){:root{--pos:#1fc487;--neg:#ff6b86;--acct:#9b9bff;--sub:#8f96ad}}
+:root{--pos:#087a4b;--neg:#c8203f;--acct:#4a4ae6;--sub:#757b8f;--posbg:#087a4b;--negbg:#c8203f}
+@media(prefers-color-scheme:dark){:root{--pos:#1fc487;--neg:#ff6b86;--acct:#9b9bff;--sub:#8990a8}}
 .sav{color:var(--acct)}
 .rep{color:var(--acct)!important}
 .more,.link{color:var(--acct)}
@@ -335,12 +335,16 @@ body{padding-top:0}
 #t-Expense.on{background:var(--negbg)}
 #t-Income.on,#t-Saving.on{background:var(--posbg)}
 /* datum en categorie onder de titel: rustiger (grijzer, minder vet) */
-.item .t span{color:var(--sub);font-weight:500}
+.item .t span{color:var(--sub);font-weight:400}
 
 /* ===== ronde 21: splitsen, bulk verwijderen, categorie archiveren ===== */
-.sbox{border-left:4px solid var(--acct);padding-left:12px;margin:8px 0 4px}
-#splitbtn{display:block;margin:6px 0 0;text-align:left}
-#splittot{font-weight:700}
+/* splitsen: een rustige tekstknop, uitgelijnd met de labels; het tweede deel staat in een zacht vlak */
+#splitbtn{display:block;margin:0 4px 10px;padding:4px 0;font-size:15px;font-weight:500;color:var(--mut);text-align:left}
+.sbox{background:var(--bg);border-radius:14px;padding:12px 12px 4px;margin:0 0 12px}
+.sbox .f{background:var(--card);margin-bottom:10px}
+.sbox .cdd{margin-bottom:10px}
+#splittot{margin:0 4px 6px;font-weight:600}
+.sbox button.link{display:block;font-size:15px;font-weight:500;color:var(--mut);padding:6px 4px 8px}
 #selbar button.dng{background:#c8203f;padding:10px 12px;display:flex;align-items:center}
 #csheet .btns{flex-wrap:wrap}
 #csheet .btns .cancel,#csheet .btns .save,#csheet .btns .del{flex:1 1 40%!important}

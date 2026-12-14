@@ -32,8 +32,8 @@
   ],
   "shortcuts": [
     {
-      "name": "Nieuwe transactie",
-      "short_name": "Nieuw",
+      "name": "Transactie toevoegen",
+      "short_name": "Transactie toevoegen",
       "description": "Meteen een transactie invoeren",
       "url": "./?nieuw=1",
       "icons": [
