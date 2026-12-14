@@ -365,9 +365,9 @@ input[type=date].f{min-width:0;max-width:100%;display:block}
 .tabs button{height:46px;padding-top:0;padding-bottom:0}
 #b-entries{flex:0 0 auto;padding-left:10px;padding-right:10px}
 #b-cats,#b-report{flex:1 1 0;padding-left:2px;padding-right:2px}   /* Maand en Jaar even breed */
-.tabs .tgear{flex:0 0 46px;width:46px;padding:0;margin-left:4px}   /* vierkant: even breed als hoog */
+.tabs .tgear{flex:0 0 46px;width:46px;padding:0;margin-left:0}   /* vierkant: even breed als hoog */
 .tabs .tgear svg{width:20px;height:20px}
-@media(max-width:359px){.tabs{gap:3px;padding-left:6px;padding-right:6px}.tabs button{gap:4px}.tabs .gi{width:15px;height:15px}.tabs .tgear{margin-left:2px}.tabs .tgear svg{width:18px;height:18px}}
+@media(max-width:359px){.tabs{padding-left:6px;padding-right:6px}.tabs button{gap:4px}.tabs .gi{width:15px;height:15px}.tabs .tgear svg{width:18px;height:18px}}
 
 /* formulier: kop vast (grepel), inhoud scrolt, Opslaan blijft altijd in beeld */
 #sheet{display:flex;flex-direction:column;overflow:hidden;padding:10px 0 0;max-height:92vh;max-height:92dvh}
