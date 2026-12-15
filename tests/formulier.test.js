@@ -54,6 +54,7 @@ async function open() {
   const fouten = []; p.on('pageerror', e => fouten.push(e.message));
   await p.goto(`http://localhost:${port}/index.html`);
   await p.waitForSelector('.fab');
+  await p.addStyleTag({ content: '#stale{display:none!important}' });   /* offline in de test: de melding 'kon niet verversen' zou knoppen bedekken */
   p.fouten = fouten; p.ctx = ctx;
   return p;
 }
@@ -155,5 +156,60 @@ test('categorie opslaan: vinkje, scherm sluit en de nieuwe naam staat in de lijs
   assert.match(await p.textContent('#v-settings'), /Eten/);
   await p.waitForFunction(() => !document.getElementById('csheet').classList.contains('saved'));   /* het vinkje verdwijnt kort ná het sluiten */
   assert.deepEqual(p.fouten, []);
+  await p.ctx.close();
+});
+
+test('herhaling: de rij is verborgen tot je op Herhalen tikt', { skip: SKIP }, async () => {
+  const p = await open();
+  await vorm(p);
+  assert.equal(await p.locator('#reprow').isVisible(), false);
+  await p.click('#repbtn');
+  assert.equal(await p.locator('#reprow').isVisible(), true);
+  assert.equal(await p.locator('#repbtn').isVisible(), false);
+  await p.selectOption('#rep', 'monthly');
+  await p.fill('#amt', '9'); await p.fill('#title', 'Abonnement');
+  await opslaan(p);
+  assert.match(await p.textContent('#v-entries'), /Abonnement/);
+  await p.ctx.close();
+});
+
+test('herhaling: een datum in de toekomst toont de rij en vraagt om een herhaling', { skip: SKIP }, async () => {
+  const p = await open();
+  let melding = '';
+  p.on('dialog', d => { melding = d.message(); d.accept(); });
+  await vorm(p);
+  await p.fill('#amt', '5');
+  const morgen = new Date(Date.now() + 3 * 864e5).toISOString().slice(0, 10);
+  await p.fill('#date', morgen);
+  await p.click('.sfoot .save');
+  await p.waitForTimeout(300);
+  assert.match(melding, /herhaling/i);
+  assert.equal(await p.locator('#reprow').isVisible(), true);
+  await p.ctx.close();
+});
+
+test('zoeken: filters zitten achter een knop en de knop toont dat er een filter aanstaat', { skip: SKIP }, async () => {
+  const p = await open();
+  await p.click('.hsearch'); await p.waitForSelector('#v-search:not(.hide)');
+  assert.equal(await p.locator('#sf').isVisible(), false);
+  assert.equal((await p.textContent('#fbtn')).trim(), 'Filters');
+  await p.click('#fbtn');
+  assert.equal(await p.locator('#sf').isVisible(), true);
+  await p.click('#schips button:has-text("Loon")');
+  assert.equal((await p.textContent('#fbtn')).trim(), 'Filters actief');
+  assert.match(await p.textContent('#sres'), /Niets gevonden/);
+  await p.click('#fbox .link');
+  assert.equal((await p.textContent('#fbtn')).trim(), 'Filters');
+  await p.ctx.close();
+});
+
+test('instellingen: één back-upknop vraagt PDF of Excel', { skip: SKIP }, async () => {
+  const p = await open();
+  await p.click('#b-settings'); await p.waitForSelector('#bkbtn');
+  assert.equal(await p.locator('#v-settings .dlbtn').count(), 2, 'back-up en uitloggen');
+  await p.click('#bkbtn');
+  await p.waitForSelector('body.asking');
+  const knoppen = await p.locator('#askB button').allTextContents();
+  assert.deepEqual(knoppen.map(x => x.trim()), ['PDF', 'Excel', 'Annuleer']);
   await p.ctx.close();
 });

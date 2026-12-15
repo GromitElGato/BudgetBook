@@ -33,10 +33,13 @@
     <div class="card" style="margin-top:6px">
       <input class="f" id="sq" placeholder="Zoek op onderwerp (deel van de titel)" autocomplete="off" autocapitalize="off">
       <div class="sug hide" id="sug-sq"></div>
-      <div class="two2"><div><label>Van</label><input class="f" id="sf" type="date"></div>
-      <div><label>Tot en met</label><input class="f" id="st" type="date"></div></div>
-      <span class="lbl">Categorieën (geen selectie = alle)</span><div class="chips" id="schips" style="margin-bottom:4px"></div>
-      <button class="link" data-click="resetSearch">Filters wissen</button>
+      <button type="button" class="fbtn" id="fbtn" data-click="toggleFilters" aria-expanded="false"><span id="fbtxt">Filters</span></button>
+      <div class="fbox hide" id="fbox">
+        <div class="two2"><div><label>Van</label><input class="f" id="sf" type="date"></div>
+        <div><label>Tot en met</label><input class="f" id="st" type="date"></div></div>
+        <span class="lbl">Categorieën (geen selectie = alle)</span><div class="chips" id="schips" style="margin-bottom:4px"></div>
+        <button class="link" data-click="resetSearch">Filters wissen</button>
+      </div>
       <span class="lbl" style="margin-top:6px">Download deze resultaten</span>
       <div class="two2"><button class="dlbtn" data-click="exportSearch" data-a="pdf">⬇ PDF</button><button class="dlbtn" data-click="exportSearch" data-a="xlsx">⬇ Excel</button></div>
     </div>
@@ -76,10 +79,11 @@
       <div class="sug hide" id="sug-title"></div>
       <div class="frow cdd"><button type="button" class="fin cbtn" id="catbtn" data-click="toggleCdd" aria-label="Categorie kiezen"></button><div class="clist hide" id="catlist"></div></div>
       <div class="frow"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><input class="fin" id="date" type="date" aria-label="Datum"></div>
-      <div class="frow"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 014-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg><select class="fin" id="rep" aria-label="Herhaling"><option value="none">Niet herhalen</option><option value="weekly">Elke week</option><option value="monthly">Elke maand</option><option value="yearly">Elk jaar</option></select></div>
+      <div class="frow hide" id="reprow"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 014-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg><select class="fin" id="rep" aria-label="Herhaling"><option value="none">Niet herhalen</option><option value="weekly">Elke week</option><option value="monthly">Elke maand</option><option value="yearly">Elk jaar</option></select></div>
     </div>
     <div class="chint hide" id="savhint">Spaarcategorie: telt als spaargeld, niet als uitgave of inkomst.</div>
     <button type="button" class="link" id="splitbtn" data-click="toggleSplit">+ Splitsen over een tweede categorie</button>
+    <button type="button" class="link" id="repbtn" data-click="showRep">↻ Herhalen</button>
     <div class="sbox hide" id="splitbox">
       <div class="shead">Tweede deel <small>Het bedrag hierboven is het eerste deel.</small></div>
       <div class="grp">
