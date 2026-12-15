@@ -10,9 +10,6 @@ const $=id=>document.getElementById(id);
 const eur=n=>'€\u00a0'+n.toLocaleString('nl-BE',{minimumFractionDigits:2,maximumFractionDigits:2});
 /* De rekenregels (categorieën, saldo, herhalingen, lokale wijzigingen) staan in logica.js */
 const dot=n=>`<div class="dot" style="background:${cat(n).color};color:${ink(cat(n).color)}">${esc((n||'?')[0])}</div>`;
-/* korte bevestiging onderaan, verdwijnt vanzelf */
-let toastT=null;
-function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2200)}
 /* ---------- meerdere transacties selecteren ---------- */
 let selMode=false;const sel=new Set();
 function selReset(){selMode=false;sel.clear();document.body.classList.remove('selmode')}
@@ -215,12 +212,12 @@ async function saveCat(){
   if(D.categories.some(c=>c.name!==cOld&&c.name.toLowerCase()===name.toLowerCase())){alert('Deze categorie bestaat al');return}
   const old=cOld&&D.categories.find(c=>c.name===cOld);
   act('saveCategory',[{oldName:cOld,name,color:cColor}],()=>{
-    if(cOld&&cOld!==name&&S.cats.has(cOld)){S.cats.delete(cOld);S.cats.add(name)}closeCat();toast('Opgeslagen ✓')})}
+    if(cOld&&cOld!==name&&S.cats.has(cOld)){S.cats.delete(cOld);S.cats.add(name)}savedAnim($('csheet'),closeCat)})}
 async function archCat(){
   const c=D.categories.find(x=>x.name===cOld);if(!c)return;
   const flag=!c.archived,rec=D.series.some(s=>s.category===c.name);
   if(flag&&!await ask(`“${c.name}” archiveren? Ze verdwijnt uit de keuzelijst, maar al je transacties en overzichten blijven kloppen.${rec?' Herhalende transacties in deze categorie lopen gewoon door.':''} Je kunt haar altijd terugzetten.`,[{label:'Ja, archiveer',v:'ok',cls:'pri'}]))return;
-  act('archiveCategory',[c.name,flag],()=>{closeCat();toast(flag?'Gearchiveerd ✓':'Teruggezet ✓')})}
+  act('archiveCategory',[c.name,flag],()=>savedAnim($('csheet'),closeCat))}
 async function delCat(){
   const c=D.categories.find(x=>x.name===cOld);if(!c)return;
   const used=D.entries.some(e=>e.category===c.name)||D.series.some(s=>s.category===c.name);
@@ -377,12 +374,13 @@ function ask(title,opts){return new Promise(res=>{
   askCancel=()=>{askCancel=null;document.body.classList.remove('asking');res(null)};
   document.body.classList.add('asking')})}
 const inSeries=id=>{const e=D.entries.find(x=>x.id===id);return e&&e.seriesId};
-/* na het opslaan even een vinkje tonen voordat het formulier sluit */
-function savedAnim(){
-  const sh=$('sheet'),calm=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* na het opslaan even een vinkje tonen voordat het scherm (formulier of categorie) sluit: dit vervangt de oude melding onderaan */
+function savedAnim(sh,close){
+  sh=sh||$('sheet');close=close||closeForm;sh.scrollTop=0;
+  const calm=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
   if(navigator.vibrate)try{navigator.vibrate(12)}catch(e){}
   sh.classList.add('saved');
-  setTimeout(()=>{closeForm();toast('Opgeslagen ✓');setTimeout(()=>sh.classList.remove('saved'),400)},calm?150:650)}
+  setTimeout(()=>{close();setTimeout(()=>sh.classList.remove('saved'),400)},calm?150:650)}
 async function save(){
   const amount=parseAmt($('amt').value);
   if(!validAmt(roundAmt(amount))){alert('Vul een geldig bedrag in, bv. 12,50 of 1.234,56 (hoogstens 2 decimalen).');return}
@@ -478,11 +476,7 @@ const LOCAL={saveEntry:lSaveEntry,deleteEntry:lDeleteEntry,saveCategory:lSaveCat
 /* niet-gesynchroniseerde wijzigingen blijven bewaard op het toestel, ook als je de app sluit */
 const OPK='budget_ops';
 function loadOps(){try{const a=JSON.parse(localStorage.getItem(OPK)||'[]');return Array.isArray(a)?a.filter(o=>o&&typeof o.fn==='string'&&Array.isArray(o.args)):[]}catch(e){return[]}}
-function saveOps(){try{ops.length?localStorage.setItem(OPK,JSON.stringify(ops)):localStorage.removeItem(OPK)}catch(e){}
-  syncBadge()}
-/* getal op de sync-knop: zoveel wijzigingen wachten nog op synchronisatie */
-function syncBadge(){const b=$('syncn');if(!b)return;const n=ops.length;b.textContent=n>99?'99+':n;b.classList.toggle('hide',!n);
-  $('sync').setAttribute('aria-label',n?`Synchroniseren (${n} ${n===1?'wijziging wacht':'wijzigingen wachten'})`:'Synchroniseren')}
+function saveOps(){try{ops.length?localStorage.setItem(OPK,JSON.stringify(ops)):localStorage.removeItem(OPK)}catch(e){}}
 function applyPending(){ops.forEach(o=>{try{LOCAL[o.fn](...o.args)}catch(e){}})}
 let ops=loadOps(),syncing=false,doneT=null;
 function setSync(s){clearTimeout(doneT);$('sync').className='sync '+s}
@@ -679,7 +673,6 @@ $('st').addEventListener('change',e=>{S.to=e.target.value;runSearch(true)});
 function start(){
   if(!CFG.API_URL||/PLAK_HIER/.test(CFG.API_URL)){showErr('De app is nog niet ingesteld: vul de Web-app-URL in js/config.js in.');return}
   if(!getTok()){showLogin();return}
-  syncBadge();
   if(ops.length){setSync('dirty');setTimeout(openSync,2500)}
   const c=loadCache();if(c){D=fixD(c);applyPending();render();refresh()}else load()}
 start();

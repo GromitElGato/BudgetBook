@@ -1,4 +1,4 @@
-/* Schermtests voor het transactieformulier: toevoegen, splitsen, bewerken, verwijderen, categorie voorstellen en de teller op de sync-knop.
+/* Schermtests voor het transactieformulier: toevoegen, splitsen, bewerken, verwijderen, en categorie voorstellen.
    Ze draaien de echte pagina in een browser (Playwright), met nagebootste gegevens en zonder internet.
    Playwright is geen vast onderdeel van het project: staat het niet geïnstalleerd, dan worden deze tests overgeslagen.
    Eenmalig installeren:  npm i -D playwright  en daarna  npx playwright install chromium
@@ -145,14 +145,15 @@ test('categorie voorstellen: bij bewerken verandert de categorie nooit vanzelf',
   await p.ctx.close();
 });
 
-test('sync-knop: toont hoeveel wijzigingen nog wachten', { skip: SKIP }, async () => {
+test('categorie opslaan: vinkje, scherm sluit en de nieuwe naam staat in de lijst', { skip: SKIP }, async () => {
   const p = await open();
-  assert.equal(await p.locator('#syncn').isVisible(), false, 'geen getal zonder wachtende wijzigingen');
-  await vorm(p); await p.fill('#amt', '1'); await opslaan(p);
-  assert.equal((await p.textContent('#syncn')).trim(), '1');
-  await vorm(p); await p.fill('#amt', '1'); await p.click('#splitbtn'); await p.fill('#amt2', '2'); await opslaan(p);
-  assert.equal((await p.textContent('#syncn')).trim(), '3', 'een split telt als twee wijzigingen');
-  assert.equal(await p.locator('#syncn').isVisible(), true);
-  assert.match(await p.getAttribute('#sync', 'aria-label'), /3 wijzigingen wachten/);
+  await p.click('#b-settings'); await p.waitForSelector('#v-settings .citem');
+  await p.click('#v-settings .citem >> nth=0'); await p.waitForSelector('body.cedit');
+  await p.fill('#cname', 'Eten');
+  await p.click('#csheet .save');
+  await p.waitForFunction(() => !document.body.classList.contains('cedit'));
+  assert.match(await p.textContent('#v-settings'), /Eten/);
+  await p.waitForFunction(() => !document.getElementById('csheet').classList.contains('saved'));   /* het vinkje verdwijnt kort ná het sluiten */
+  assert.deepEqual(p.fouten, []);
   await p.ctx.close();
 });
