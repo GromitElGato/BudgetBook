@@ -235,7 +235,7 @@ function settings(){
   $('v-settings').innerHTML=`<div class="card"><h3>Categorieën beheren</h3>${manage()}<button class="more" data-click="openCat">+ Nieuwe categorie</button></div>
    <div class="card"><h3>Back-up</h3><p class="sub">Download al je gegevens.</p>
    <div class="two2"><button class="dlbtn" data-click="exportAll" data-a="pdf">⬇ PDF</button><button class="dlbtn" data-click="exportAll" data-a="xlsx">⬇ Excel</button></div></div>
-   <div class="card"><h3>Dit apparaat</h3><p class="sub">Wist je sessie en de opgeslagen gegevens van dit apparaat.</p><div class="two2" style="grid-template-columns:1fr"><button class="dlbtn" data-click="logout">Uitloggen</button></div>
+   <div class="card"><div class="two2" style="grid-template-columns:1fr"><button class="dlbtn" data-click="logout">Uitloggen</button></div>
    ${appNew>APPV?`<p class="sub" style="margin:12px 0 0;text-align:center"><b>Er staat een update klaar: sluit de app helemaal af en open hem opnieuw</b></p>`:''}</div>`;
 }
 function report(){
