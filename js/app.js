@@ -377,6 +377,12 @@ function ask(title,opts){return new Promise(res=>{
   askCancel=()=>{askCancel=null;document.body.classList.remove('asking');res(null)};
   document.body.classList.add('asking')})}
 const inSeries=id=>{const e=D.entries.find(x=>x.id===id);return e&&e.seriesId};
+/* na het opslaan even een vinkje tonen voordat het formulier sluit */
+function savedAnim(){
+  const sh=$('sheet'),calm=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+  if(navigator.vibrate)try{navigator.vibrate(12)}catch(e){}
+  sh.classList.add('saved');
+  setTimeout(()=>{closeForm();toast('Opgeslagen ✓');setTimeout(()=>sh.classList.remove('saved'),400)},calm?150:650)}
 async function save(){
   const amount=parseAmt($('amt').value);
   if(!validAmt(roundAmt(amount))){alert('Vul een geldig bedrag in, bv. 12,50 of 1.234,56 (hoogstens 2 decimalen).');return}
@@ -394,8 +400,8 @@ async function save(){
     if(!fcat2){alert('Kies een categorie voor het tweede deel');return}
     e.created=Date.now()+1;/* het eerste deel komt in de lijst bovenaan */
     const e2={id:null,title:$('title').value.trim()||fcat2,category:fcat2,type:isSavCat(fcat2)?'Saving':ftype,amount:roundAmt(a2),date:e.date,repeat:e.repeat,sid:uid(),newId:uid(),created:Date.now()};
-    actMany([['saveEntry',[e,'one']],['saveEntry',[e2,'one']]],()=>{closeForm();toast('Opgeslagen ✓')});return}
-  act('saveEntry',[e,scope],()=>{closeForm();toast('Opgeslagen ✓')});
+    actMany([['saveEntry',[e,'one']],['saveEntry',[e2,'one']]],()=>{render();savedAnim()});return}/* actMany tekent zelf niet opnieuw als er een 'done' is meegegeven */
+  act('saveEntry',[e,scope],savedAnim);
 }
 async function del(id){
   id=id||editId;const e=D.entries.find(x=>x.id===id);let scope='one';
@@ -472,7 +478,11 @@ const LOCAL={saveEntry:lSaveEntry,deleteEntry:lDeleteEntry,saveCategory:lSaveCat
 /* niet-gesynchroniseerde wijzigingen blijven bewaard op het toestel, ook als je de app sluit */
 const OPK='budget_ops';
 function loadOps(){try{const a=JSON.parse(localStorage.getItem(OPK)||'[]');return Array.isArray(a)?a.filter(o=>o&&typeof o.fn==='string'&&Array.isArray(o.args)):[]}catch(e){return[]}}
-function saveOps(){try{ops.length?localStorage.setItem(OPK,JSON.stringify(ops)):localStorage.removeItem(OPK)}catch(e){}}
+function saveOps(){try{ops.length?localStorage.setItem(OPK,JSON.stringify(ops)):localStorage.removeItem(OPK)}catch(e){}
+  syncBadge()}
+/* getal op de sync-knop: zoveel wijzigingen wachten nog op synchronisatie */
+function syncBadge(){const b=$('syncn');if(!b)return;const n=ops.length;b.textContent=n>99?'99+':n;b.classList.toggle('hide',!n);
+  $('sync').setAttribute('aria-label',n?`Synchroniseren (${n} ${n===1?'wijziging wacht':'wijzigingen wachten'})`:'Synchroniseren')}
 function applyPending(){ops.forEach(o=>{try{LOCAL[o.fn](...o.args)}catch(e){}})}
 let ops=loadOps(),syncing=false,doneT=null;
 function setSync(s){clearTimeout(doneT);$('sync').className='sync '+s}
@@ -669,6 +679,7 @@ $('st').addEventListener('change',e=>{S.to=e.target.value;runSearch(true)});
 function start(){
   if(!CFG.API_URL||/PLAK_HIER/.test(CFG.API_URL)){showErr('De app is nog niet ingesteld: vul de Web-app-URL in js/config.js in.');return}
   if(!getTok()){showLogin();return}
+  syncBadge();
   if(ops.length){setSync('dirty');setTimeout(openSync,2500)}
   const c=loadCache();if(c){D=fixD(c);applyPending();render();refresh()}else load()}
 start();

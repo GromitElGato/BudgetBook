@@ -1,0 +1,158 @@
+/* Schermtests voor het transactieformulier: toevoegen, splitsen, bewerken, verwijderen, categorie voorstellen en de teller op de sync-knop.
+   Ze draaien de echte pagina in een browser (Playwright), met nagebootste gegevens en zonder internet.
+   Playwright is geen vast onderdeel van het project: staat het niet geïnstalleerd, dan worden deze tests overgeslagen.
+   Eenmalig installeren:  npm i -D playwright  en daarna  npx playwright install chromium
+   Starten met:  npm test */
+'use strict';
+const { test, before, after } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const http = require('node:http');
+
+let chromium = null;
+try { chromium = require('playwright').chromium; } catch (e) { /* niet geïnstalleerd */ }
+const SKIP = chromium ? false : 'Playwright is niet geïnstalleerd (npm i -D playwright)';
+
+const ROOT = path.join(__dirname, '..');
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.json': 'application/json' };
+let server, port, browser;
+
+const nu = new Date();
+const maand = nu.getFullYear() + '-' + String(nu.getMonth() + 1).padStart(2, '0');
+const gegevens = () => ({
+  startBalance: 0, series: [], settings: { investCat: 'Beleggen' },
+  categories: [
+    { name: 'Boodschappen', type: 'General', color: '#12b5ff' },
+    { name: 'Huishouden', type: 'General', color: '#ffc400' },
+    { name: 'Auto', type: 'General', color: '#ff3b3b' },
+    { name: 'Loon', type: 'General', color: '#4caf50' }
+  ],
+  entries: [
+    { id: 'e1', title: 'Tankstation', category: 'Auto', type: 'Expense', amount: 70, date: maand + '-02', created: 1 },
+    { id: 'e2', title: 'Tankstation', category: 'Auto', type: 'Expense', amount: 65, date: maand + '-01', created: 2 }
+  ]
+});
+
+before(async () => {
+  if (SKIP) return;
+  server = http.createServer((q, r) => {
+    let f = path.join(ROOT, q.url.split('?')[0]); if (f.endsWith(path.sep)) f += 'index.html';
+    fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' }); r.end(d); });
+  }).listen(0);
+  port = server.address().port;
+  browser = await chromium.launch();
+});
+after(async () => { if (browser) await browser.close(); if (server) server.close(); });
+
+/* opent de app ingelogd, met vaste gegevens en zonder verbinding met de server */
+async function open() {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+  await ctx.addInitScript(d => { localStorage.setItem('budget_session', 'x'); localStorage.setItem('budget_cache', JSON.stringify(d)); }, gegevens());
+  await ctx.route('https://script.google.com/**', r => r.abort());
+  const p = await ctx.newPage();
+  const fouten = []; p.on('pageerror', e => fouten.push(e.message));
+  await p.goto(`http://localhost:${port}/index.html`);
+  await p.waitForSelector('.fab');
+  p.fouten = fouten; p.ctx = ctx;
+  return p;
+}
+const items = p => p.locator('#v-entries .item');
+const vorm = async p => { await p.click('.fab'); await p.waitForSelector('body.open'); };
+const opslaan = async p => { await p.click('.sfoot .save'); await p.waitForFunction(() => !document.body.classList.contains('open')); };
+const uitgaven = async p => (await p.textContent('#exp')).trim();
+
+test('toevoegen: de transactie staat meteen in de lijst en in de totalen', { skip: SKIP }, async () => {
+  const p = await open();
+  assert.equal(await items(p).count(), 2);
+  await vorm(p);
+  await p.fill('#amt', '12,50'); await p.fill('#title', 'Bakker');
+  await opslaan(p);
+  assert.equal(await items(p).count(), 3);
+  assert.match(await p.textContent('#v-entries'), /Bakker/);
+  assert.equal(await uitgaven(p), '147,50');
+  assert.deepEqual(p.fouten, []);
+  await p.ctx.close();
+});
+
+test('splitsen: beide delen staan meteen in de lijst en in de totalen', { skip: SKIP }, async () => {
+  const p = await open();
+  await vorm(p);
+  await p.fill('#amt', '10'); await p.fill('#title', 'Grote ronde');
+  await p.click('#splitbtn');
+  await p.fill('#amt2', '5');
+  await p.click('#catbtn2'); await p.click('#catlist2 button:has-text("Huishouden")');
+  await opslaan(p);
+  assert.equal(await items(p).count(), 4, 'twee bestaande + twee nieuwe delen');
+  assert.equal(await uitgaven(p), '150,00');
+  const tekst = await p.textContent('#v-entries');
+  assert.match(tekst, /Huishouden/);
+  assert.deepEqual(p.fouten, []);
+  await p.ctx.close();
+});
+
+test('splitsen: een ongeldig tweede bedrag sluit het formulier niet', { skip: SKIP }, async () => {
+  const p = await open();
+  p.on('dialog', d => d.accept());
+  await vorm(p);
+  await p.fill('#amt', '10'); await p.click('#splitbtn'); await p.fill('#amt2', 'abc');
+  await p.click('.sfoot .save');
+  await p.waitForTimeout(300);
+  assert.equal(await p.evaluate(() => document.body.classList.contains('open')), true);
+  assert.equal(await items(p).count(), 2);
+  await p.ctx.close();
+});
+
+test('bewerken: nieuw bedrag staat meteen in de lijst', { skip: SKIP }, async () => {
+  const p = await open();
+  await p.click('#v-entries .item >> nth=0'); await p.click('[data-click=vEdit]');
+  await p.waitForSelector('body.open');
+  assert.equal(await p.inputValue('#amt'), '70');
+  await p.fill('#amt', '80');
+  await opslaan(p);
+  assert.equal(await uitgaven(p), '145,00');
+  assert.equal(await items(p).count(), 2);
+  await p.ctx.close();
+});
+
+test('verwijderen: de transactie verdwijnt meteen', { skip: SKIP }, async () => {
+  const p = await open();
+  await p.click('#v-entries .item >> nth=0'); await p.click('[data-click=vDel]');
+  await p.click('#askB button.dng');
+  await p.waitForFunction(() => document.querySelectorAll('#v-entries .item').length === 1);
+  assert.equal(await uitgaven(p), '65,00');
+  await p.ctx.close();
+});
+
+test('categorie voorstellen: bekende titel vult de categorie in, een eigen keuze blijft staan', { skip: SKIP }, async () => {
+  const p = await open();
+  await vorm(p);
+  await p.fill('#title', 'tankstation');
+  assert.equal((await p.textContent('#catbtn')).trim(), 'Auto');
+  await p.click('#catbtn'); await p.click('#catlist button:has-text("Loon")');
+  await p.fill('#title', 'Tankstation');
+  assert.equal((await p.textContent('#catbtn')).trim(), 'Loon', 'eigen keuze wordt niet overschreven');
+  await p.ctx.close();
+});
+
+test('categorie voorstellen: bij bewerken verandert de categorie nooit vanzelf', { skip: SKIP }, async () => {
+  const p = await open();
+  await p.click('#v-entries .item >> nth=0'); await p.click('[data-click=vEdit]');
+  await p.waitForSelector('body.open');
+  await p.click('#catbtn'); await p.click('#catlist button:has-text("Huishouden")');
+  await p.fill('#title', 'Tankstation');
+  assert.equal((await p.textContent('#catbtn')).trim(), 'Huishouden');
+  await p.ctx.close();
+});
+
+test('sync-knop: toont hoeveel wijzigingen nog wachten', { skip: SKIP }, async () => {
+  const p = await open();
+  assert.equal(await p.locator('#syncn').isVisible(), false, 'geen getal zonder wachtende wijzigingen');
+  await vorm(p); await p.fill('#amt', '1'); await opslaan(p);
+  assert.equal((await p.textContent('#syncn')).trim(), '1');
+  await vorm(p); await p.fill('#amt', '1'); await p.click('#splitbtn'); await p.fill('#amt2', '2'); await opslaan(p);
+  assert.equal((await p.textContent('#syncn')).trim(), '3', 'een split telt als twee wijzigingen');
+  assert.equal(await p.locator('#syncn').isVisible(), true);
+  assert.match(await p.getAttribute('#sync', 'aria-label'), /3 wijzigingen wachten/);
+  await p.ctx.close();
+});

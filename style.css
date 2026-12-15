@@ -414,3 +414,19 @@ input[type=date].fin::-webkit-date-and-time-value{text-align:left}
 .amtw .gr{display:inline-grid}
 .amtw .gr::after{content:attr(data-v) " ";grid-area:1/1;visibility:hidden;white-space:pre;font-size:44px;font-weight:700;letter-spacing:-1px}
 .amtw #amt{grid-area:1/1;width:0;min-width:100%;padding:0}
+
+/* vinkje na opslaan */
+#okmark{position:absolute;inset:0;z-index:6;display:grid;place-items:center;background:color-mix(in srgb,var(--card) 94%,transparent);opacity:0;pointer-events:none;transition:opacity .15s}
+#sheet.saved #okmark{opacity:1;pointer-events:auto}
+#okmark svg{fill:none;stroke-linecap:round;stroke-linejoin:round}
+#okmark .okc{stroke:var(--posbg);stroke-width:3;stroke-dasharray:145;stroke-dashoffset:145}
+#okmark .okp{stroke:var(--posbg);stroke-width:4;stroke-dasharray:36;stroke-dashoffset:36}
+#sheet.saved #okmark .okc{animation:okdraw .35s ease-out forwards}
+#sheet.saved #okmark .okp{animation:okdraw .25s .25s ease-out forwards}
+#sheet.saved #okmark svg{animation:okpop .5s ease-out}
+@keyframes okdraw{to{stroke-dashoffset:0}}
+@keyframes okpop{0%{transform:scale(.85)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){#okmark .okc,#okmark .okp{stroke-dashoffset:0;animation:none!important}#okmark svg{animation:none!important}}
+
+/* aantal wachtende wijzigingen op de sync-knop */
+#syncn{position:absolute;top:-5px;right:-5px;min-width:24px;height:24px;padding:0 6px;box-sizing:border-box;border-radius:12px;background:#fff;color:var(--negbg);border:2px solid var(--negbg);font-size:13px;font-weight:800;line-height:20px;text-align:center;font-variant-numeric:tabular-nums;pointer-events:none}
