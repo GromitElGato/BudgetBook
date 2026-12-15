@@ -233,8 +233,7 @@ async function delCat(){
   act('deleteCategory',[c.name,to],()=>{S.cats.delete(c.name);closeCat()})}
 function settings(){
   $('v-settings').innerHTML=`<div class="card"><h3>Categorieën beheren</h3>${manage()}<button class="more" data-click="openCat">+ Nieuwe categorie</button></div>
-   <div class="card"><button class="dlbtn sbtn" id="bkbtn" data-click="backup">Back-up downloaden</button></div>
-   <div class="card"><button class="dlbtn sbtn" data-click="logout">Uitloggen</button></div>`;
+   <div class="sbtns"><button class="dlbtn sbtn" id="bkbtn" data-click="backup">Back-up downloaden</button><button class="dlbtn sbtn" data-click="logout">Uitloggen</button></div>`;
 }
 function report(){
   const y=ry,yr=D.entries.filter(e=>e.date.startsWith(y+'-')),mi=Array(12).fill(0),me=Array(12).fill(0),ms=Array(12).fill(0),mb=Array(12).fill(0);
@@ -578,7 +577,9 @@ async function doLogin(){
   finally{document.body.classList.remove('busy')}}
 $('lbtn').onclick=doLogin;$('lcode').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
 async function logout(){
-  if(ops.length&&!await ask('Je hebt nog niet-gesynchroniseerde wijzigingen. Die gaan verloren als je uitlogt.',[{label:'Toch uitloggen',v:'ok',cls:'dng'}]))return;
+  /* altijd eerst bevestigen; met openstaande wijzigingen met een duidelijke waarschuwing */
+  const open=ops.length>0;
+  if(!await ask(open?'Je hebt nog niet-gesynchroniseerde wijzigingen. Die gaan verloren als je uitlogt.':'Weet je zeker dat je wilt uitloggen?',[{label:open?'Toch uitloggen':'Ja, uitloggen',v:'ok',cls:'dng'}]))return;
   ops=[];saveOps();setTok('');try{localStorage.removeItem(CK)}catch(e){}
   location.reload()}
 function netState(){$('offline').classList.toggle('hide',navigator.onLine)}

@@ -213,3 +213,26 @@ test('instellingen: één back-upknop vraagt PDF of Excel', { skip: SKIP }, asyn
   assert.deepEqual(knoppen.map(x => x.trim()), ['PDF', 'Excel', 'Annuleer']);
   await p.ctx.close();
 });
+
+test('uitloggen: vraagt altijd eerst om bevestiging; annuleren houdt je ingelogd', { skip: SKIP }, async () => {
+  const p = await open();
+  await p.click('#b-settings'); await p.waitForSelector('#v-settings .dlbtn');
+  await p.click('#v-settings .dlbtn >> nth=1');   /* Uitloggen */
+  await p.waitForSelector('body.asking');
+  assert.match(await p.textContent('#askT'), /zeker/);
+  assert.deepEqual((await p.locator('#askB button').allTextContents()).map(x => x.trim()), ['Ja, uitloggen', 'Annuleer']);
+  await p.click('#askB button:has-text("Annuleer")');
+  await p.waitForFunction(() => !document.body.classList.contains('asking'));
+  assert.equal(await p.evaluate(() => localStorage.getItem('budget_session')), 'x', 'sessie is er nog');
+  await p.ctx.close();
+});
+
+test('uitloggen: met wachtende wijzigingen komt er een waarschuwing', { skip: SKIP }, async () => {
+  const p = await open();
+  await vorm(p); await p.fill('#amt', '3'); await opslaan(p);
+  await p.click('#b-settings'); await p.waitForSelector('#v-settings .dlbtn');
+  await p.click('#v-settings .dlbtn >> nth=1');
+  await p.waitForSelector('body.asking');
+  assert.match(await p.textContent('#askT'), /niet-gesynchroniseerde/);
+  await p.ctx.close();
+});

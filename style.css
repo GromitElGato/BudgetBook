@@ -363,8 +363,8 @@ input[type=date].f{min-width:0;max-width:100%;display:block}
 #b-entries{flex:0 0 auto;padding-left:10px;padding-right:10px}
 #b-cats,#b-report{flex:1 1 0;padding-left:2px;padding-right:2px}   /* Maand en Jaar even breed */
 .tabs .tgear{flex:0 0 46px;width:46px;padding:0;margin-left:0}   /* vierkant: even breed als hoog */
-.tabs .tgear svg{width:20px;height:20px}
-@media(max-width:359px){.tabs{padding-left:6px;padding-right:6px}.tabs button{gap:4px}.tabs .gi{width:15px;height:15px}.tabs .tgear svg{width:18px;height:18px}}
+.tabs .tgear svg{width:24px;height:24px}
+@media(max-width:359px){.tabs{padding-left:6px;padding-right:6px}.tabs button{gap:4px}.tabs .gi{width:15px;height:15px}.tabs .tgear svg{width:21px;height:21px}}
 
 /* formulier: kop vast (grepel), inhoud scrolt, Opslaan blijft altijd in beeld */
 #sheet{display:flex;flex-direction:column;overflow:hidden;padding:10px 0 0;max-height:92vh;max-height:92dvh}
@@ -437,3 +437,6 @@ input[type=date].fin::-webkit-date-and-time-value{text-align:left}
 
 /* knoppen in Instellingen: smal, gecentreerd, elk in een eigen vak */
 .dlbtn.sbtn{display:block;width:220px;max-width:100%;margin:0 auto;padding:10px 0;font-size:16px}
+
+/* back-up en uitloggen: losse knoppen zonder vak eromheen, dicht bij elkaar */
+.sbtns{display:flex;flex-direction:column;align-items:center;gap:8px;margin:22px 0 10px}
