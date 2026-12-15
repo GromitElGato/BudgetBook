@@ -233,9 +233,8 @@ async function delCat(){
   act('deleteCategory',[c.name,to],()=>{S.cats.delete(c.name);closeCat()})}
 function settings(){
   $('v-settings').innerHTML=`<div class="card"><h3>Categorieën beheren</h3>${manage()}<button class="more" data-click="openCat">+ Nieuwe categorie</button></div>
-   <div class="card"><div class="two2" style="grid-template-columns:1fr"><button class="dlbtn" id="bkbtn" data-click="backup">⬇ Back-up downloaden</button></div>
-   <div class="two2" style="grid-template-columns:1fr;margin-top:12px"><button class="dlbtn" data-click="logout">Uitloggen</button></div>
-   ${appNew>APPV?`<p class="sub" style="margin:12px 0 0;text-align:center"><b>Er staat een update klaar: sluit de app helemaal af en open hem opnieuw</b></p>`:''}</div>`;
+   <div class="card"><button class="dlbtn sbtn" id="bkbtn" data-click="backup">Back-up downloaden</button></div>
+   <div class="card"><button class="dlbtn sbtn" data-click="logout">Uitloggen</button></div>`;
 }
 function report(){
   const y=ry,yr=D.entries.filter(e=>e.date.startsWith(y+'-')),mi=Array(12).fill(0),me=Array(12).fill(0),ms=Array(12).fill(0),mb=Array(12).fill(0);
@@ -541,7 +540,6 @@ async function rejected(list,errs){
    Enkel bij het openen van de app wordt er één keer automatisch gesynchroniseerd (als er nog wijzigingen openstonden).
    Daarna gebeurt het alleen nog met de sync-knop. Niet gesynchroniseerde wijzigingen blijven veilig op het toestel bewaard. */
 function openSync(){if(ops.length&&getTok()&&navigator.onLine)sync(true)}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkNew()});
 async function syFail(m){
   setSync(ops.length?'dirty':'');
   const r=await ask('Synchroniseren mislukt: '+m,[{label:'Opnieuw proberen',v:'retry',cls:'pri'},{label:'Mijn wijzigingen weggooien en herladen',v:'drop',cls:'dng'}]);
@@ -615,11 +613,6 @@ function refresh(){
       saveCache(d);D=fixD(d);$('stale').classList.add('hide');
       applyPending();render()},
     e=>{document.body.classList.remove('busy');if(e&&e.auth)return;$('stale').classList.remove('hide')})}
-/* nieuwste versie die de service worker al binnengehaald heeft (hoger dan APP_VERSION = update staat klaar maar draait nog niet) */
-const APPV=typeof APP_VERSION==='number'?APP_VERSION:0;/* 0 = version.js niet geladen (bv. halverwege een update) */
-let appNew=0;
-function checkNew(){try{caches.keys().then(ks=>{appNew=Math.max(0,...ks.map(k=>{const m=/^budget-static-v(\d+)$/.exec(k);return m?+m[1]:0}));if(view==='settings')render()}).catch(()=>{})}catch(e){}}
-checkNew();
 /* ===== 'vorige'-knop van de telefoon =====
    Elke open "laag" (een oudere maand, andere tab, zoeken, selecteren, bekijken, formulier, categorie bewerken, dropdown, bevestiging)
    krijgt één plekje in de browsergeschiedenis. 'Vorige' sluit dan alleen de bovenste laag.

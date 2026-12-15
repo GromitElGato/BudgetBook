@@ -434,3 +434,6 @@ input[type=date].fin::-webkit-date-and-time-value{text-align:left}
 .fbox{margin-bottom:6px}
 /* herhaling: tekstlink onder het formulier, net als splitsen */
 #repbtn{display:block;margin:2px 4px 0;padding:6px 0;font-size:15px;font-weight:500;color:var(--mut);text-align:left}
+
+/* knoppen in Instellingen: smal, gecentreerd, elk in een eigen vak */
+.dlbtn.sbtn{display:block;width:220px;max-width:100%;margin:0 auto;padding:10px 0;font-size:16px}
