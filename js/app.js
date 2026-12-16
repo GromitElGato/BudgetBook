@@ -333,7 +333,9 @@ function autoCat2(){if(!splitOn||cat2Touched)return;const p=pairCat(fcat);if(p&&
 function resetSplit(e,clone){splitOn=false;splitOK=!(e&&!clone&&e.seriesId);fcat2='';cat2Touched=false;
   $('splitbox').classList.add('hide');$('amt2').value='';$('splittot').textContent='';$('catlist2').classList.add('hide');$('splitbtn').classList.toggle('hide',!splitOK)}
 function toggleSplit(){
-  splitOn=!splitOn;$('splitbox').classList.toggle('hide',!splitOn);$('splitbtn').classList.toggle('hide',splitOn||!splitOK);
+  splitOn=!splitOn;
+  if(!splitOn&&document.activeElement===$('amt2'))$('amt').focus();/* niet het veld met focus verbergen: dan zakt het toetsenbord */
+  $('splitbox').classList.toggle('hide',!splitOn);$('splitbtn').classList.toggle('hide',splitOn||!splitOK);
   if(splitOn){if(!fcat2||!forType(ftype,fcat2).some(c=>c.name===fcat2)){const o=forType(ftype).find(c=>c.name!==fcat);fcat2=pairCat(fcat)||(o?o.name:fcat)}drawChips2();updSplit();setTimeout(()=>$('amt2').focus(),50)}
   else{$('amt2').value='';$('catlist2').classList.add('hide');updSplit()}}
 function updSplit(){const a=parseAmt($('amt').value)||0,b=parseAmt($('amt2').value)||0;
@@ -355,8 +357,10 @@ function openForm(id,clone){
   document.body.classList.add('open');if(!e||clone)setTimeout(()=>$('amt').focus(),300)}
 /* herhaling: de rij verschijnt pas na een tik op 'Herhalen' (of als de transactie al herhaalt) */
 function repShow(on){$('reprow').classList.toggle('hide',!on);$('repbtn').classList.toggle('hide',on)}
-function showRep(){repShow(true);$('rep').focus()}
-function closeForm(){document.body.classList.remove('open','viewing')}
+function showRep(){repShow(true);if(!kbTextEl(document.activeElement))$('rep').focus()}
+/* haalt de focus uit een scherm, zodat het toetsenbord omlaag gaat */
+function blurIn(el){const a=document.activeElement;if(a&&el.contains(a))a.blur()}
+function closeForm(){blurIn($('sheet'));document.body.classList.remove('open','viewing')}
 /* kijkmodus */
 let viewId=null;
 const VI={
@@ -381,6 +385,7 @@ function vClone(){const id=viewId;closeView();openForm(id,true)}
 function vDel(){del(viewId)}
 let askCancel=null;/* sluit de openstaande vraag als 'annuleer' (gebruikt door de 'vorige'-knop van de telefoon) */
 function ask(title,opts){return new Promise(res=>{
+  const f=document.activeElement;if(kbTextEl(f))f.blur();/* anders staat de vraag achter het toetsenbord */
   $('askT').textContent=title;const b=$('askB');b.innerHTML='';
   [...opts,{label:'Annuleer',v:null,cls:'ghost'}].forEach(o=>{const x=document.createElement('button');x.textContent=o.label;x.className=o.cls||'';if(o.bg){x.style.background=o.bg;x.style.color=o.fg}
     x.onclick=()=>{askCancel=null;document.body.classList.remove('asking');res(o.v)};b.appendChild(x)});
@@ -389,7 +394,7 @@ function ask(title,opts){return new Promise(res=>{
 const inSeries=id=>{const e=D.entries.find(x=>x.id===id);return e&&e.seriesId};
 /* na het opslaan even een vinkje tonen voordat het scherm (formulier of categorie) sluit: dit vervangt de oude melding onderaan */
 function savedAnim(sh,close){
-  sh=sh||$('sheet');close=close||closeForm;sh.scrollTop=0;
+  sh=sh||$('sheet');close=close||closeForm;blurIn(sh);sh.scrollTop=0;
   const calm=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
   if(navigator.vibrate)try{navigator.vibrate(12)}catch(e){}
   sh.classList.add('saved');
@@ -665,7 +670,7 @@ new MutationObserver(navSync).observe($('catlist2'),{attributes:true,attributeFi
 /* ===== gebeurtenissen: geen inline handlers meer (zo kan de CSP 'unsafe-inline' weigeren) =====
    Knoppen dragen data-click="naam" en eventueel data-a="argument". Alleen functies in deze lijst kunnen zo worden aangeroepen. */
 const ACT={toggleFilters,showRep,backup,toggleSplit,closeForm,closeCat,vEdit,vDel,vClone,toggleSearch,openSettings,toggleCdd,toggleCdd2,tab,sync:()=>sync(),setType,selStop,selDel,selCat,selAll,saveCat,save,resetSearch,openForm:()=>openForm(),mv,
-  fieldDone,exportSearch,exportAll,delCat,closeView,closeTop,archCat,openCat,pickColor,logout,togS,moreRes,pickTitle,pickSearch,pickCat,pickCat2};
+  exportSearch,exportAll,delCat,closeView,closeTop,archCat,openCat,pickColor,logout,togS,moreRes,pickTitle,pickSearch,pickCat,pickCat2};
 document.addEventListener('click',e=>{
   const el=e.target.closest&&e.target.closest('[data-click]');if(!el)return;
   const f=Object.prototype.hasOwnProperty.call(ACT,el.dataset.click)&&ACT[el.dataset.click];if(!f)return;
@@ -686,8 +691,11 @@ $('st').addEventListener('change',e=>{S.to=e.target.value;runSearch(true)});
    en zetten we --kb (hoogte toetsenbord) en --vvh (zichtbare hoogte) in de CSS: het formulier staat dan boven het toetsenbord. */
 const kbTextEl=el=>!!el&&(el.tagName==='TEXTAREA'||(el.tagName==='INPUT'&&/^(text|password|search|number|tel|email|url)$/.test(el.type||'text')));
 let kbBase=window.innerHeight;
-function fieldDone(){const a=document.activeElement;if(kbTextEl(a))a.blur()}
-document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('.kdone'))e.preventDefault()});/* focus blijft tot de klik, anders verdwijnt het vinkje al bij het aanraken */
+/* Transactieformulier: een tik op een knop of naast een veld houdt de focus in het tekstveld, dus blijft het toetsenbord staan
+   tot je opslaat of annuleert. Datum en herhaling niet: die openen hun eigen kiezer. */
+$('sheet').addEventListener('mousedown',e=>{if(kbTextEl(document.activeElement)&&!e.target.closest('input,select'))e.preventDefault()});
+/* de titelsuggesties sluiten nu niet meer via 'blur', dus ook bij een tik elders in het formulier */
+$('sheet').addEventListener('click',e=>{if(!e.target.closest('#title,#sug-title'))hideSugNow('sug-title')});
 function kbPlace(){
   const v=window.visualViewport,r=document.documentElement;if(!v)return;
   if(!kbTextEl(document.activeElement)&&v.height+v.offsetTop>=window.innerHeight-1)kbBase=Math.max(window.innerHeight,v.height);
@@ -699,10 +707,14 @@ function kbPlace(){
 if(window.visualViewport){visualViewport.addEventListener('resize',kbPlace);visualViewport.addEventListener('scroll',kbPlace)}
 document.addEventListener('focusin',e=>{if(kbTextEl(e.target))setTimeout(kbPlace,50)});
 document.addEventListener('focusout',()=>setTimeout(kbPlace,80));
-/* Enter in een veld sluit het toetsenbord (het inlogveld logt zelf in) */
+/* Enter: van bedrag naar omschrijving; in de rest van het transactieformulier blijft het toetsenbord staan.
+   Elders (zoeken, categorienaam) sluit Enter het toetsenbord. Het inlogveld logt zelf in. */
 document.addEventListener('keydown',e=>{
   if(e.key!=='Enter'||e.isComposing)return;const t=e.target;
-  if(!kbTextEl(t)||t.tagName==='TEXTAREA'||t.id==='lcode')return;e.preventDefault();t.blur()});
+  if(!kbTextEl(t)||t.tagName==='TEXTAREA'||t.id==='lcode')return;e.preventDefault();
+  if(t.id==='amt')$('title').focus();
+  else if(t.id==='title')hideSugNow('sug-title');
+  else if(t.id!=='amt2')t.blur()});
 
 function start(){
   if(!CFG.API_URL||/PLAK_HIER/.test(CFG.API_URL)){showErr('De app is nog niet ingesteld: vul de Web-app-URL in js/config.js in.');return}

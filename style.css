@@ -450,10 +450,3 @@ input[type=date].fin::-webkit-date-and-time-value{text-align:left}
 .kbopen #sheet .sfoot{padding-bottom:12px}
 .kbopen #csheet{padding-bottom:12px}
 input,textarea{scroll-margin-bottom:20px}
-
-/* Vinkje per tekstveld: bevestigt alleen dat dit veld klaar is (toetsenbord dicht), slaat niets op */
-.kdone{display:none;position:absolute;right:10px;top:50%;transform:translateY(-50%);width:42px;height:42px;padding:0;border:0;border-radius:50%;background:var(--acc);color:#fff;place-items:center;z-index:2}
-.kw{position:relative}.kw .f{padding-right:62px}.kw .kdone{top:calc(50% - 4px)}
-.kw:focus-within .kdone,.frow:focus-within .kdone,.amtw:focus-within .kdone{display:grid}
-.amtw{position:relative}.amtw .kdone{right:4px}
-#title,#amt2{padding-right:62px}

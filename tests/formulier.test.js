@@ -263,3 +263,36 @@ test('splitsen: zonder partnercategorie blijft het gewone voorstel', { skip: SKI
   assert.notEqual((await p.textContent('#catbtn2')).trim(), 'Auto');
   await p.ctx.close();
 });
+
+const focus = p => p.evaluate(() => document.activeElement.id);
+
+test('toetsenbord: tikken elders in het formulier houdt de focus in het tekstveld', { skip: SKIP }, async () => {
+  const p = await open();
+  await vorm(p); await p.waitForFunction(() => document.activeElement.id === 'amt');   /* het formulier zet zelf de focus op het bedrag */
+  await p.fill('#title', 'Tank');
+  await p.click('#t-Income'); await p.click('#t-Expense');
+  assert.equal(await focus(p), 'title');
+  assert.equal(await p.locator('#sug-title').isVisible(), false, 'suggesties sluiten bij een tik elders');
+  await p.click('#catbtn'); await p.click('#catlist button:text-is("Auto")');
+  await p.click('#repbtn');
+  assert.equal(await focus(p), 'title');
+  await p.click('#splitbtn');
+  await p.waitForFunction(() => document.activeElement.id === 'amt2');
+  await p.click('#splitbox .link');
+  assert.equal(await focus(p), 'amt', 'splitsen annuleren: focus naar het bedrag');
+  assert.deepEqual(p.fouten, []);
+  await p.ctx.close();
+});
+
+test('toetsenbord: Enter gaat van bedrag naar omschrijving en sluit niets; opslaan haalt de focus weg', { skip: SKIP }, async () => {
+  const p = await open();
+  await vorm(p); await p.waitForFunction(() => document.activeElement.id === 'amt');   /* het formulier zet zelf de focus op het bedrag */
+  await p.fill('#amt', '4'); await p.press('#amt', 'Enter');
+  assert.equal(await focus(p), 'title');
+  await p.keyboard.type('Koffie'); await p.keyboard.press('Enter');
+  assert.equal(await focus(p), 'title');
+  await opslaan(p);
+  assert.equal(await focus(p), '');
+  assert.equal(await items(p).count(), 3);
+  await p.ctx.close();
+});
