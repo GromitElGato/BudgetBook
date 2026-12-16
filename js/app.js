@@ -665,7 +665,7 @@ new MutationObserver(navSync).observe($('catlist2'),{attributes:true,attributeFi
 /* ===== gebeurtenissen: geen inline handlers meer (zo kan de CSP 'unsafe-inline' weigeren) =====
    Knoppen dragen data-click="naam" en eventueel data-a="argument". Alleen functies in deze lijst kunnen zo worden aangeroepen. */
 const ACT={toggleFilters,showRep,backup,toggleSplit,closeForm,closeCat,vEdit,vDel,vClone,toggleSearch,openSettings,toggleCdd,toggleCdd2,tab,sync:()=>sync(),setType,selStop,selDel,selCat,selAll,saveCat,save,resetSearch,openForm:()=>openForm(),mv,
-  kbDone,kbGo,exportSearch,exportAll,delCat,closeView,closeTop,archCat,openCat,pickColor,logout,togS,moreRes,pickTitle,pickSearch,pickCat,pickCat2};
+  exportSearch,exportAll,delCat,closeView,closeTop,archCat,openCat,pickColor,logout,togS,moreRes,pickTitle,pickSearch,pickCat,pickCat2};
 document.addEventListener('click',e=>{
   const el=e.target.closest&&e.target.closest('[data-click]');if(!el)return;
   const f=Object.prototype.hasOwnProperty.call(ACT,el.dataset.click)&&ACT[el.dataset.click];if(!f)return;
@@ -681,32 +681,23 @@ $('sq').addEventListener('blur',()=>hideSug('sug-sq'));
 $('sf').addEventListener('change',e=>{S.from=e.target.value;runSearch(true)});
 $('st').addEventListener('change',e=>{S.to=e.target.value;runSearch(true)});
 
-/* ===== bevestigingsbalk boven het toetsenbord =====
-   Bij elk tekstveld verschijnt een balk net boven het toetsenbord met "Klaar" en (waar het kan) de bevestigknop van dat scherm,
-   zodat je niet meer op de actietoets van het toetsenbord hoeft te rekenen. Enter in een veld sluit het toetsenbord ook. */
-let kbFn=null,kbWant=false,kbBase=window.innerHeight;
+/* ===== toetsenbord: formulieren schuiven mee omhoog =====
+   Op Android bedekt het toetsenbord de pagina zonder die kleiner te maken. Daarom meten we het zichtbare deel (visualViewport)
+   en zetten we --kb (hoogte toetsenbord) en --vvh (zichtbare hoogte) in de CSS: het formulier staat dan boven het toetsenbord. */
 const kbTextEl=el=>!!el&&(el.tagName==='TEXTAREA'||(el.tagName==='INPUT'&&/^(text|password|search|number|tel|email|url)$/.test(el.type||'text')));
-function kbDone(){const a=document.activeElement;if(kbTextEl(a))a.blur();kbHide()}
-function kbGo(){const f=kbFn;kbDone();if(f)f()}
-function kbHide(){kbWant=false;kbFn=null;$('kbbar').classList.add('hide')}
-/* de balk staat alleen zichtbaar als er echt een schermtoetsenbord open is (het zichtbare scherm is dan duidelijk lager) */
+let kbBase=window.innerHeight;
 function kbPlace(){
-  const b=$('kbbar'),v=window.visualViewport;if(!kbWant)return;
-  const vh=v?v.height:window.innerHeight;if(!v||vh+(v.offsetTop||0)>=kbBase-1)kbBase=Math.max(kbBase,window.innerHeight);
-  const open=kbBase-vh>120;b.classList.toggle('hide',!open);
-  if(open)b.style.bottom=(v?Math.max(0,Math.round(window.innerHeight-v.height-v.offsetTop)):0)+'px'}
-function kbShow(el){
-  const id=el.id,k1=$('kb1'),k2=$('kb2');let a='Klaar',t='Klaar',go=null;
-  if(id==='lcode'){a=null;t='Inloggen';go=doLogin}
-  else if(id==='sq'){a=null;t='Klaar'}
-  else if(id==='cname'){t='Opslaan';go=saveCat}
-  else if(document.body.classList.contains('open')){t='Opslaan';go=save}
-  else{a=null}
-  k1.classList.toggle('hide',!a);if(a)k1.textContent=a;k2.textContent=t;kbFn=go;kbWant=true;kbPlace()}
-document.addEventListener('focusin',e=>{if(kbTextEl(e.target))kbShow(e.target)});
-document.addEventListener('focusout',()=>setTimeout(()=>{if(!kbTextEl(document.activeElement))kbHide()},80));
-$('kbbar').addEventListener('pointerdown',e=>e.preventDefault());/* focus blijft op het veld tot je op een knop tikt */
+  const v=window.visualViewport,r=document.documentElement;if(!v)return;
+  if(!kbTextEl(document.activeElement)&&v.height+v.offsetTop>=window.innerHeight-1)kbBase=Math.max(window.innerHeight,v.height);
+  const gap=Math.max(0,Math.round(window.innerHeight-v.height-v.offsetTop));
+  const open=kbTextEl(document.activeElement)&&kbBase-v.height>120;
+  if(open){r.style.setProperty('--kb',gap+'px');r.style.setProperty('--vvh',Math.round(v.height)+'px')}
+  else{r.style.removeProperty('--kb');r.style.removeProperty('--vvh')}
+  document.body.classList.toggle('kbopen',open)}
 if(window.visualViewport){visualViewport.addEventListener('resize',kbPlace);visualViewport.addEventListener('scroll',kbPlace)}
+document.addEventListener('focusin',e=>{if(kbTextEl(e.target))setTimeout(kbPlace,50)});
+document.addEventListener('focusout',()=>setTimeout(kbPlace,80));
+/* Enter in een veld sluit het toetsenbord (het inlogveld logt zelf in) */
 document.addEventListener('keydown',e=>{
   if(e.key!=='Enter'||e.isComposing)return;const t=e.target;
   if(!kbTextEl(t)||t.tagName==='TEXTAREA'||t.id==='lcode')return;e.preventDefault();t.blur()});

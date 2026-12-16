@@ -441,11 +441,12 @@ input[type=date].fin::-webkit-date-and-time-value{text-align:left}
 /* back-up en uitloggen: losse knoppen zonder vak eromheen, dicht bij elkaar */
 .sbtns{display:flex;flex-direction:column;align-items:center;gap:8px;margin:22px 0 10px}
 
-/* Bevestigingsbalk boven het toetsenbord: verschijnt zodra je in een tekstveld typt (positie via js/app.js, visualViewport) */
-#kbbar{position:fixed;left:0;right:0;bottom:0;z-index:120;display:flex;gap:8px;padding:8px 12px;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -6px 20px #0004}
-#kbbar.hide{display:none}
-#kbbar button{flex:1 1 0;min-width:0;padding:13px 8px;border:0;border-radius:14px;font-size:17px;font-weight:800}
-#kbbar #kb1{background:var(--bg);color:var(--fg)}
-#kbbar #kb2{background:var(--acc);color:#fff}
-#kbbar button.hide{display:none}
-input,textarea{scroll-margin-bottom:80px}
+/* Toetsenbord: de formulieren schuiven mee omhoog (--kb = hoogte toetsenbord, --vvh = zichtbare hoogte; gezet in js/app.js),
+   zodat het bedrag zichtbaar blijft en Annuleer/Opslaan er direct boven staan. */
+#sheet,#csheet,#vsheet{bottom:var(--kb,0px)}
+#sheet{max-height:calc(var(--vvh,100dvh) - 12px)}
+#csheet{max-height:calc(var(--vvh,100dvh) - 12px)}
+#login{bottom:var(--kb,0px)}
+.kbopen #sheet .sfoot{padding-bottom:12px}
+.kbopen #csheet{padding-bottom:12px}
+input,textarea{scroll-margin-bottom:20px}
