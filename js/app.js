@@ -665,7 +665,7 @@ new MutationObserver(navSync).observe($('catlist2'),{attributes:true,attributeFi
 /* ===== gebeurtenissen: geen inline handlers meer (zo kan de CSP 'unsafe-inline' weigeren) =====
    Knoppen dragen data-click="naam" en eventueel data-a="argument". Alleen functies in deze lijst kunnen zo worden aangeroepen. */
 const ACT={toggleFilters,showRep,backup,toggleSplit,closeForm,closeCat,vEdit,vDel,vClone,toggleSearch,openSettings,toggleCdd,toggleCdd2,tab,sync:()=>sync(),setType,selStop,selDel,selCat,selAll,saveCat,save,resetSearch,openForm:()=>openForm(),mv,
-  exportSearch,exportAll,delCat,closeView,closeTop,archCat,openCat,pickColor,logout,togS,moreRes,pickTitle,pickSearch,pickCat,pickCat2};
+  fieldDone,exportSearch,exportAll,delCat,closeView,closeTop,archCat,openCat,pickColor,logout,togS,moreRes,pickTitle,pickSearch,pickCat,pickCat2};
 document.addEventListener('click',e=>{
   const el=e.target.closest&&e.target.closest('[data-click]');if(!el)return;
   const f=Object.prototype.hasOwnProperty.call(ACT,el.dataset.click)&&ACT[el.dataset.click];if(!f)return;
@@ -686,6 +686,8 @@ $('st').addEventListener('change',e=>{S.to=e.target.value;runSearch(true)});
    en zetten we --kb (hoogte toetsenbord) en --vvh (zichtbare hoogte) in de CSS: het formulier staat dan boven het toetsenbord. */
 const kbTextEl=el=>!!el&&(el.tagName==='TEXTAREA'||(el.tagName==='INPUT'&&/^(text|password|search|number|tel|email|url)$/.test(el.type||'text')));
 let kbBase=window.innerHeight;
+function fieldDone(){const a=document.activeElement;if(kbTextEl(a))a.blur()}
+document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('.kdone'))e.preventDefault()});/* focus blijft tot de klik, anders verdwijnt het vinkje al bij het aanraken */
 function kbPlace(){
   const v=window.visualViewport,r=document.documentElement;if(!v)return;
   if(!kbTextEl(document.activeElement)&&v.height+v.offsetTop>=window.innerHeight-1)kbBase=Math.max(window.innerHeight,v.height);
