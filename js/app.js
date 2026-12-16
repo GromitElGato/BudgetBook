@@ -297,7 +297,7 @@ function autoCat(){
   D.entries.forEach(e=>{if(norm(e.title||'')!==t||!ok.has(e.category)||(typ(e)==='Income')!==(ftype==='Income'))return;
     n[e.category]=(n[e.category]||0)+1;if(!last[e.category]||e.date>last[e.category])last[e.category]=e.date});
   const best=Object.keys(n).sort((a,b)=>n[b]-n[a]||last[b].localeCompare(last[a]))[0];
-  if(best&&best!==fcat){fcat=best;drawChips()}}
+  if(best&&best!==fcat){fcat=best;drawChips();autoCat2()}}
 function pickSearch(i){const t=(SUG['sug-sq']||[])[i];if(t==null)return;$('sq').value=t;S.q=t;hideSugNow('sug-sq');runSearch(true)}
 
 /* formulier: enkel Uitgave of Inkomst; een spaarcategorie maakt er vanzelf 'sparen' van */
@@ -318,14 +318,23 @@ function drawChips(){const cs=forType(ftype,fcat),c0=cs.find(c=>c.name===fcat);
 function toggleCdd(){const l=$('catlist');l.classList.toggle('hide');if(!l.classList.contains('hide'))l.scrollIntoView({block:'nearest'})}
 /* scherm rechtop vergrendelen waar de telefoon dat toelaat */
 try{screen.orientation.lock('portrait').catch(()=>{})}catch(e){}
-function pickCat(i){catTouched=true;fcat=forType(ftype,fcat)[i].name;$('catlist').classList.add('hide');drawChips()}
+function pickCat(i){catTouched=true;fcat=forType(ftype,fcat)[i].name;$('catlist').classList.add('hide');drawChips();autoCat2()}
 /* splitsen: één bedrag over twee categorieën; wordt bij het opslaan twee transacties met dezelfde titel en datum */
-let splitOn=false,splitOK=true,fcat2='';
-function resetSplit(e,clone){splitOn=false;splitOK=!(e&&!clone&&e.seriesId);fcat2='';
+let splitOn=false,splitOK=true,fcat2='',cat2Touched=false;
+/* meestal is het tweede deel de 'partner' van het eerste: maaltijdcheques <-> supermarkt (of eten/boodschappen). */
+const RE_MC=/maaltijd/i,RE_SM=[/supermarkt/i,/boodschap/i,/^eten$/i];/* RE_SM: in volgorde van voorkeur */
+function pairCat(name){
+  const lijst=forType(ftype,fcat2).filter(c=>c.name!==name);
+  if(RE_MC.test(name)){for(const re of RE_SM){const c=lijst.find(c=>re.test(c.name));if(c)return c.name}return''}
+  if(RE_SM.some(re=>re.test(name))){const c=lijst.find(c=>RE_MC.test(c.name));return c?c.name:''}
+  return''}
+/* voorstel voor het tweede deel; een eigen keuze van de gebruiker blijft staan */
+function autoCat2(){if(!splitOn||cat2Touched)return;const p=pairCat(fcat);if(p&&p!==fcat2){fcat2=p;drawChips2()}}
+function resetSplit(e,clone){splitOn=false;splitOK=!(e&&!clone&&e.seriesId);fcat2='';cat2Touched=false;
   $('splitbox').classList.add('hide');$('amt2').value='';$('splittot').textContent='';$('catlist2').classList.add('hide');$('splitbtn').classList.toggle('hide',!splitOK)}
 function toggleSplit(){
   splitOn=!splitOn;$('splitbox').classList.toggle('hide',!splitOn);$('splitbtn').classList.toggle('hide',splitOn||!splitOK);
-  if(splitOn){if(!fcat2||!forType(ftype,fcat2).some(c=>c.name===fcat2)){const o=forType(ftype).find(c=>c.name!==fcat);fcat2=o?o.name:fcat}drawChips2();updSplit();setTimeout(()=>$('amt2').focus(),50)}
+  if(splitOn){if(!fcat2||!forType(ftype,fcat2).some(c=>c.name===fcat2)){const o=forType(ftype).find(c=>c.name!==fcat);fcat2=pairCat(fcat)||(o?o.name:fcat)}drawChips2();updSplit();setTimeout(()=>$('amt2').focus(),50)}
   else{$('amt2').value='';$('catlist2').classList.add('hide');updSplit()}}
 function updSplit(){const a=parseAmt($('amt').value)||0,b=parseAmt($('amt2').value)||0;
   $('splittot').textContent=splitOn&&(a||b)?`Totaal ${eur(Math.round((a+b)*100)/100)} (${eur(a)} + ${eur(b)})`:''}
@@ -333,7 +342,7 @@ function drawChips2(){const cs=forType(ftype,fcat2),c0=cs.find(c=>c.name===fcat2
   catRow(b,c0);
   $('catlist2').innerHTML=cs.map((c,i)=>`<button type="button" class="${c.name===fcat2?'on':''}" style="background:${c.color};color:${ink(c.color)}" data-click="pickCat2" data-a="${i}">${esc(c.name)}</button>`).join('')}
 function toggleCdd2(){const l=$('catlist2');l.classList.toggle('hide');if(!l.classList.contains('hide'))l.scrollIntoView({block:'nearest'})}
-function pickCat2(i){fcat2=forType(ftype,fcat2)[i].name;$('catlist2').classList.add('hide');drawChips2()}
+function pickCat2(i){cat2Touched=true;fcat2=forType(ftype,fcat2)[i].name;$('catlist2').classList.add('hide');drawChips2()}
 function openForm(id,clone){
   editId=id&&!clone?id:null;$('catlist').classList.add('hide');const e=id?D.entries.find(x=>x.id===id):null;
   keepSav='';hideSugNow('sug-title');catTouched=!!e;

@@ -26,7 +26,9 @@ const gegevens = () => ({
     { name: 'Boodschappen', type: 'General', color: '#12b5ff' },
     { name: 'Huishouden', type: 'General', color: '#ffc400' },
     { name: 'Auto', type: 'General', color: '#ff3b3b' },
-    { name: 'Loon', type: 'General', color: '#4caf50' }
+    { name: 'Loon', type: 'General', color: '#4caf50' },
+    { name: 'Maaltijdcheques', type: 'General', color: '#4d6bff' },
+    { name: 'Supermarkt', type: 'General', color: '#12b5ff' }
   ],
   entries: [
     { id: 'e1', title: 'Tankstation', category: 'Auto', type: 'Expense', amount: 70, date: maand + '-02', created: 1 },
@@ -234,5 +236,30 @@ test('uitloggen: met wachtende wijzigingen komt er een waarschuwing', { skip: SK
   await p.click('#v-settings .dlbtn >> nth=1');
   await p.waitForSelector('body.asking');
   assert.match(await p.textContent('#askT'), /niet-gesynchroniseerde/);
+  await p.ctx.close();
+});
+
+test('splitsen: maaltijdcheques krijgt supermarkt als tweede deel, en omgekeerd', { skip: SKIP }, async () => {
+  const p = await open();
+  const tweede = async () => (await p.textContent('#catbtn2')).trim();
+  const kies = async naam => { await p.click('#catbtn'); await p.click(`#catlist button:text-is("${naam}")`); };
+  await vorm(p);
+  await kies('Maaltijdcheques');
+  await p.click('#splitbtn');
+  assert.equal(await tweede(), 'Supermarkt');
+  await kies('Supermarkt');                       /* eerste categorie wijzigen: het voorstel volgt */
+  assert.equal(await tweede(), 'Maaltijdcheques');
+  await p.click('#catbtn2'); await p.click('#catlist2 button:text-is("Auto")');   /* eigen keuze blijft staan */
+  await kies('Maaltijdcheques');
+  assert.equal(await tweede(), 'Auto');
+  await p.ctx.close();
+});
+
+test('splitsen: zonder partnercategorie blijft het gewone voorstel', { skip: SKIP }, async () => {
+  const p = await open();
+  await vorm(p);
+  await p.click('#catbtn'); await p.click('#catlist button:text-is("Auto")');
+  await p.click('#splitbtn');
+  assert.notEqual((await p.textContent('#catbtn2')).trim(), 'Auto');
   await p.ctx.close();
 });
