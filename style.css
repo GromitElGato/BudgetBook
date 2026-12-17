@@ -1,0 +1,475 @@
+:root{--bg:#f4f5f9;--card:#fff;--fg:#14161f;--mut:#7a8094;--line:#e8eaf1;--acc:#5b5bf0;--acc2:#8b5cf6;--neg:#f0506e;--pos:#16b57a;--sh:0 1px 2px #1c20330a,0 8px 24px #1c20330d}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1017;--card:#171a24;--fg:#f2f3f8;--mut:#8a90a6;--line:#242836;--sh:none}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 -apple-system,"Inter","Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) 0 180px}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px}
+.top{display:flex;align-items:center;justify-content:space-between;padding:18px 0 10px}
+.pill{display:flex;align-items:center;gap:2px;background:var(--card);border-radius:99px;box-shadow:var(--sh);padding:4px}
+.pill button{border:0;background:none;color:var(--fg);width:34px;height:34px;border-radius:50%;font-size:18px}
+.pill button:disabled{opacity:.25}
+.pill span{min-width:120px;text-align:center;font-weight:600;text-transform:capitalize}
+.ibtn{width:42px;height:42px;border-radius:50%;border:0;background:var(--card);box-shadow:var(--sh);color:var(--fg);font-size:18px}
+#stitle{font-size:22px;font-weight:700}
+.hero{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;border-radius:24px;padding:22px;margin-top:6px;box-shadow:0 12px 30px #5b5bf040}
+.hero small{opacity:.8;font-size:13px}.hero .amt{font-size:36px;font-weight:700;letter-spacing:-1px;margin:2px 0 14px}
+.hero .mnav{display:flex;align-items:center;justify-content:space-between;margin:2px 0 14px}
+.hero .mnav button{border:0;background:none;color:#fff;font-size:clamp(26px,8vw,36px);line-height:1;width:34px;height:44px;padding:0}
+.hero .mnav button:disabled{opacity:.3}
+.hero .mnav span{font-size:clamp(18px,6.2vw,34px);font-weight:700;letter-spacing:-1px;text-transform:capitalize;white-space:nowrap}
+.top .ibtn{margin-left:auto}
+.hero .two{display:flex;gap:10px}.hero .two div{flex:1;background:#ffffff22;border-radius:14px;padding:10px 12px}
+.hero .two b{display:block;font-size:15px}.sav{color:var(--acc)}
+.card{background:var(--card);border-radius:20px;box-shadow:var(--sh);padding:16px;margin-top:14px}
+h3{margin:0 0 12px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);font-weight:600}
+.rhead{display:flex;justify-content:space-between;align-items:baseline;margin:26px 4px 8px;font-size:12px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.rhead b{font-size:15px;letter-spacing:0;font-variant-numeric:tabular-nums}
+.day{font-size:12px;color:var(--mut);font-weight:600;margin:16px 4px 6px;text-transform:uppercase;letter-spacing:.05em}
+.item{display:flex;align-items:center;gap:12px;padding:12px;background:var(--card);border-radius:16px;margin-bottom:6px;box-shadow:var(--sh);cursor:pointer}
+.item:active{transform:scale(.99)}
+.dot{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;color:#fff;font-weight:700;flex:none}
+.item .t{flex:1;min-width:0}.item .t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.item .t span{color:var(--mut);font-size:13px}.rep{color:var(--acc)!important;font-weight:700}
+.neg{color:var(--neg)}.pos{color:var(--pos)}.val{font-weight:600;font-variant-numeric:tabular-nums}
+.donut{display:flex;align-items:center;gap:18px}
+.ring{width:130px;height:130px;border-radius:50%;flex:none;display:grid;place-items:center}
+.ring i{width:84px;height:84px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-style:normal;font-weight:700;font-size:14px;text-align:center}
+.leg{flex:1;font-size:13px}.leg div{display:flex;align-items:center;gap:8px;padding:3px 0}.leg em{width:9px;height:9px;border-radius:50%;flex:none}.leg b{margin-left:auto;font-weight:600}
+.crow{padding:10px 0;border-bottom:1px solid var(--line)}.crow:last-child{border:0}
+.crow .h{display:flex;justify-content:space-between;font-weight:600}
+.bar{height:6px;background:var(--line);border-radius:9px;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;border-radius:9px}
+.bars{display:flex;align-items:flex-end;gap:5px;height:130px}
+.bars>div{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end;gap:2px}
+.bars .pair{display:flex;align-items:flex-end;gap:2px;width:100%;height:100%}
+.bars .pair i{flex:1;border-radius:4px 4px 0 0;min-height:2px}.bars small{font-size:10px;color:var(--mut)}
+.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));display:flex;gap:4px;background:var(--card);padding:6px;border-radius:99px;box-shadow:0 10px 30px #0003;border:1px solid var(--line);z-index:5}
+.tabs button{border:0;background:none;color:var(--mut);padding:10px 16px;border-radius:99px;font-weight:600;font-size:14px}
+.tabs button.on{background:var(--acc);color:#fff}
+.fab{position:fixed;right:18px;bottom:calc(150px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;border:0;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;font-size:30px;box-shadow:0 10px 24px #5b5bf060;z-index:5}
+.sync{position:fixed;right:18px;bottom:calc(84px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;color:#fff;z-index:5;background:linear-gradient(135deg,var(--acc),var(--acc2));box-shadow:0 10px 24px #5b5bf060}
+.sync.dirty{background:var(--neg);box-shadow:0 10px 24px #f0506e60}
+.sync.done{background:var(--pos);box-shadow:0 10px 24px #16b57a60}
+.sync.spin svg{animation:rot 1s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+.hero .mnav .hsearch{flex:none;margin-left:6px;width:36px;height:36px;font-size:inherit;border-radius:50%;border:0;background:#ffffff26;color:#fff;display:grid;place-items:center;padding:0}
+.empty{text-align:center;color:var(--mut);padding:40px 0}
+.more{width:100%;padding:12px;border:0;border-radius:12px;background:var(--card);color:var(--acc);font-weight:600;margin-top:6px}
+/* zoeken */
+.f{width:100%;background:var(--bg);border:0;border-radius:12px;padding:13px 14px;font:inherit;color:var(--fg);margin-bottom:8px;appearance:none;-webkit-appearance:none}
+select.f{padding-right:38px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+.two2{display:flex;gap:8px}.two2>div{flex:1}.two2 label{font-size:12px;color:var(--mut);margin-left:4px}
+.link{background:none;border:0;color:var(--acc);font-weight:600;padding:6px 0}
+/* sheet + dialoog */
+#scrim,#scrim2,#vscrim,#cscrim{position:fixed;inset:0;background:#0008;opacity:0;pointer-events:none;transition:.25s;z-index:20}
+#scrim2{z-index:30}
+.open #scrim,.viewing #vscrim,.cedit #cscrim{opacity:1;pointer-events:auto}.asking #scrim2{opacity:1;pointer-events:auto}
+#sheet,#vsheet,#csheet{position:fixed;left:0;right:0;bottom:0;max-height:92vh;overflow:auto;background:var(--card);border-radius:28px 28px 0 0;padding:10px 20px calc(24px + env(safe-area-inset-bottom));transform:translateY(105%);transition:.3s cubic-bezier(.2,.8,.2,1);z-index:21;max-width:560px;margin:0 auto}
+.open #sheet,.viewing #vsheet,.cedit #csheet{transform:none}
+.vbar{display:flex;justify-content:flex-end;gap:10px}.vbar .ibtn.dng{color:var(--neg)}
+.vtitle{font-size:28px;font-weight:600;margin:14px 4px 10px;word-break:break-word;letter-spacing:-.5px}
+.vrows>div{display:flex;align-items:center;gap:18px;padding:15px 4px;font-size:17px;font-weight:600}
+.vrows svg{flex:none;color:var(--mut)}.vrows em{font-style:normal;font-weight:400;color:var(--mut);font-size:13px;margin-left:auto}
+.vrows .cd{width:14px;height:14px;border-radius:5px;flex:none}
+.grab{width:40px;height:4px;background:var(--line);border-radius:9px;margin:0 auto 14px}
+.seg{display:flex;background:var(--bg);border-radius:12px;padding:4px}.seg button{flex:1;border:0;background:none;padding:9px;border-radius:9px;font-weight:600;color:var(--mut)}
+.seg button.on{background:var(--card);color:var(--fg);box-shadow:var(--sh)}
+#amt{width:100%;border:0;background:none;font-size:44px;font-weight:700;text-align:center;color:var(--fg);margin:16px 0 6px;outline:none;letter-spacing:-1px}
+.swatches{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:4px 2px 14px}
+.swatches button{width:34px;height:34px;border-radius:50%;border:0;padding:0}.swatches button.on{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--fg)}
+.swatches input[type=color]{width:44px;height:34px;border:0;padding:0;background:none;border-radius:10px}
+.chint{font-size:12px;color:var(--mut);margin:-4px 4px 10px}
+.cdd{position:relative;margin-bottom:8px}
+.cbtn{width:100%;display:flex;align-items:center;justify-content:space-between;border:0;border-radius:12px;padding:13px 14px;font:inherit;font-weight:600;color:#fff;text-align:left}
+.cbtn::after{content:"";width:9px;height:9px;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translateY(-3px);margin-left:10px;flex:none}
+.clist{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:5;background:var(--card);border-radius:14px;box-shadow:0 10px 30px #0005;max-height:250px;overflow:auto;padding:6px}
+.clist button{display:block;width:100%;border:0;border-radius:10px;padding:12px 14px;margin-bottom:4px;color:#fff;font:inherit;font-weight:600;text-align:left}
+.clist button:last-child{margin-bottom:0}.clist button.on{box-shadow:inset 0 0 0 3px color-mix(in srgb,currentColor 55%,transparent)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}.chips button{border:1.5px solid var(--line);background:none;color:var(--fg);padding:8px 14px;border-radius:99px;font-size:14px;font-weight:500}
+.chips button.on{color:#fff;border-color:transparent}
+.lbl{font-size:12px;color:var(--mut);margin:2px 4px 4px;display:block}
+.btns{display:flex;gap:8px;margin-top:8px}.btns button{flex:1;padding:15px;border:0;border-radius:14px;font-weight:700;font-size:16px}
+.save{background:var(--acc);color:#fff}.cancel{background:var(--bg);color:var(--fg);flex:.6!important}.del{background:#f0506e1f;color:var(--neg);flex:.5!important}
+#ask{position:fixed;left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));max-width:420px;margin:0 auto;background:var(--card);border-radius:24px;padding:20px;z-index:31;transform:translateY(130%);transition:.3s cubic-bezier(.2,.8,.2,1)}
+.asking #ask{transform:none}#ask{max-height:75vh;overflow:auto}#ask h4{margin:0 0 14px;text-align:center;font-size:16px}
+#ask button{display:block;width:100%;padding:14px;border:0;border-radius:14px;background:var(--bg);color:var(--fg);font-weight:600;font-size:15px;margin-top:8px}
+#ask button.pri{background:var(--acc);color:#fff}#ask button.dng{background:#f0506e1f;color:var(--neg)}#ask button.ghost{background:none;color:var(--mut)}
+#busy{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2));z-index:50;transition:width 8s cubic-bezier(.1,.8,.2,1)}
+.busy #busy{width:90%}
+.sub{color:var(--mut);font-size:13px;margin:0 0 10px}
+.hide{display:none!important}
+.citem{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.citem.dragging{position:relative;z-index:10;background:var(--bg);box-shadow:0 8px 24px #0006!important;border-radius:14px}
+body.dragmode{-webkit-user-select:none;user-select:none}
+/* ===== toegevoegd voor de PWA ===== */
+#login{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px}
+#login.hide{display:none}
+.lbox{background:var(--card);border-radius:24px;box-shadow:var(--sh);padding:32px 24px;max-width:340px;width:100%;text-align:center}
+.lbox .lic{display:block;width:72px;height:72px;margin:0 auto 12px}
+.lbox h2{margin:0 0 6px;font-size:22px}.lbox p{color:var(--mut);margin:0 0 18px}
+#gbtn{display:flex;justify-content:center;min-height:44px}
+#lerr{color:var(--neg);margin:14px 0 0;word-break:break-word}
+#offline{position:fixed;left:0;right:0;top:0;z-index:90;background:var(--neg);color:#fff;text-align:center;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;font-size:14px}
+#offline.hide{display:none}
+
+#lcode{width:100%;box-sizing:border-box;padding:14px;font-size:17px;border:1px solid var(--bd,#ccd);border-radius:14px;background:var(--bg);color:inherit;margin-bottom:12px}
+#lbtn{width:100%;padding:14px;font-size:17px;font-weight:600;border:0;border-radius:14px;color:#fff;background:linear-gradient(135deg,var(--acc),var(--acc2));cursor:pointer}
+
+/* ===== aanpassingen ronde 2 ===== */
+:root{--nav:#fff;--navbd:#c9cedd;--navfg:#4a5068}
+@media(prefers-color-scheme:dark){:root{--nav:#2b3147;--navbd:#4a5472;--navfg:#d5d9e8}}
+.tabs{background:var(--nav);border:1px solid var(--navbd);box-shadow:0 10px 30px #0006}
+.tabs button{color:var(--navfg)}
+.hero .two div{min-width:0;padding:10px}
+.hero .two b{white-space:nowrap;overflow:hidden}
+.amtw{display:flex;justify-content:center;align-items:center;margin:16px 0 6px}
+.amtw span{font-size:44px;font-weight:700;letter-spacing:-1px;color:var(--fg);margin-right:8px}
+.amtw #amt{width:8ch;text-align:left;margin:0}
+#stale{position:fixed;left:0;right:0;top:0;z-index:89;background:#7a5c00;color:#fff;text-align:center;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;font-size:14px}
+#stale.hide{display:none}
+
+/* ===== aanpassingen ronde 3 ===== */
+.hero{padding:12px 14px 14px;margin-top:4px;border-radius:22px}
+.hero .mnav{margin:0 0 8px}
+.hero .mnav button{height:36px;font-size:clamp(24px,7vw,30px)}
+.hero .mnav span{font-size:clamp(17px,5.2vw,24px)}
+.hero .two div{padding:8px 10px;border-radius:12px}
+.hero .two small{font-size:12px}
+.swatches{display:grid;grid-template-columns:repeat(7,1fr);gap:12px 6px;justify-items:center;margin:6px 0 16px}
+.swatches button{width:36px;height:36px}
+#t-Expense.on{background:#e53935;color:#fff;box-shadow:none}
+#t-Income.on,#t-Saving.on{background:#1e9e5a;color:#fff;box-shadow:none}
+#busy{display:none!important}
+
+/* ===== ronde 4: handmatig licht/donker, themaknop, sync-icoon ===== */
+.tabs .tbtn{width:38px;height:38px;padding:0;display:grid;place-items:center;margin-left:4px;flex:none}
+.tabs .tbtn svg{display:block}
+@media(max-width:400px){.tabs button{padding:10px 11px;font-size:13px}.tabs .tbtn{width:36px;height:36px;padding:0}}
+.sync svg{display:block;transform-origin:50% 50%}
+
+/* ===== ronde 5: onderbalk past op smalle schermen, plusknop als icoon ===== */
+.fab{padding:0;display:grid;place-items:center}
+.tabs{left:10px;right:10px;transform:none;max-width:420px;margin:0 auto;gap:2px;padding:5px}
+.tabs button{flex:1 1 auto;min-width:0;padding:10px 4px;font-size:clamp(11px,3.5vw,14px);white-space:nowrap}
+.tabs .tbtn{flex:0 0 36px;width:36px;height:36px;padding:0;margin:0;align-self:center}
+
+/* ===== ronde 6: grotere en vettere tekst; thema volgt de telefoon ===== */
+:root{color-scheme:light dark;--mut:#5c6275}
+@media(prefers-color-scheme:dark){:root{--mut:#a9afc4}}
+#ask{visibility:hidden;transition:transform .3s cubic-bezier(.2,.8,.2,1),visibility .3s}.asking #ask{visibility:visible}
+body{font-size:17px;font-weight:500;padding-bottom:200px}
+.wrap{padding:0 12px}
+button,input,select{font-family:inherit}
+.hero .two{gap:6px}.hero .two div{padding:8px}.hero .two small{font-size:14px;font-weight:600;opacity:.95}.hero .two b{font-size:19px;font-weight:800}
+.hero .mnav span{font-size:clamp(20px,6.4vw,27px);font-weight:800}
+h3{font-size:16px;font-weight:800}
+.day,.rhead{font-size:15px;font-weight:800}.rhead b{font-size:18px}
+.item{gap:10px;padding:13px 10px}.dot{width:44px;height:44px;font-size:20px;font-weight:800}
+.item .t b{font-size:18px;font-weight:700}.item .t span{font-size:15px;font-weight:600}
+.val{font-size:18px;font-weight:800;white-space:nowrap}
+.donut{flex-direction:column}.leg{width:100%;flex:none;font-size:17px;font-weight:600}.leg b{font-weight:800}
+.ring{width:160px;height:160px}.ring i{width:108px;height:108px;font-size:18px;font-weight:800}
+.crow .h{font-size:17px;font-weight:700;gap:10px}.bar{height:8px}.bars small{font-size:13px;font-weight:700}
+.tabs button{font-size:clamp(14px,4.3vw,17px);font-weight:700;padding:13px 4px}
+.f,#lcode{font-size:18px;font-weight:600}
+.lbl,.two2 label{font-size:15px;font-weight:700}
+.chint,.sub{font-size:15px}
+.seg button{font-size:17px;font-weight:800;padding:12px}
+.cbtn,.clist button{font-size:18px;font-weight:700}
+.chips button{font-size:16px;font-weight:700}
+.more,.link{font-size:17px;font-weight:700}
+.btns button{font-size:18px;font-weight:800}
+#ask h4,#ctitle{font-size:19px!important}#ask button{font-size:17px;font-weight:700}
+.vrows>div{font-size:19px;font-weight:700}.vrows em{font-size:15px}
+.empty,#offline,#stale{font-size:16px}
+.item .t b{white-space:normal;overflow-wrap:anywhere;line-height:1.25}
+
+/* ===== ronde 7: niet stuiteren of verversen bij slepen, rechtop, extra kleuren ===== */
+html,body{overscroll-behavior:none}
+#sheet,#vsheet,#csheet,#ask,.clist{overscroll-behavior:contain}
+.clist{position:static;margin-top:6px}
+.swatches button,.dot,.cbtn,.clist button,.leg em,.vrows .cd{border:1px solid #8888}
+#rotate{display:none}
+@media (orientation:landscape) and (max-height:500px) and (min-width:600px) and (pointer:coarse){
+  #rotate{display:flex;position:fixed;inset:0;z-index:200;background:var(--bg);align-items:center;justify-content:center;font-size:22px;font-weight:800}}
+.btns button{min-width:0;padding:15px 4px}
+.btns button,.btns .del,.btns .cancel{flex:1 1 auto!important;font-size:17px;padding:15px 8px}
+
+/* ===== ronde 8: titelblok altijd even hoog ===== */
+.hero .two b{height:27px;line-height:27px}
+.hero .mnav span{line-height:36px}
+.hero .mnav button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+
+/* ===== ronde 9: vier vakjes (2 x 2) met beleggingen apart ===== */
+.hero .two{display:grid;grid-template-columns:1fr 1fr}
+.key{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 12px;font-size:15px;font-weight:700}
+.key span{display:flex;align-items:center;gap:6px}.key em{width:11px;height:11px;border-radius:50%}
+.qline{height:1px;background:var(--fg);opacity:.45;margin:8px 0}
+
+/* ===== ronde 10: vier vakjes naast elkaar ===== */
+.hero{padding-left:6px;padding-right:6px}
+.hero .two{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.hero .two div{padding:8px 2px;text-align:center}
+.hero .two small{display:block;font-size:clamp(11px,3.2vw,14px);font-weight:700;letter-spacing:-.2px;white-space:nowrap}
+.hero .two b{font-size:clamp(15px,4.3vw,18px);letter-spacing:-.3px}
+
+/* ===== ronde 11: strakkere hoeken, vaste onderbalk, meer contrast bij transacties ===== */
+.hero{border-radius:12px}
+.hero .two div{border-radius:8px}
+.tabs{left:0;right:0;bottom:0;max-width:none;margin:0;border-radius:0;border:0;border-top:1px solid var(--navbd);box-shadow:none;gap:4px;padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+.tabs button{border-radius:10px}
+#v-entries .item,#sres .item{background:#fff;border:1px solid #d3d7e3}
+@media(prefers-color-scheme:light){:root{--bg:#e9ebf3}}
+@media(prefers-color-scheme:dark){#v-entries .item,#sres .item{background:#252a3b;border-color:#373e56}}
+
+/* ===== ronde 12: hero als balk over de volle schermbreedte (Samsung A13 4G, ~360 dp breed) ===== */
+body{padding-top:0}
+.hero{
+  width:100vw;
+  margin:0 0 12px calc(50% - 50vw);          /* breekt uit .wrap tot rand-aan-rand */
+  border-radius:0!important;
+  box-shadow:none;
+  padding:calc(env(safe-area-inset-top) + 10px) max(14px, calc((100vw - 560px) / 2 + 14px)) 12px;
+  box-sizing:border-box;
+}
+.hero .mnav{margin:0 0 8px}
+.hero .mnav button{height:44px;width:40px}              /* ruime tikdoelen voor duimen */
+.hero .mnav .hsearch{width:40px;height:40px}
+.hero .two{gap:8px}
+.hero .two div{padding:8px 8px;border-radius:12px}
+.hero .two small{font-size:11.5px}
+.top{padding-top:calc(18px + env(safe-area-inset-top))}
+
+/* ===== ronde 13: maandnaam links, grotere pijltjes; keuzelijst in dialoog scrolt ===== */
+.hero .mnav{justify-content:flex-start;gap:0}
+.hero .mnav button#pv,.hero .mnav button#nx{width:46px;height:48px;font-size:clamp(36px,11vw,46px);font-weight:700;line-height:1}
+.hero .mnav span#mn{text-align:left;padding:0 2px}
+.hero .mnav .hsearch{margin-left:auto}
+#ask{max-height:calc(100vh - 40px);overflow-y:auto}
+
+/* ===== ronde 14: pijltjes + maandnaam gecentreerd en op één lijn, groter ===== */
+.hero{position:relative}
+.hero .mnav{position:relative;justify-content:center;align-items:center;gap:2px;height:52px;margin:0 0 8px}
+.hero .mnav button#pv,.hero .mnav button#nx{display:grid;place-items:center;width:46px;height:52px;padding:0;font-size:0;line-height:0}
+.hero .mnav button#pv svg,.hero .mnav button#nx svg{display:block;width:clamp(30px,9vw,36px);height:clamp(30px,9vw,36px)}
+.hero .mnav span#mn{display:block;flex:none;text-align:center;padding:0;line-height:52px;height:52px;font-size:clamp(23px,7.4vw,30px)}
+.hero .mnav .hsearch{position:absolute;right:0;top:50%;transform:translateY(-50%);margin:0;width:42px;height:42px}
+
+/* ===== ronde 15: pijltjes exact zo hoog als de hoogste letter van de maandnaam; weer links uitgelijnd ===== */
+.hero .mnav{--mf:clamp(24px,7.8vw,31px);justify-content:flex-start;gap:0}
+.hero .mnav span#mn{font-size:var(--mf)}
+.hero .mnav button#pv,.hero .mnav button#nx{width:36px;height:52px}
+.hero .mnav button#pv svg,.hero .mnav button#nx svg{height:calc(var(--mf) * .76);width:calc(var(--mf) * .456)}
+
+/* ===== ronde 16: kleurkiezer in 6 kolommen (60 kleuren) ===== */
+.swatches{grid-template-columns:repeat(6,1fr);gap:12px 6px}
+.swatches button{width:40px;height:40px}
+
+/* ===== ronde 17: pijltjes lager (0,60 x letter) en op de hoogte van het midden van de hoofdletters ===== */
+.hero .mnav button#pv svg,.hero .mnav button#nx svg{height:calc(var(--mf) * .60);width:calc(var(--mf) * .36);transform:translateY(calc(var(--mf) * .03))}
+
+/* ===== ronde 18: naadloze balken, donkerdere vakjes, suggesties, echte downloadknoppen ===== */
+/* bovenkant van het paarse blok = exact de themakleur (#5b5bf0) van de statusbalk; daarna loopt het verloop naar beneden */
+.hero{background:linear-gradient(180deg,#5b5bf0 0%,#8b5cf6 100%)}
+/* kleine vakjes: veel donkerder paars voor betere leesbaarheid */
+.hero .two div{background:rgba(28,10,92,.55)}
+.hero .two small{opacity:1;color:#fff}
+/* suggesties onder titel- en zoekveld */
+.sug{margin:-2px 0 10px;background:var(--card);border:1px solid var(--navbd);border-radius:12px;overflow:hidden}
+.sug button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;color:var(--fg);padding:11px 14px;font-size:18px;font-weight:500}
+.sug button:last-child{border-bottom:0}
+.sug button b{font-weight:800}
+.sug button:active{background:var(--bg)}
+/* downloadknoppen: duidelijk een knop met reliëf die je echt indrukt */
+.two2:has(.dlbtn){padding-bottom:3px}
+.dlbtn{width:100%;padding:8px 8px;border:0;border-radius:10px;background:linear-gradient(180deg,#6b6bf6,#5b5bf0);color:#fff;font-size:14px;font-weight:700;
+  box-shadow:0 2px 0 #3b3bb8,0 4px 8px #0002;transform:translateY(0);transition:transform .06s,box-shadow .06s,filter .06s;touch-action:manipulation}
+.dlbtn:active{transform:translateY(2px);box-shadow:0 0 0 #3b3bb8,inset 0 2px 5px #0006;filter:brightness(.88)}
+.dlbtn.dlbusy{filter:brightness(.8)}
+.two2:has(.dlbusy) .dlbtn{pointer-events:none}   /* tijdens een download kun je geen tweede starten, maar enkel de ingedrukte knop wordt donker */
+
+/* ===== ronde 19: onderbalk in hetzelfde paars als de systeembalken; gekozen knop wit ===== */
+.tabs{background:#5b5bf0;border-top:0}
+.tabs button{background:rgba(28,10,92,.38);color:#fff}
+.tabs button.on{background:#dcd9ff;color:#3a2fb8;box-shadow:0 2px 8px rgba(28,10,92,.35)}
+
+/* meerdere transacties selecteren */
+.item{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.selmode .tabs,.selmode .fab,.selmode .sync{display:none}
+.selmode .item::before{content:'';flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--mut);box-sizing:border-box;color:#fff;font-size:14px;font-weight:800;line-height:18px;text-align:center}
+.selmode .item.sel::before{content:'✓';background:var(--acc);border-color:var(--acc)}
+.item.sel{box-shadow:0 0 0 2px var(--acc)}
+#v-entries .item.sel,#sres .item.sel{border-color:var(--acc);background:#ecebff}
+@media(prefers-color-scheme:dark){#v-entries .item.sel,#sres .item.sel{background:#2f3566}}
+#selbar{display:none;position:fixed;left:0;right:0;bottom:0;align-items:center;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#5b5bf0;color:#fff;z-index:8}
+.selmode #selbar{display:flex}
+#selbar button{border:0;border-radius:10px;padding:10px 14px;font-weight:700;font-size:15px;background:rgba(28,10,92,.38);color:#fff}
+#selbar button.go{background:#dcd9ff;color:#3a2fb8}
+#selbar .x{padding:10px 12px}#selcnt{flex:1;font-weight:700}
+#selbar button{white-space:nowrap;padding:10px 11px;font-size:14px}
+#selbar .x{padding:10px 12px}
+@media(max-width:400px){#selcnt small{display:none}}
+
+/* doorklikbare categorierijen in Categorieën */
+.crow[data-cat]{cursor:pointer}.crow[data-cat]:active{opacity:.6}
+.crow[data-cat] .h span:last-child::after{content:'›';margin-left:10px;color:var(--mut);font-size:1.3em;font-weight:400}
+
+/* dagtotalen: klein, naast de datum; groen = erbij, rood = eraf */
+.day small{font-size:.85em;letter-spacing:0;text-transform:none;font-variant-numeric:tabular-nums;margin-left:6px}
+.day small span{margin-left:10px;font-weight:700}.day small span:first-child{margin-left:0}
+
+/* inlogscherm zonder uitleg: iets meer ruimte onder de titel */
+.lbox h2{margin-bottom:20px}
+
+/* ===== ronde 20: beter leesbare groen/rood/paars als tekst; subtielere regel onder de titel ===== */
+/* --pos/--neg/--acct zijn tekstkleuren (donkerder in licht, lichter in donker); --posbg/--negbg zijn vlakken waarop witte letters/icoon staan */
+:root{--pos:#087a4b;--neg:#c8203f;--acct:#4a4ae6;--sub:#757b8f;--posbg:#087a4b;--negbg:#c8203f}
+@media(prefers-color-scheme:dark){:root{--pos:#1fc487;--neg:#ff6b86;--acct:#9b9bff;--sub:#8990a8}}
+.sav{color:var(--acct)}
+.rep{color:var(--acct)!important}
+.more,.link{color:var(--acct)}
+.sync.dirty{background:var(--negbg)}
+.sync.done{background:var(--posbg)}
+#offline{background:var(--negbg)}
+#t-Expense.on{background:var(--negbg)}
+#t-Income.on,#t-Saving.on{background:var(--posbg)}
+/* datum en categorie onder de titel: rustiger (grijzer, minder vet) */
+.item .t span{color:var(--sub);font-weight:400}
+
+/* ===== ronde 21: splitsen, bulk verwijderen, categorie archiveren ===== */
+/* splitsen: een rustige tekstknop, uitgelijnd met de labels; het tweede deel staat in een zacht vlak */
+#splitbtn{display:block;margin:0 4px 10px;padding:4px 0;font-size:15px;font-weight:500;color:var(--mut);text-align:left}
+.sbox{background:var(--bg);border-radius:14px;padding:12px 12px 4px;margin:0 0 12px}
+.sbox .f{background:var(--card);margin-bottom:10px}
+.sbox .cdd{margin-bottom:10px}
+#splittot{margin:0 4px 6px;font-weight:600}
+.sbox button.link{display:block;font-size:15px;font-weight:500;color:var(--mut);padding:6px 4px 8px}
+#selbar button.dng{background:#c8203f;padding:10px 12px;display:flex;align-items:center}
+#csheet .btns{flex-wrap:wrap}
+#csheet .btns .cancel,#csheet .btns .save,#csheet .btns .del{flex:1 1 40%!important}
+
+/* knop 'Categorie' (wijzigen) in de selectiebalk: potloodje erachter */
+#selbar button.go{display:flex;align-items:center;gap:6px}
+
+/* zoekscherm: datumvelden mogen krimpen i.p.v. buiten het scherm te lopen (een flex-kind en een date-input hebben standaard een minimumbreedte) */
+.two2>div{min-width:0}
+.two2 input.f{min-width:0;max-width:100%}
+input[type=date].f{min-width:0;max-width:100%;display:block}
+
+
+/* ===== ronde 22: onderbalk met grafiekicoontjes en tandwiel; rustiger transactieformulier ===== */
+/* onderbalk: Maand en Jaar krijgen een klein staafdiagram (drie balkjes, middelste het hoogst); het tandwiel staat uiterst rechts */
+.tabs button{display:flex;align-items:center;justify-content:center;gap:6px}
+.tabs .gi{flex:none;width:18px;height:18px}
+.tabs button{height:46px;padding-top:0;padding-bottom:0}
+#b-entries{flex:0 0 auto;padding-left:10px;padding-right:10px}
+#b-cats,#b-report{flex:1 1 0;padding-left:2px;padding-right:2px}   /* Maand en Jaar even breed */
+.tabs .tgear{flex:0 0 46px;width:46px;padding:0;margin-left:0}   /* vierkant: even breed als hoog */
+.tabs .tgear svg{width:24px;height:24px}
+@media(max-width:359px){.tabs{padding-left:6px;padding-right:6px}.tabs button{gap:4px}.tabs .gi{width:15px;height:15px}.tabs .tgear svg{width:21px;height:21px}}
+
+/* formulier: kop vast (grepel), inhoud scrolt, Opslaan blijft altijd in beeld */
+/* het transactieformulier hangt bovenaan het scherm en blijft daar staan, met of zonder toetsenbord */
+#sheet{display:flex;flex-direction:column;overflow:hidden;top:var(--vvt,0px);bottom:auto;border-radius:0 0 28px 28px;transform:translateY(-105%);padding:calc(12px + env(safe-area-inset-top,0px)) 0 0;max-height:92vh;max-height:92dvh}
+#sheet .grab{flex:none;order:2;margin:10px auto}
+.open #offline,.open #stale{z-index:19}/* meldingen bovenaan mogen het formulier niet bedekken */
+.sbody{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 20px}
+.sfoot{padding:14px 0 2px}
+.sfoot .btns{margin:0;align-items:stretch}
+.sfoot .btns .cancel{flex:0 0 auto!important;padding:15px 18px;background:none;color:var(--mut)}
+.sfoot .btns .save{flex:1 1 auto!important}
+.amtw{margin:18px 0 18px}
+.amtw #amt::placeholder{color:color-mix(in srgb,var(--fg) 28%,transparent)}
+/* één zacht vlak met rijen (icoon + waarde), zoals in het kijkscherm van een transactie */
+.grp{background:var(--bg);border-radius:16px;overflow:hidden}
+.grp>*+*{border-top:1px solid color-mix(in srgb,var(--fg) 10%,transparent)}
+.grp .sug{margin:0;border-width:0;border-radius:0}
+.frow{position:relative;margin:0}
+.frow:focus-within{background:color-mix(in srgb,var(--acc) 7%,transparent)}
+.frow>svg{position:absolute;left:14px;top:28px;margin-top:-11px;color:var(--mut);pointer-events:none}
+.fin{display:block;width:100%;min-height:56px;margin:0;padding:0 16px 0 50px;background:none;border:0;border-radius:0;outline:0;font:inherit;font-size:18px;font-weight:600;color:var(--fg);text-align:left;appearance:none;-webkit-appearance:none}
+.fin::placeholder{color:var(--sub);font-weight:500;opacity:1}
+select.fin{padding-right:44px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center}
+input[type=date].fin{min-width:0;max-width:100%}
+input[type=date].fin::-webkit-date-and-time-value{text-align:left}
+/* categorie: rij met kleurpunt; de lijst klapt eronder open als compacte pilletjes */
+.frow.cdd{margin:0}
+.cbtn.fin{display:flex;align-items:center;gap:14px;padding:0 16px 0 14px;color:var(--fg);border:0;border-radius:0}
+.cbtn.fin::after{margin-left:auto;color:var(--mut)}
+.cbtn.fin span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cbtn.fin .ph{color:var(--sub);font-weight:500}
+.cdot{width:22px;height:22px;border-radius:7px;flex:none;border:1px solid #8888;background:#888}
+.cdd .clist{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:2px 12px 14px;max-height:none;overflow:visible;border-radius:0;box-shadow:none;background:none}
+.cdd .clist button{width:auto;margin:0;padding:9px 14px;border-radius:99px;font-size:16px;font-weight:700}
+.cdd .clist button.on::before{content:'✓';margin-right:6px}
+#savhint{margin:8px 6px 0}
+#splitbtn{margin:8px 4px 0;padding:6px 0}
+.sbox{background:none;padding:0;margin:12px 0 0}
+.shead{font-size:16px;font-weight:800;margin:0 4px 8px}
+.shead small{display:block;font-size:14px;font-weight:500;color:var(--sub);margin-top:1px}
+#splittot{margin:8px 6px 0}
+.sbox button.link{padding:8px 4px 2px}
+@media (max-width:339px){.hero .mnav{--mf:clamp(20px,6.2vw,24px)}}   /* alleen zeer smalle toestellen (320 px): maandnaam iets kleiner, zodat de pijl het zoekicoon niet raakt */
+
+/* bedrag: veld groeit mee met de tekst, zodat € + bedrag gecentreerd staan */
+.amtw .gr{display:inline-grid}
+.amtw .gr::after{content:attr(data-v) " ";grid-area:1/1;visibility:hidden;white-space:pre;font-size:44px;font-weight:700;letter-spacing:-1px}
+.amtw #amt{grid-area:1/1;width:0;min-width:100%;padding:0}
+
+/* vinkje na opslaan */
+.okmark{position:absolute;inset:0;z-index:6;display:grid;place-items:center;background:color-mix(in srgb,var(--card) 94%,transparent);opacity:0;pointer-events:none;transition:opacity .15s}
+.saved .okmark{opacity:1;pointer-events:auto}
+#csheet.saved{overflow:hidden}
+.okmark svg{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.okmark .okc{stroke:var(--posbg);stroke-width:3;stroke-dasharray:145;stroke-dashoffset:145}
+.okmark .okp{stroke:var(--posbg);stroke-width:4;stroke-dasharray:36;stroke-dashoffset:36}
+.saved .okmark .okc{animation:okdraw .35s ease-out forwards}
+.saved .okmark .okp{animation:okdraw .25s .25s ease-out forwards}
+.saved .okmark svg{animation:okpop .5s ease-out}
+@keyframes okdraw{to{stroke-dashoffset:0}}
+@keyframes okpop{0%{transform:scale(.85)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.okmark .okc,.okmark .okp{stroke-dashoffset:0;animation:none!important}.okmark svg{animation:none!important}}
+
+/* zoekscherm: filters achter een knop */
+.fbtn{display:flex;align-items:center;justify-content:space-between;width:100%;padding:12px 14px;margin:0 0 8px;border:0;border-radius:12px;background:var(--bg);color:var(--fg);font:inherit;font-size:17px;font-weight:700;text-align:left}
+.fbtn::after{content:"";width:9px;height:9px;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translateY(-3px);margin-left:10px;flex:none;transition:transform .2s}
+.fbtn.open::after{transform:rotate(-135deg) translateY(-3px)}
+.fbtn.act{background:var(--acc);color:#fff}
+.fbox{margin-bottom:6px}
+/* herhaling: tekstlink onder het formulier, net als splitsen */
+#repbtn{display:block;margin:2px 4px 0;padding:6px 0;font-size:15px;font-weight:500;color:var(--mut);text-align:left}
+
+/* knoppen in Instellingen: smal, gecentreerd, elk in een eigen vak */
+.dlbtn.sbtn{display:block;width:220px;max-width:100%;margin:0 auto;padding:10px 0;font-size:16px}
+
+/* back-up en uitloggen: losse knoppen zonder vak eromheen, dicht bij elkaar */
+.sbtns{display:flex;flex-direction:column;align-items:center;gap:8px;margin:22px 0 10px}
+
+/* Toetsenbord: de formulieren schuiven mee omhoog (--kb = hoogte toetsenbord, --vvh = zichtbare hoogte; gezet in js/app.js),
+   zodat het bedrag zichtbaar blijft en Annuleer/Opslaan er direct boven staan. */
+#csheet,#vsheet{bottom:var(--kb,0px)}
+#sheet{max-height:calc(var(--vvh,100dvh) - 12px)}
+#csheet{max-height:calc(var(--vvh,100dvh) - 12px)}
+#login{bottom:var(--kb,0px)}
+/* het formulier heeft altijd dezelfde maten (ook zonder toetsenbord, anders verspringt het), zodat Annuleer en Opslaan zonder scrollen zichtbaar zijn */
+.links{display:flex;justify-content:space-between;column-gap:8px}
+.links>#splitbtn,.links>#repbtn{margin:6px 0 0;font-size:clamp(12px,3.6vw,15px)}
+#sheet .amtw{margin:6px 0}#sheet .grab{display:none}#sheet{padding-bottom:10px;transition:transform .3s cubic-bezier(.2,.8,.2,1)}#sheet .sfoot{padding-top:8px}
+.kbopen #csheet{padding-bottom:12px}
+input,textarea{scroll-margin-bottom:20px}
+
+/* donkere modus: meer contrast en duidelijke knoppen, enkel in het transactieformulier */
+@media(prefers-color-scheme:dark){
+#sheet{--card:#171b28;--bg:#2b3148;--fg:#fff;--mut:#c9cee0;--sub:#b3bad2;border:1px solid #737ea6;border-top:0}
+#sheet .grp,#sheet .amtw{background:var(--bg);border:1px solid #737ea6}
+#sheet .amtw{border-radius:16px}
+#sheet .amtw:focus-within,#sheet .grp:focus-within{border-color:#a5a7ff}
+#sheet .grp>*+*{border-top-color:#59628a}
+#sheet .frow:focus-within{background:#3b4270}
+#sheet .amtw #amt::placeholder{color:#8f97b5}
+#sheet .seg button:not(.on){background:#414963;color:#fff}
+#sheet .links>button,#sheet .sbox button.link,#sheet .sfoot .btns .cancel{background:#343b54;border:1px solid #8a94bc;color:#fff}
+#sheet .links>button,#sheet .sbox button.link{border-radius:99px;padding:7px 10px}
+#sheet .sfoot .btns .save{border:1px solid #b4b6ff}
+}
+
+/* opstarten: de pijlen verschijnen pas samen met de maandnaam, anders zie je de rechterpijl opschuiven */
+#pv:has(+#mn:empty),#mn:empty+#nx{visibility:hidden}
