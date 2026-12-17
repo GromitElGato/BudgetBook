@@ -342,7 +342,7 @@ html.hc button.btn[onclick*="addI("],html.hc button.btn[onclick*="addR("],html.h
 (function(){
   const POLL=window.POLL_MS||7000;
   const cache=new Map(),subs=[];
-  let lastOk=true,loaded=false,v=null,queue=[],inflight=false,polling=false,fails=0,started=false,offline=false,rt=null,sending=[];
+  let lastOk=true,loaded=false,v=null,queue=[],inflight=false,polling=false,fails=0,started=false,offline=false,rt=null,pt=null,sending=[];
   const clone=o=>JSON.parse(JSON.stringify(o));
   const merge=(a,b)=>{for(const k in b){if(b[k]&&typeof b[k]==="object"&&!Array.isArray(b[k])){a[k]=merge(a[k]&&typeof a[k]==="object"&&!Array.isArray(a[k])?a[k]:{},b[k])}else a[k]=b[k]}return a};
   const meta={fromCache:false,hasPendingWrites:false};
@@ -428,7 +428,9 @@ html.hc button.btn[onclick*="addI("],html.hc button.btn[onclick*="addR("],html.h
         save()
       }
     }catch(e){lastOk=false;if(e&&e.net)setOffline(true)}
-    polling=false
+    polling=false;
+    // eerste keer laden mislukt (traag of even geen verbinding): blijf het proberen tot er gegevens zijn
+    if(!loaded){clearTimeout(pt);pt=setTimeout(poll,4000)}
   }
   async function flush(){
     if(inflight||!queue.length)return;
@@ -462,8 +464,8 @@ html.hc button.btn[onclick*="addI("],html.hc button.btn[onclick*="addR("],html.h
   function start(){
     if(started)return;started=true;load();
     (queue.length?flush():Promise.resolve()).then(poll);
-    window.addEventListener("online",()=>{if(queue.length)flush()});
-    document.addEventListener("visibilitychange",()=>{if(!document.hidden&&queue.length)flush()})
+    window.addEventListener("online",()=>{if(queue.length)flush();else if(!loaded)poll()});
+    document.addEventListener("visibilitychange",()=>{if(!document.hidden){if(queue.length)flush();else if(!loaded)poll()}})
   }
   window.claude={info:()=>({offline:offline,pending:sending.length+queue.length}),refresh:async()=>{
     const wait=async()=>{let t=0;while((polling||inflight)&&t++<80)await new Promise(r=>setTimeout(r,250))};

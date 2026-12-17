@@ -2,7 +2,7 @@
 // Zorgt dat de app ook zonder internet opent. Online krijg je altijd de nieuwste versie;
 // is het netwerk weg of trager dan 4 seconden, dan komt de laatst opgeslagen versie.
 // De gegevens zelf (Google Sheet) lopen niet hierlangs: die bewaart de pagina zelf op het toestel.
-var CACHE = 'weekmenu-v79';
+var CACHE = 'weekmenu-v80';
 var FILES = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'icon-180.png', 'qr-klantenkaart.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-192.png', 'icon-maskable-512.png'];
 
 self.addEventListener('install', function (e) {
