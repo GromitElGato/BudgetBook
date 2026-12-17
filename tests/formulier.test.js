@@ -296,3 +296,11 @@ test('toetsenbord: Enter gaat van bedrag naar omschrijving en sluit niets; opsla
   assert.equal(await items(p).count(), 3);
   await p.ctx.close();
 });
+
+test('formulier: hangt bovenaan en de knoppen staan in het formulier zelf', { skip: SKIP }, async () => {
+  const p = await open();
+  await vorm(p);
+  await p.waitForFunction(() => Math.round(document.getElementById('sheet').getBoundingClientRect().top) === 0);
+  assert.equal(await p.locator('.sbody .sfoot .save').count(), 1);
+  await p.ctx.close();
+});

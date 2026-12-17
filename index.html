@@ -82,8 +82,7 @@
       <div class="frow hide" id="reprow"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 014-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg><select class="fin" id="rep" aria-label="Herhaling"><option value="none">Niet herhalen</option><option value="weekly">Elke week</option><option value="monthly">Elke maand</option><option value="yearly">Elk jaar</option></select></div>
     </div>
     <div class="chint hide" id="savhint">Spaarcategorie: telt als spaargeld, niet als uitgave of inkomst.</div>
-    <button type="button" class="link" id="splitbtn" data-click="toggleSplit">+ Splitsen over een tweede categorie</button>
-    <button type="button" class="link" id="repbtn" data-click="showRep">↻ Herhalen</button>
+    <div class="links"><button type="button" class="link" id="splitbtn" data-click="toggleSplit">+ Splitsen</button><button type="button" class="link" id="repbtn" data-click="showRep">↻ Herhalen</button></div>
     <div class="sbox hide" id="splitbox">
       <div class="shead">Tweede deel <small>Het bedrag hierboven is het eerste deel.</small></div>
       <div class="grp">
@@ -93,9 +92,9 @@
       <div class="chint" id="splittot"></div>
       <button type="button" class="link" data-click="toggleSplit">Splitsen annuleren</button>
     </div>
+    <div class="sfoot"><div class="btns"><button class="cancel" data-click="closeForm">Annuleer</button><button class="save" data-click="save">Opslaan</button></div></div>
   </div>
   <div class="okmark" aria-hidden="true"><svg viewBox="0 0 52 52" width="96" height="96"><circle class="okc" cx="26" cy="26" r="23"/><path class="okp" d="M15 27l8 8 15-17"/></svg></div>
-  <div class="sfoot"><div class="btns"><button class="cancel" data-click="closeForm">Annuleer</button><button class="save" data-click="save">Opslaan</button></div></div>
 </div>
 <div id="scrim2"></div><div id="ask"><h4 id="askT"></h4><div id="askB"></div></div>
 

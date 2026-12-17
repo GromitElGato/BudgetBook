@@ -367,10 +367,12 @@ input[type=date].f{min-width:0;max-width:100%;display:block}
 @media(max-width:359px){.tabs{padding-left:6px;padding-right:6px}.tabs button{gap:4px}.tabs .gi{width:15px;height:15px}.tabs .tgear svg{width:21px;height:21px}}
 
 /* formulier: kop vast (grepel), inhoud scrolt, Opslaan blijft altijd in beeld */
-#sheet{display:flex;flex-direction:column;overflow:hidden;padding:10px 0 0;max-height:92vh;max-height:92dvh}
-#sheet .grab{flex:none;margin-bottom:12px}
-.sbody{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 20px 14px}
-.sfoot{flex:none;padding:12px 20px calc(16px + env(safe-area-inset-bottom));border-top:1px solid color-mix(in srgb,var(--fg) 10%,transparent)}
+/* het transactieformulier hangt bovenaan het scherm en blijft daar staan, met of zonder toetsenbord */
+#sheet{display:flex;flex-direction:column;overflow:hidden;top:var(--vvt,0px);bottom:auto;border-radius:0 0 28px 28px;transform:translateY(-105%);padding:calc(12px + env(safe-area-inset-top,0px)) 0 0;max-height:92vh;max-height:92dvh}
+#sheet .grab{flex:none;order:2;margin:10px auto}
+.open #offline,.open #stale{z-index:19}/* meldingen bovenaan mogen het formulier niet bedekken */
+.sbody{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 20px}
+.sfoot{padding:14px 0 2px}
 .sfoot .btns{margin:0;align-items:stretch}
 .sfoot .btns .cancel{flex:0 0 auto!important;padding:15px 18px;background:none;color:var(--mut)}
 .sfoot .btns .save{flex:1 1 auto!important}
@@ -443,10 +445,13 @@ input[type=date].fin::-webkit-date-and-time-value{text-align:left}
 
 /* Toetsenbord: de formulieren schuiven mee omhoog (--kb = hoogte toetsenbord, --vvh = zichtbare hoogte; gezet in js/app.js),
    zodat het bedrag zichtbaar blijft en Annuleer/Opslaan er direct boven staan. */
-#sheet,#csheet,#vsheet{bottom:var(--kb,0px)}
+#csheet,#vsheet{bottom:var(--kb,0px)}
 #sheet{max-height:calc(var(--vvh,100dvh) - 12px)}
 #csheet{max-height:calc(var(--vvh,100dvh) - 12px)}
 #login{bottom:var(--kb,0px)}
-.kbopen #sheet .sfoot{padding-bottom:12px}
+/* met toetsenbord iets compacter, zodat Annuleer en Opslaan zonder scrollen zichtbaar zijn */
+.links{display:flex;flex-wrap:wrap;justify-content:space-between;column-gap:12px}
+.links>#splitbtn,.links>#repbtn{margin:6px 4px 0}
+.kbopen #sheet .amtw{margin:6px 0}.kbopen #sheet .grab{display:none}.kbopen #sheet{padding-bottom:10px}.kbopen #sheet .sfoot{padding-top:8px}
 .kbopen #csheet{padding-bottom:12px}
 input,textarea{scroll-margin-bottom:20px}

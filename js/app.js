@@ -354,6 +354,7 @@ function openForm(id,clone){
   $('amt').value=e?String(e.amount).replace('.',','):'';amtFit();$('title').value=e?e.title:'';
   $('date').value=e&&!clone?e.date:todayStr();
   const s=e&&!clone&&e.seriesId?D.series.find(x=>x.id===e.seriesId):null;$('rep').value=s?s.freq:'none';repShow($('rep').value!=='none');
+  $('sheet').querySelector('.sbody').scrollTop=0;
   document.body.classList.add('open');if(!e||clone)setTimeout(()=>$('amt').focus(),300)}
 /* herhaling: de rij verschijnt pas na een tik op 'Herhalen' (of als de transactie al herhaalt) */
 function repShow(on){$('reprow').classList.toggle('hide',!on);$('repbtn').classList.toggle('hide',on)}
@@ -701,8 +702,8 @@ function kbPlace(){
   if(!kbTextEl(document.activeElement)&&v.height+v.offsetTop>=window.innerHeight-1)kbBase=Math.max(window.innerHeight,v.height);
   const gap=Math.max(0,Math.round(window.innerHeight-v.height-v.offsetTop));
   const open=kbTextEl(document.activeElement)&&kbBase-v.height>120;
-  if(open){r.style.setProperty('--kb',gap+'px');r.style.setProperty('--vvh',Math.round(v.height)+'px')}
-  else{r.style.removeProperty('--kb');r.style.removeProperty('--vvh')}
+  if(open){r.style.setProperty('--kb',gap+'px');r.style.setProperty('--vvh',Math.round(v.height)+'px');r.style.setProperty('--vvt',Math.round(v.offsetTop)+'px')}
+  else{['--kb','--vvh','--vvt'].forEach(p=>r.style.removeProperty(p))}
   document.body.classList.toggle('kbopen',open)}
 if(window.visualViewport){visualViewport.addEventListener('resize',kbPlace);visualViewport.addEventListener('scroll',kbPlace)}
 document.addEventListener('focusin',e=>{if(kbTextEl(e.target))setTimeout(kbPlace,50)});
