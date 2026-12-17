@@ -355,7 +355,7 @@ function openForm(id,clone){
   $('date').value=e&&!clone?e.date:todayStr();
   const s=e&&!clone&&e.seriesId?D.series.find(x=>x.id===e.seriesId):null;$('rep').value=s?s.freq:'none';repShow($('rep').value!=='none');
   $('sheet').querySelector('.sbody').scrollTop=0;
-  document.body.classList.add('open');if(!e||clone)setTimeout(()=>$('amt').focus(),300)}
+  document.body.classList.add('open');if(!e||clone)setTimeout(()=>$('amt').focus({preventScroll:true}),300)}
 /* herhaling: de rij verschijnt pas na een tik op 'Herhalen' (of als de transactie al herhaalt) */
 function repShow(on){$('reprow').classList.toggle('hide',!on);$('repbtn').classList.toggle('hide',on)}
 function showRep(){repShow(true);if(!kbTextEl(document.activeElement))$('rep').focus()}
