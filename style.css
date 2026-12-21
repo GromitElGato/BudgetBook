@@ -218,7 +218,7 @@ html,body{overscroll-behavior:none}
 .tabs button{border-radius:10px}
 #v-entries .item,#sres .item{background:#fff;border:1px solid #d3d7e3}
 @media(prefers-color-scheme:light){:root{--bg:#e9ebf3}}
-@media(prefers-color-scheme:dark){#v-entries .item,#sres .item{background:#161925;border-color:#282d3f}}
+@media(prefers-color-scheme:dark){#v-entries .item,#sres .item{background:#161925;border-color:#414862}}
 
 /* ===== ronde 12: hero als balk over de volle schermbreedte (Samsung A13 4G, ~360 dp breed) ===== */
 body{padding-top:0}
@@ -497,7 +497,7 @@ input,textarea{scroll-margin-bottom:20px}
 .hero,.tabs,#selbar{background:#52525b}
 .hero .two div,.tabs button{background:#71717a;color:#fff}.hero .two small{color:#fff}
 /* gekozen knop: subtiel lichter met zachte gloed */
-.tabs button.on{color:#fff;background:linear-gradient(180deg,#96969f,#7c7c85);box-shadow:0 1px 2px #0007,0 4px 7px -1px #0007,0 9px 16px -4px #0008;transform:translateY(-2px)}
+.tabs button.on{color:#fff;background:#34343b;box-shadow:none}
 /* selectiebalk: plaats voor de knop Naam; vraag met invoerveld boven het toetsenbord */
 #selcnt small{display:none}#selbar{gap:6px}
 #ask:has(input:not(.askq)){bottom:calc(20px + var(--kb,0px))}
