@@ -35,6 +35,20 @@ async function selCat(){
   const toSav=isSavCat(name);
   actMany(todo.map(e=>{let t=e.type||typ(e);if(toSav)t='Saving';else if(t==='Saving'&&isSavCat(e.category))t='Expense';
     return['saveEntry',[{id:e.id,title:e.title,category:name,type:t,amount:e.amount,date:e.date,repeat:'none',sid:uid(),newId:uid()},'one']]}),selStop)}
+/* naam van alle geselecteerde transacties wijzigen */
+async function selName(){
+  const list=[...sel].map(id=>D.entries.find(e=>e.id===id)).filter(Boolean);
+  if(!list.length){alert('Selecteer eerst een of meer transacties');return}
+  const rec=list.some(e=>e.seriesId);
+  const p=ask(`Nieuwe naam voor ${list.length} ${list.length===1?'transactie':'transacties'}${rec?' (bij herhalende enkel de gekozen keer)':''}`,[{label:'Wijzig naam',v:1,cls:'pri'}]);
+  const i=document.createElement('input');i.className='f';i.placeholder='Nieuwe naam';i.autocomplete='off';
+  i.value=list.every(e=>e.title===list[0].title)?list[0].title:'';
+  i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('askB').querySelector('.pri').click()}});
+  $('askB').prepend(i);i.focus();
+  if(!await p)return;
+  const name=i.value.trim();i.blur();
+  if(!name){alert('Vul een naam in');return}
+  actMany(list.filter(e=>e.title!==name).map(e=>['saveEntry',[{id:e.id,title:name,category:e.category,type:e.type||typ(e),amount:e.amount,date:e.date,repeat:'none',sid:uid(),newId:uid()},'one']]),selStop)}
 /* alle geselecteerde transacties verwijderen (bij een herhalende transactie enkel de gekozen keer) */
 async function selDel(){
   const list=[...sel].map(id=>D.entries.find(e=>e.id===id)).filter(Boolean);
@@ -706,7 +720,7 @@ new MutationObserver(navSync).observe($('catlist2'),{attributes:true,attributeFi
 
 /* ===== gebeurtenissen: geen inline handlers meer (zo kan de CSP 'unsafe-inline' weigeren) =====
    Knoppen dragen data-click="naam" en eventueel data-a="argument". Alleen functies in deze lijst kunnen zo worden aangeroepen. */
-const ACT={toggleFilters,showRep,backup,toggleSplit,closeForm,closeCat,vEdit,vDel,vLink,vUnlink,vClone,toggleSearch,openSettings,toggleCdd,toggleCdd2,tab,sync:()=>sync(),setType,selStop,selDel,selCat,selAll,saveCat,save,resetSearch,openForm:()=>openForm(),mv,
+const ACT={toggleFilters,showRep,backup,toggleSplit,closeForm,closeCat,vEdit,vDel,vLink,vUnlink,vClone,toggleSearch,openSettings,toggleCdd,toggleCdd2,tab,sync:()=>sync(),setType,selStop,selDel,selCat,selAll,selName,saveCat,save,resetSearch,openForm:()=>openForm(),mv,
   exportSearch,exportAll,delCat,closeView,closeTop,archCat,openCat,pickColor,logout,togS,moreRes,pickTitle,pickSearch,pickCat,pickCat2};
 document.addEventListener('click',e=>{
   const el=e.target.closest&&e.target.closest('[data-click]');if(!el)return;
