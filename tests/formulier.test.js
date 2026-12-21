@@ -305,19 +305,54 @@ test('formulier: hangt bovenaan en de knoppen staan in het formulier zelf', { sk
   await p.ctx.close();
 });
 
-test('thema: eigen kleur wordt toegepast, blijft na herladen en blijft leesbaar bij een zeer lichte kleur', { skip: SKIP }, async () => {
+test('kleur: de app is altijd paars en een oude themakeuze wordt gewist', { skip: SKIP }, async () => {
   const p = await open();
-  const acc = () => p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--acc').trim());
-  await p.evaluate(() => THEME.apply('#ffee00', true));
-  const h = await acc();
-  assert.notEqual(h, '#5b5bf0');
-  const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); };
-  const [r, g, b] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
-  assert.ok(1.05 / (.2126 * f(r) + .7152 * f(g) + .0722 * f(b) + .05) >= 4.4, 'witte letters blijven leesbaar op de themakleur');
+  await p.evaluate(() => localStorage.setItem('budget_theme', '#ff0000'));
   await p.reload(); await p.waitForSelector('.tabs');
-  assert.equal(await acc(), h, 'de keuze blijft na herladen');
-  await p.evaluate(() => THEME.reset());
-  assert.equal(await acc(), '#5b5bf0');
+  assert.equal(await p.evaluate(() => localStorage.getItem('budget_theme')), null);
+  assert.equal(await p.evaluate(() => document.documentElement.style.getPropertyValue('--acc')), '');
+  await p.click('#b-settings'); await p.waitForSelector('#v-settings .card');
+  assert.equal(await p.locator('.themes').count(), 0);
+  assert.equal(await p.locator('#v-settings', { hasText: 'Kleur van de app' }).count(), 0);
+  assert.deepEqual(p.fouten, []);
+  await p.ctx.close();
+});
+
+test('transacties: woorden in een titel worden nooit gesplitst, ook niet bij lange woorden', { skip: SKIP }, async () => {
+  const p = await open();
+  await p.evaluate(m => {
+    ['Maaltijdcheques Colruyt aanvulling extra lange titel', 'Verzekeringspremie', 'Aanvullende verzekeringspremie januari', 'Tandartsonderzoek'].forEach((t, i) =>
+      D.entries.push({ id: 'w' + i, title: t, category: 'Maaltijdcheques', type: 'Expense', amount: 1234.56 + i, date: m + '-03', created: 10 + i }));
+    render();
+  }, maand);
+  await p.waitForTimeout(300);   /* de lettergrootte wordt na het tekenen aangepast */
+  const gesplitst = await p.evaluate(() => {
+    const out = [];
+    document.querySelectorAll('.item .t b').forEach(b => {
+      const tn = b.firstChild; if (!tn || tn.nodeType !== 3) return;
+      const txt = tn.textContent; const re = /\S+/g; let m;
+      while ((m = re.exec(txt))) {
+        const r = document.createRange(); r.setStart(tn, m.index); r.setEnd(tn, m.index + m[0].length);
+        const tops = new Set([...r.getClientRects()].map(x => Math.round(x.top)));
+        if (tops.size > 1 || b.scrollWidth > b.clientWidth + 1) out.push(m[0]);
+      }
+    });
+    return out;
+  });
+  assert.deepEqual(gesplitst, []);
+  await p.ctx.close();
+});
+
+test('categorieën: uitgaven en per categorie staan in één kaart', { skip: SKIP }, async () => {
+  const p = await open();
+  await p.click('#b-cats'); await p.waitForSelector('#v-cats .card');
+  assert.equal(await p.locator('#v-cats h3', { hasText: 'Per categorie' }).count(), 0);
+  assert.equal(await p.locator('#v-cats h3', { hasText: 'Uitgaven' }).count(), 1);
+  const kaart = p.locator('#v-cats .card', { has: p.locator('h3', { hasText: 'Uitgaven' }) });
+  assert.equal(await kaart.locator('.ring').count(), 1);
+  assert.equal(await kaart.locator('.crow').count(), 1);
+  assert.match(await kaart.locator('.crow .pc').innerText(), /^100%$/);
+  assert.equal(await kaart.locator('.leg').count(), 0);
   assert.deepEqual(p.fouten, []);
   await p.ctx.close();
 });

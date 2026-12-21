@@ -120,19 +120,19 @@ function entries(month){
   }
   $('v-entries').innerHTML=h||'<div class="empty">Nog geen transacties deze maand</div>';
 }
-function rows(l,type,kind){
+function rows(l,type,kind,pct){
   const m=sums(l),cs=D.categories.filter(c=>m[c.name]).sort((a,b)=>m[b.name]-m[a.name]),tot=roundAmt(cs.reduce((s,c)=>s+m[c.name],0));
-  return{cs,m,tot,html:cs.map(c=>`<div class="crow"${kind?` data-cat="${esc(c.name)}" data-kind="${kind}"`:''}><div class="h"><span>${esc(c.name)}</span><span>${eur(m[c.name])}</span></div><div class="bar"><i style="width:${m[c.name]/tot*100}%;background:${c.color}"></i></div></div>`).join('')}
+  return{cs,m,tot,html:cs.map(c=>`<div class="crow"${kind?` data-cat="${esc(c.name)}" data-kind="${kind}"`:''}><div class="h"><span>${esc(c.name)}</span><span>${eur(m[c.name])}${pct&&tot?`<small class="pc">${Math.round(m[c.name]/tot*100)}%</small>`:''}</span></div><div class="bar"><i style="width:${m[c.name]/tot*100}%;background:${c.color}"></i></div></div>`).join('')}
 }
-function donut(r){
+function donut(r,noLeg){
   if(!r.tot)return'<div class="empty">Geen gegevens</div>';
   let a=0;const g=r.cs.map(c=>{const s=a;a+=r.m[c.name]/r.tot*100;return`${c.color} ${s}% ${a}%`}).join(',');
   return`<div class="donut"><div class="ring" style="background:conic-gradient(${g})"><i>${eur(r.tot).replace(',00','')}</i></div>
-  <div class="leg">${r.cs.map(c=>{const p=r.m[c.name]/r.tot*100;return`<div><em style="background:${c.color}"></em>${esc(c.name)}<b>${p<1?'<1':Math.round(p)}%</b></div>`}).join('')}</div></div>`
+  ${noLeg?'':`<div class="leg">${r.cs.map(c=>{const p=r.m[c.name]/r.tot*100;return`<div><em style="background:${c.color}"></em>${esc(c.name)}<b>${p<1?'<1':Math.round(p)}%</b></div>`}).join('')}</div>`}</div>`
 }
 function cats(month){
-  month=eff(month);const b=rows(month.filter(isBel),'Expense','bel'),e=rows(month.filter(isExp),'Expense','exp'),i=rows(month.filter(x=>sgn(x)>0),'Income','inc'),s=rows(month.filter(x=>typ(x)==='Saving'),'Saving','sav');
-  $('v-cats').innerHTML=`<div class="card"><h3>Uitgaven</h3>${donut(e)}</div><div class="card"><h3>Per categorie</h3>${e.html||'<div class="empty">—</div>'}</div>
+  month=eff(month);const b=rows(month.filter(isBel),'Expense','bel'),e=rows(month.filter(isExp),'Expense','exp',true),i=rows(month.filter(x=>sgn(x)>0),'Income','inc'),s=rows(month.filter(x=>typ(x)==='Saving'),'Saving','sav');
+  $('v-cats').innerHTML=`<div class="card"><h3>Uitgaven</h3>${e.tot?donut(e,true)+e.html:'<div class="empty">Geen gegevens</div>'}</div>
   ${b.tot?`<div class="card"><h3>Beleggingen</h3>${b.html}</div>`:''}${s.tot?`<div class="card"><h3>Spaargeld</h3>${s.html}</div>`:''}${i.tot?`<div class="card"><h3>Inkomsten</h3>${i.html}</div>`:''}`;
 }
 /* doorklikken: tik op een categorie in het tabblad Maand en zie de transacties van die maand (zoekweergave, vooraf ingevuld) */
@@ -232,23 +232,20 @@ async function delCat(){
     to=await ask(`Naar welke categorie moeten de bestaande transacties van “${c.name}” worden overgezet?`,alt.map(x=>({label:x.name,v:x.name})));
     if(!to)return}
   act('deleteCategory',[c.name,to],()=>{S.cats.delete(c.name);closeCat()})}
-const THEMES=['#5b5bf0','#2563eb','#0d9488','#16a34a','#ea580c','#e11d48','#db2777','#475569'];/* paars (standaard), blauw, groenblauw, groen, oranje, rood, roze, leisteen; of kies zelf een kleur */
-function setTheme(c){c?THEME.apply(c,true):THEME.reset();settings()}
-document.addEventListener('input',e=>{if(e.target.id==='themeInp')THEME.apply(e.target.value,true)});
-document.addEventListener('change',e=>{if(e.target.id==='themeInp')settings()});
+/* de app is altijd paars; een eerder gekozen kleur op dit toestel wordt gewist */
+try{localStorage.removeItem('budget_theme')}catch(e){}
 function settings(){
   $('v-settings').innerHTML=`<div class="card"><h3>Categorieën beheren</h3>${manage()}<button class="more" data-click="openCat">+ Nieuwe categorie</button></div>
-   <div class="card"><h3>Kleur van de app</h3><div class="themes">${THEMES.map(c=>`<button type="button" class="${c===(THEME.get()||THEME.DEF)?'on':''}" style="background:${c}" data-click="setTheme" data-a="${c}" aria-label="${c}"></button>`).join('')}<label class="own">Eigen<input type="color" id="themeInp" value="${THEME.get()||THEME.DEF}"></label></div><button class="link" data-click="setTheme" data-a="">Terug naar standaard paars</button></div>
    <div class="sbtns"><button class="dlbtn sbtn" id="bkbtn" data-click="backup">Back-up downloaden</button><button class="dlbtn sbtn" data-click="logout">Uitloggen</button></div>`;
 }
 function report(){
   const y=ry,yr=eff(D.entries.filter(e=>e.date.startsWith(y+'-'))),mi=Array(12).fill(0),me=Array(12).fill(0),ms=Array(12).fill(0),mb=Array(12).fill(0);
   yr.forEach(e=>{const t=typ(e);if(svc(e)&&t!=='Saving')return;(t==='Income'?mi:t==='Saving'?ms:isBel(e)?mb:me)[+e.date.slice(5,7)-1]+=e.amount});
-  const sum=a=>a.reduce((x,z)=>x+z,0),mx=Math.max(1,...mi,...me,...mb,...ms),ti=sum(mi),te=sum(me),ts=sum(ms),tb=sum(mb),ex=rows(yr.filter(isExp),'Expense');
+  const sum=a=>a.reduce((x,z)=>x+z,0),mx=Math.max(1,...mi,...me,...mb,...ms),ti=sum(mi),te=sum(me),ts=sum(ms),tb=sum(mb),ex=rows(yr.filter(isExp),'Expense','',true);
   const line=(l,v,c,kl)=>`<div class="item" style="box-shadow:none;padding:6px 0;margin:0;background:none;cursor:default"><div class="t"><span>${l}</span></div><div class="val ${c}"${kl?` style="color:${kl}"`:''}>${v}</div></div>`;
   $('v-report').innerHTML=`<div class="card"><h3>${y} in cijfers</h3>${line('Inkomsten',eur(ti),'pos')}${line('Uitgaven',eur(te),'neg')}${line('Beleggingen',eur(tb),'',cat(inv()).color)}${line('Spaargeld',eur(ts),'sav')}<div class="qline"></div>${line('Beleggingsquote',ti?Math.round(tb/ti*100)+'%':'—','')}${line('Spaarquote',ti?Math.round(ts/ti*100)+'%':'—','')}</div>
    <div class="card"><h3>Per maand</h3><div class="key"><span><em style="background:var(--pos)"></em>Inkomsten</span><span><em style="background:var(--neg)"></em>Uitgaven</span><span><em style="background:${cat(inv()).color}"></em>Belegd</span><span><em style="background:var(--acc)"></em>Spaargeld</span></div><div class="bars">${mi.map((v,i)=>`<div><div class="pair"><i style="height:${v/mx*100}%;background:var(--pos)"></i><i style="height:${me[i]/mx*100}%;background:var(--neg)"></i><i style="height:${mb[i]/mx*100}%;background:${cat(inv()).color}"></i><i style="height:${ms[i]/mx*100}%;background:var(--acc)"></i></div><small>${MN[i][0].toUpperCase()}</small></div>`).join('')}</div></div>
-   <div class="card"><h3>Uitgaven ${y}</h3>${donut(ex)}</div><div class="card"><h3>Per categorie</h3>${ex.html||'<div class="empty">—</div>'}</div>
+   <div class="card"><h3>Uitgaven ${y}</h3>${ex.tot?donut(ex,true)+ex.html:'<div class="empty">Geen gegevens</div>'}</div>
 `;
 }
 
@@ -689,7 +686,7 @@ new MutationObserver(navSync).observe($('catlist2'),{attributes:true,attributeFi
 
 /* ===== gebeurtenissen: geen inline handlers meer (zo kan de CSP 'unsafe-inline' weigeren) =====
    Knoppen dragen data-click="naam" en eventueel data-a="argument". Alleen functies in deze lijst kunnen zo worden aangeroepen. */
-const ACT={toggleFilters,showRep,backup,toggleSplit,closeForm,closeCat,setTheme,vEdit,vDel,vLink,vUnlink,vClone,toggleSearch,openSettings,toggleCdd,toggleCdd2,tab,sync:()=>sync(),setType,selStop,selDel,selCat,selAll,saveCat,save,resetSearch,openForm:()=>openForm(),mv,
+const ACT={toggleFilters,showRep,backup,toggleSplit,closeForm,closeCat,vEdit,vDel,vLink,vUnlink,vClone,toggleSearch,openSettings,toggleCdd,toggleCdd2,tab,sync:()=>sync(),setType,selStop,selDel,selCat,selAll,saveCat,save,resetSearch,openForm:()=>openForm(),mv,
   exportSearch,exportAll,delCat,closeView,closeTop,archCat,openCat,pickColor,logout,togS,moreRes,pickTitle,pickSearch,pickCat,pickCat2};
 document.addEventListener('click',e=>{
   const el=e.target.closest&&e.target.closest('[data-click]');if(!el)return;
@@ -742,3 +739,15 @@ function start(){
   if(ops.length){setSync('dirty');setTimeout(openSync,2500)}
   const c=loadCache();if(c){D=fixD(c);applyPending();render();refresh()}else load()}
 start();
+
+/* titels in de lijst breken enkel op spaties; past één woord niet, dan wordt het lettertype van die titel kleiner (tot 13px) */
+function fitTitles(){
+  const l=[...document.querySelectorAll('.item .t b')];l.forEach(b=>{b.style.fontSize='';b.style.overflowWrap='normal'});/* normaal afbreken: een te lang woord steekt dan uit, zodat we het kunnen meten */
+  l.forEach(b=>{const tn=b.firstChild;if(!b.offsetParent||!tn||tn.nodeType!==3)return;
+    const t=tn.textContent,re=/\S{9,}/g,r=document.createRange();let w=0,m;
+    while((m=re.exec(t))){r.setStart(tn,m.index);r.setEnd(tn,m.index+m[0].length);w=Math.max(w,r.getBoundingClientRect().width)}
+    const room=b.clientWidth;if(w>room-1)b.style.fontSize=Math.max(13,Math.floor(parseFloat(getComputedStyle(b).fontSize)*(room-2)/w*2)/2)+'px'});
+  l.forEach(b=>b.style.overflowWrap='')}/* past een woord ook op 13px niet, dan breekt de stijlregel het alsnog af (beter dan buiten het scherm) */
+{let ft=0;const go=()=>{cancelAnimationFrame(ft);ft=requestAnimationFrame(fitTitles)};
+ ['v-entries','v-drill','sres'].forEach(id=>{const n=$(id);if(n)new MutationObserver(go).observe(n,{childList:true})});
+ window.addEventListener('resize',go);go()}

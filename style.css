@@ -180,7 +180,7 @@ h3{font-size:16px;font-weight:800}
 #ask h4,#ctitle{font-size:19px!important}#ask button{font-size:17px;font-weight:700}
 .vrows>div{font-size:19px;font-weight:700}.vrows em{font-size:15px}
 .empty,#offline,#stale{font-size:16px}
-.item .t b{white-space:normal;overflow-wrap:anywhere;line-height:1.25}
+.item .t b{white-space:normal;overflow-wrap:break-word;word-break:normal;hyphens:manual;line-height:1.25}
 
 /* ===== ronde 7: niet stuiteren of verversen bij slepen, rechtop, extra kleuren ===== */
 html,body{overscroll-behavior:none}
@@ -480,3 +480,7 @@ input,textarea{scroll-margin-bottom:20px}
 .themes{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:8px 0 4px}
 .themes button{width:36px;height:36px;border-radius:50%;padding:0;border:1px solid #8888}.themes button.on{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--fg)}
 .themes .own{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--sub)}.themes input[type=color]{width:44px;height:36px;border:0;padding:0;background:none}
+
+/* ===== uitgaven en per categorie in één kaart ===== */
+.card .donut+.crow{margin-top:14px;border-top:1px solid var(--line)}
+.crow .pc{font-weight:600;color:var(--mut);margin-left:8px;font-size:.85em}
