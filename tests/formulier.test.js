@@ -382,7 +382,11 @@ test('koppelen: een uitgave die niet bij de voorstellen staat vind je met zoeken
   }, maand);
   await p.click('[data-click="vLink"]'); await p.waitForSelector('#askB .askq');
   assert.equal(await p.locator('#askB button', { hasText: 'Zeldzame' }).count(), 0, 'staat niet bij de voorstellen');
-  assert.ok(await p.locator('#askB button').count() <= 9, 'maximaal 8 voorstellen en annuleer');
+  assert.equal(await p.locator('#askB > div:not(.askpg) button').count(), 8, 'acht voorstellen per pagina');
+  await p.click('#askB .askpg button[aria-label="Volgende uitgaven"]');
+  assert.match(await p.locator('#askB .askpg span').innerText(), /^9–13 van 13$/);
+  assert.equal(await p.locator('#askB button', { hasText: 'Zeldzame' }).count(), 1, 'de oude uitgave staat op de laatste pagina');
+  await p.click('#askB .askpg button[aria-label="Vorige uitgaven"]');
   await p.fill('#askB .askq', 'zeldzame');
   await p.locator('#askB button', { hasText: 'Zeldzame aankoop' }).click();
   await p.waitForFunction(() => (D.entries.find(e => e.id === 'inc1') || {}).link === 'oud1');

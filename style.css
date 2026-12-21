@@ -10,7 +10,7 @@ body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 -apple-system,"
 .pill span{min-width:120px;text-align:center;font-weight:600;text-transform:capitalize}
 .ibtn{width:42px;height:42px;border-radius:50%;border:0;background:var(--card);box-shadow:var(--sh);color:var(--fg);font-size:18px}
 #stitle{font-size:22px;font-weight:700}
-.hero{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;border-radius:24px;padding:22px;margin-top:6px;box-shadow:0 12px 30px color-mix(in srgb,var(--acc) 25%,transparent)}
+.hero{background:var(--acc);color:#fff;border-radius:24px;padding:22px;margin-top:6px;box-shadow:0 12px 30px color-mix(in srgb,var(--acc) 25%,transparent)}
 .hero small{opacity:.8;font-size:13px}.hero .amt{font-size:36px;font-weight:700;letter-spacing:-1px;margin:2px 0 14px}
 .hero .mnav{display:flex;align-items:center;justify-content:space-between;margin:2px 0 14px}
 .hero .mnav button{border:0;background:none;color:#fff;font-size:clamp(26px,8vw,36px);line-height:1;width:34px;height:44px;padding:0}
@@ -92,7 +92,7 @@ select.f{padding-right:38px;background-image:url("data:image/svg+xml,%3Csvg xmln
 .asking #ask{transform:none}#ask{max-height:75vh;overflow:auto}#ask h4{margin:0 0 14px;text-align:center;font-size:16px}
 #ask button{display:block;width:100%;padding:14px;border:0;border-radius:14px;background:var(--bg);color:var(--fg);font-weight:600;font-size:15px;margin-top:8px}
 #ask button.pri{background:var(--acc);color:#fff}#ask button.dng{background:#f0506e1f;color:var(--neg)}#ask button.ghost{background:none;color:var(--mut)}
-#busy{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2));z-index:50;transition:width 8s cubic-bezier(.1,.8,.2,1)}
+#busy{position:fixed;top:0;left:0;height:3px;width:0;background:var(--acc);z-index:50;transition:width 8s cubic-bezier(.1,.8,.2,1)}
 .busy #busy{width:90%}
 .sub{color:var(--mut);font-size:13px;margin:0 0 10px}
 .hide{display:none!important}
@@ -111,7 +111,7 @@ body.dragmode{-webkit-user-select:none;user-select:none}
 #offline.hide{display:none}
 
 #lcode{width:100%;box-sizing:border-box;padding:14px;font-size:17px;border:1px solid var(--bd,#ccd);border-radius:14px;background:var(--bg);color:inherit;margin-bottom:12px}
-#lbtn{width:100%;padding:14px;font-size:17px;font-weight:600;border:0;border-radius:14px;color:#fff;background:linear-gradient(135deg,var(--acc),var(--acc2));cursor:pointer}
+#lbtn{width:100%;padding:14px;font-size:17px;font-weight:600;border:0;border-radius:14px;color:#fff;background:var(--acc);cursor:pointer}
 
 /* ===== aanpassingen ronde 2 ===== */
 :root{--nav:#fff;--navbd:#c9cedd;--navfg:#4a5068}
@@ -267,10 +267,10 @@ body{padding-top:0}
 .hero .mnav button#pv svg,.hero .mnav button#nx svg{height:calc(var(--mf) * .60);width:calc(var(--mf) * .36);transform:translateY(calc(var(--mf) * .03))}
 
 /* ===== ronde 18: naadloze balken, donkerdere vakjes, suggesties, echte downloadknoppen ===== */
-/* bovenkant van het paarse blok = exact de themakleur (#4a47cc) van de statusbalk; daarna loopt het verloop naar beneden */
-.hero{background:linear-gradient(180deg,var(--acc) 0%,var(--acc2) 100%)}
+/* het paarse blok is één effen themakleur (#4a47cc), gelijk aan de statusbalk en de onderbalk */
+.hero{background:var(--acc)}
 /* kleine vakjes: veel donkerder paars voor betere leesbaarheid */
-.hero .two div{background:rgba(28,10,92,.55)}
+.hero .two div{background:rgba(28,10,92,.6)}
 .hero .two small{opacity:1;color:#fff}
 /* suggesties onder titel- en zoekveld */
 .sug{margin:-2px 0 10px;background:var(--card);border:1px solid var(--navbd);border-radius:12px;overflow:hidden}
@@ -280,7 +280,7 @@ body{padding-top:0}
 .sug button:active{background:var(--bg)}
 /* downloadknoppen: duidelijk een knop met reliëf die je echt indrukt */
 .two2:has(.dlbtn){padding-bottom:3px}
-.dlbtn{width:100%;padding:8px 8px;border:0;border-radius:10px;background:linear-gradient(180deg,color-mix(in srgb,var(--acc),#fff 8%),var(--acc));color:#fff;font-size:14px;font-weight:700;
+.dlbtn{width:100%;padding:8px 8px;border:0;border-radius:10px;background:var(--acc);color:#fff;font-size:14px;font-weight:700;
   box-shadow:0 2px 0 color-mix(in srgb,var(--acc),#000 25%),0 4px 8px #0002;transform:translateY(0);transition:transform .06s,box-shadow .06s,filter .06s;touch-action:manipulation}
 .dlbtn:active{transform:translateY(2px);box-shadow:0 0 0 color-mix(in srgb,var(--acc),#000 25%),inset 0 2px 5px #0006;filter:brightness(.88)}
 .dlbtn.dlbusy{filter:brightness(.8)}
@@ -288,7 +288,7 @@ body{padding-top:0}
 
 /* ===== ronde 19: onderbalk in hetzelfde paars als de systeembalken; gekozen knop wit ===== */
 .tabs{background:var(--acc);border-top:0}
-.tabs button{background:rgba(28,10,92,.38);color:#fff}
+.tabs button{background:rgba(28,10,92,.5);color:#fff}
 .tabs button.on{background:var(--tint,#dcd9ff);color:var(--tintfg,#2f2a9c);box-shadow:0 2px 8px rgba(28,10,92,.35)}
 
 /* meerdere transacties selecteren */
@@ -485,3 +485,7 @@ input,textarea{scroll-margin-bottom:20px}
 .card .donut+.crow{margin-top:14px;border-top:1px solid var(--line)}
 .crow .pc{font-weight:600;color:var(--mut);margin-left:8px;font-size:.85em}
 #ask .askq{width:100%;margin:0 0 4px;box-sizing:border-box}
+#ask .askpg{display:flex;align-items:center;gap:8px;margin:4px 0 2px}
+#ask .askpg span{flex:1;text-align:center;font-weight:700;color:var(--mut);font-size:15px}
+#ask .askpg button{width:56px;flex:none;margin:0;padding:10px 0;font-size:24px;line-height:1}
+#ask .askpg button:disabled{opacity:.3}

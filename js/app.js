@@ -399,9 +399,9 @@ function vLink(){
   const all=D.entries.filter(x=>sgn(x)<0&&!isBel(x)&&x.id!==e.id).sort((a,b)=>sc(a)-sc(b));
   if(!all.length){alert('Er is geen uitgave om aan te koppelen');return}
   const lab=x=>({label:x.title+' · '+fmt(x.date)+' · −'+eur(x.amount),v:x.id});
-  /* zonder zoekterm: de 8 meest waarschijnlijke; met zoekterm: alle uitgaven waarin elk woord voorkomt (titel, datum, bedrag, categorie), maximaal 40 */
-  const find=q=>{const w=norm(q).split(/\s+/).filter(Boolean);if(!w.length)return all.slice(0,8).map(lab);
-    return all.filter(x=>{const h=norm(x.title+' '+fmt(x.date)+' '+x.date+' '+x.category+' '+eur(x.amount)+' '+x.amount);return w.every(t=>h.includes(t))}).slice(0,40).map(lab)};
+  /* zonder zoekterm: alle uitgaven, de meest waarschijnlijke eerst; met zoekterm: enkel die waarin elk woord voorkomt (titel, datum, bedrag, categorie). Het scherm toont ze per 8, met pijltjes om te bladeren. */
+  const find=q=>{const w=norm(q).split(/\s+/).filter(Boolean);if(!w.length)return all.map(lab);
+    return all.filter(x=>{const h=norm(x.title+' '+fmt(x.date)+' '+x.date+' '+x.category+' '+eur(x.amount)+' '+x.amount);return w.every(t=>h.includes(t))}).map(lab)};
   ask('Welke uitgave wordt terugbetaald?',find(''),find).then(id=>{if(id)act('linkEntry',[viewId,id],()=>viewEntry(viewId))})}
 function vUnlink(){act('linkEntry',[viewId,''],()=>viewEntry(viewId))}
 let askCancel=null;/* sluit de openstaande vraag als 'annuleer' (gebruikt door de 'vorige'-knop van de telefoon) */
@@ -414,9 +414,16 @@ function ask(title,opts,search){return new Promise(res=>{
   if(search){/* zoekveld boven de lijst: de lijst eronder wordt telkens opnieuw opgebouwd */
     const q=document.createElement('input');q.type='search';q.className='f askq';q.placeholder='Zoek op titel, datum of bedrag';q.autocomplete='off';q.setAttribute('enterkeyhint','search');
     box=document.createElement('div');
-    const draw=l=>{box.innerHTML='';if(!l.length){const m=document.createElement('div');m.className='empty';m.textContent='Niets gevonden';box.appendChild(m)}l.forEach(o=>box.appendChild(mk(o)))};
-    q.addEventListener('input',()=>draw(search(q.value)));
-    b.appendChild(q);b.appendChild(box);draw(opts)}
+    const N=8;let list=opts,pg=0;
+    const pager=document.createElement('div');pager.className='askpg';
+    const pb=(t,d,lbl)=>{const x=document.createElement('button');x.type='button';x.textContent=t;x.setAttribute('aria-label',lbl);x.onclick=()=>{pg+=d;draw()};return x};
+    const prev=pb('‹',-1,'Vorige uitgaven'),next=pb('›',1,'Volgende uitgaven'),info=document.createElement('span');pager.append(prev,info,next);
+    const draw=()=>{box.innerHTML='';const n=list.length,pages=Math.max(1,Math.ceil(n/N));pg=Math.max(0,Math.min(pg,pages-1));
+      if(!n){const m=document.createElement('div');m.className='empty';m.textContent='Niets gevonden';box.appendChild(m)}
+      list.slice(pg*N,pg*N+N).forEach(o=>box.appendChild(mk(o)));
+      pager.classList.toggle('hide',n<=N);prev.disabled=pg<=0;next.disabled=pg>=pages-1;info.textContent=(pg*N+1)+'–'+Math.min(n,pg*N+N)+' van '+n};
+    q.addEventListener('input',()=>{list=search(q.value);pg=0;draw()});
+    b.appendChild(q);b.appendChild(pager);b.appendChild(box);draw()}
   else opts.forEach(o=>box.appendChild(mk(o)));
   b.appendChild(mk({label:'Annuleer',v:null,cls:'ghost'}));
   askCancel=()=>done(null);
