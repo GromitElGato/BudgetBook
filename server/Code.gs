@@ -8,7 +8,7 @@ const CATS = [
   ['Vaste kosten','Expense','#757575'],['Beleggen','Expense','#f57c00'],['Sparen','Saving','#2eb82e'],
   ['Rente','Income','#006400'],['Loon','Income','#e53935']
 ];
-const E_H = ['id','date','title','category','amount','seriesId','occ','type','created'];   // created = moment van aanmaken (ms sinds 1970): bepaalt de volgorde binnen een dag in de app
+const E_H = ['id','date','title','category','amount','seriesId','occ','type','created','link'];   // created = moment van aanmaken (ms sinds 1970): bepaalt de volgorde binnen een dag in de app
 const R_H = ['id','title','category','amount','start','freq','end','skip','type'];
 // type per transactie: Expense | Income | Saving. Een categorie is 'gewoon' (uitgave én inkomst) of 'Saving'.
 const kind_ = t => t === 'Saving' ? 'Saving' : 'General';
@@ -129,7 +129,7 @@ function locked_(f) { const l = LockService.getScriptLock(); l.waitLock(60000); 
 
 /* voegt de kolom 'type' toe aan Entries en Recurring (bestaande rijen krijgen het type van hun categorie); gebeurt automatisch, eenmalig */
 /* de controle hieronder hoeft maar één keer: daarna wordt onthouden dat alles klopt (setup() wist die markering weer) */
-const SCHEMA_V = '3';   // verhoog dit getal als er een kolom bijkomt: de controle loopt dan eenmalig opnieuw (v2 = kolom 'created', v3 = kolom 'archived' bij Categories)
+const SCHEMA_V = '4';   // verhoog dit getal als er een kolom bijkomt: de controle loopt dan eenmalig opnieuw (v2 = kolom 'created', v3 = kolom 'archived' bij Categories)
 function ensureSchema_() {
   const p = PropertiesService.getScriptProperties();
   if (p.getProperty('SCHEMA_OK') === SCHEMA_V) return;
@@ -143,6 +143,8 @@ function ensureSchemaRun_() {
   });
   const eSh = sheet_('Entries'), cc = E_H.indexOf('created') + 1;   // kolom 'created' (bestaande rijen blijven leeg = ouder dan alles met een tijd)
   if (eSh.getRange(1, cc).getValue() !== 'created') { eSh.getRange(1, cc).setValue('created'); eSh.getRange(1, cc, eSh.getMaxRows(), 1).setNumberFormat('0'); }
+  const lc = E_H.indexOf('link') + 1;   // kolom 'link' (v4): id van de uitgave waaraan een inkomst (terugbetaling) gekoppeld is
+  if (eSh.getRange(1, lc).getValue() !== 'link') eSh.getRange(1, lc).setValue('link');
   const cSh = sheet_('Categories');   // kolom 'archived' (D) bij Categories: 'ja' = gearchiveerd
   if (cSh.getMaxColumns() < 4) cSh.insertColumnsAfter(cSh.getMaxColumns(), 4 - cSh.getMaxColumns());
   if (cSh.getRange(1, 4).getValue() !== 'archived') cSh.getRange(1, 4).setValue('archived');
@@ -313,7 +315,7 @@ function saveEntry_(e, scope) {
   } else {
     const old = read_('Entries').find(x => x.id === e.id);
     if (!old) throw new Error('Transactie niet gevonden');
-    const base = { id: old.id, date: e.date, title: e.title, category: e.category, amount, seriesId: old.seriesId, occ: old.occ, type, created: old.created };   // bewerken behoudt de oorspronkelijke aanmaaktijd
+    const base = { id: old.id, date: e.date, title: e.title, category: e.category, amount, seriesId: old.seriesId, occ: old.occ, type, created: old.created, link: old.link || '' };   // bewerken behoudt de oorspronkelijke aanmaaktijd
     if (!old.seriesId) {                       // gewone transactie (evt. nu herhalend maken)
       if (freq) { base.seriesId = newSeries(e.date); base.occ = e.date; }
       save_('Entries', base);
@@ -328,6 +330,14 @@ function saveEntry_(e, scope) {
     }
   }
   generate_();
+}
+function linkEntry_(id, link) {   // koppel een inkomst aan een uitgave (link = id), of maak los (link = '')
+  link = String(link || '');
+  [id, link].forEach(x => { if (x && !ID_RE_.test(String(x))) throw new Error('Ongeldig id'); });
+  const all = read_('Entries'), e = all.find(x => x.id === id);
+  if (!e) throw new Error('Transactie niet gevonden');
+  if (link && !all.some(x => x.id === link)) throw new Error('Die uitgave bestaat niet meer');
+  e.link = link; save_('Entries', e);
 }
 function saveEntry(e, scope) { return locked_(() => { saveEntry_(e, scope); return snapshot_(); }); }
 
@@ -400,7 +410,7 @@ function deleteEntry_(id, scope) {
 }
 function deleteEntry(id, scope) { return locked_(() => { deleteEntry_(id, scope); return snapshot_(); }); }
 
-const OPS_ = { saveEntry: saveEntry_, deleteEntry: deleteEntry_, saveCategory: saveCategory_, deleteCategory: deleteCategory_, archiveCategory: archiveCategory_, reorderCategories: reorderCategories_ };
+const OPS_ = { saveEntry: saveEntry_, linkEntry: linkEntry_, deleteEntry: deleteEntry_, saveCategory: saveCategory_, deleteCategory: deleteCategory_, archiveCategory: archiveCategory_, reorderCategories: reorderCategories_ };
 
 // ruwe inhoud van alle tabbladen, voor de back-up
 function getBackup() {

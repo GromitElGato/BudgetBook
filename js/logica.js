@@ -69,7 +69,7 @@ function lSaveEntry(e,scope){
     else putEntry({id:e.newId,date:e.date,title:e.title,category:e.category,amount,type,seriesId:'',occ:'',created:e.created||Date.now()});
   }else{
     const old=D.entries.find(x=>x.id===e.id);if(!old)throw new Error('Transactie niet gevonden');
-    const base={id:old.id,date:e.date,title:e.title,category:e.category,amount,seriesId:old.seriesId||'',occ:old.occ||'',type,created:old.created};
+    const base={id:old.id,date:e.date,title:e.title,category:e.category,amount,seriesId:old.seriesId||'',occ:old.occ||'',type,created:old.created};if(old.link)base.link=old.link;
     if(!old.seriesId){if(freq){base.seriesId=newSeries(e.date);base.occ=e.date}putEntry(base)}
     else if(scope==='one')putEntry(base);
     else{
@@ -102,3 +102,23 @@ function lDeleteCategory(name,moveTo){
   if(name===inv())throw new Error('De beleggingscategorie kan niet verwijderd worden');
   if(moveTo)recatL(name,moveTo);
   D.categories=D.categories.filter(x=>x.name!==name)}
+
+/* Koppelen: een inkomst (bv. een terugbetaling van CM of IKEA) kan aan één uitgave gekoppeld worden (e.link = id van die uitgave).
+   In de statistieken telt zo'n terugbetaling niet als inkomst maar verlaagt ze die uitgave, hoogstens tot 0 (een overschot blijft inkomst).
+   De lijst met transacties blijft ongewijzigd; het saldo ook. */
+function eff(l){
+  const byId=new Map(D.entries.map(e=>[e.id,e])),cov=new Map(),left=new Map();
+  D.entries.filter(e=>e.link&&sgn(e)>0).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0).forEach(i=>{
+    const x=byId.get(i.link);if(!x||sgn(x)>=0||isBel(x))return;
+    const c=Math.min(roundAmt(x.amount-(cov.get(x.id)||0)),i.amount);if(c<=0)return;
+    cov.set(x.id,roundAmt((cov.get(x.id)||0)+c));left.set(i.id,roundAmt(i.amount-c))});
+  return l.map(e=>cov.has(e.id)?Object.assign({},e,{amount:roundAmt(e.amount-cov.get(e.id))}):left.has(e.id)?Object.assign({},e,{amount:left.get(e.id)}):e).filter(e=>e.amount>0)}
+function linkSet(){/* ids van transacties die in een geldige koppeling zitten */
+  const s=new Set(),byId=new Map(D.entries.map(e=>[e.id,e]));
+  D.entries.forEach(i=>{const x=i.link&&byId.get(i.link);if(x&&sgn(i)>0&&sgn(x)<0&&!isBel(x)){s.add(i.id);s.add(x.id)}});return s}
+function lLinkEntry(id,link){
+  const e=D.entries.find(x=>x.id===id);if(!e)throw new Error('Transactie niet gevonden');
+  link=String(link||'');
+  if(link){const t=D.entries.find(x=>x.id===link);if(!t)throw new Error('Die uitgave bestaat niet meer');
+    if(sgn(e)<=0||sgn(t)>=0||isBel(t))throw new Error('Koppel een inkomst aan een uitgave');e.link=link}
+  else delete e.link}

@@ -8,7 +8,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 function laadServer(props = {}) {
-  const opslag = Object.assign({ SCHEMA_OK: '3' }, props);
+  const opslag = Object.assign({ SCHEMA_OK: '4' }, props);
   const ctx = {
     PropertiesService: { getScriptProperties: () => ({
       getProperty: k => (k in opslag ? opslag[k] : null), setProperty: (k, v) => { opslag[k] = String(v); }, deleteProperty: k => { delete opslag[k]; } }) },
@@ -94,4 +94,10 @@ describe('inloggen', () => {
     assert.notEqual(s.ctx.__h, true);
     assert.equal(s.opslag.FAILS, '1');
   });
+});
+
+test('server: linkEntry is een bekende bewerking en Entries heeft een kolom link', () => {
+  const s = laadServer();
+  assert.equal(s.run("typeof OPS_.linkEntry"), 'function');
+  assert.equal(s.run("E_H[E_H.length - 1]"), 'link');
 });

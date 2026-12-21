@@ -43,7 +43,8 @@ async function selDel(){
   const ok=await ask(`${list.length} ${list.length===1?'transactie':'transacties'} definitief verwijderen?${rec?' Bij herhalende transacties verdwijnt enkel de gekozen keer.':''}`,[{label:'Ja, verwijder',v:1,cls:'dng'}]);
   if(!ok)return;
   actMany(list.map(e=>['deleteEntry',[e.id,'one']]),selStop)}
-const item=(e,sd)=>`<div class="item${selMode&&sel.has(e.id)?' sel':''}" data-id="${esc(e.id)}">${dot(e.category)}<div class="t"><b>${esc(e.title)}${e.seriesId?' <span class="rep">↻</span>':''}</b><span>${sd?esc(fmt(e.date))+' · ':''}${esc(e.category)}</span></div><div class="val ${vc(e)}">${typ(e)==='Income'?'+':typ(e)==='Saving'?'':'−'}${eur(e.amount)}</div></div>`;
+let LKS=new Set();/* transacties in een koppeling */
+const item=(e,sd)=>`<div class="item${selMode&&sel.has(e.id)?' sel':''}" data-id="${esc(e.id)}">${dot(e.category)}<div class="t"><b>${esc(e.title)}${e.seriesId?' <span class="rep">↻</span>':''}${LKS.has(e.id)?' <span class="rep">⇄</span>':''}</b><span>${sd?esc(fmt(e.date))+' · ':''}${esc(e.category)}</span></div><div class="val ${vc(e)}">${typ(e)==='Income'?'+':typ(e)==='Saving'?'':'−'}${eur(e.amount)}</div></div>`;
 
 /* tik op een transactie (geen inline onclick met data uit de sheet) */
 let lpT=null,heldItem=false,lpX=0,lpY=0;/* lang indrukken op een transactie start het selecteren */
@@ -99,7 +100,7 @@ function byNew(list){const ix=new Map(D.entries.map((e,i)=>[e,i])),c=e=>Number(e
 function render(){
   fixD(D);
   const k=key(cur),month=byNew(D.entries.filter(e=>e.date.startsWith(k)));
-  const rep=view==='report',per=rep?D.entries.filter(e=>e.date.startsWith(ry+'-')):month;/* bovenaan: maand, of jaar bij het rapport */
+  const rep=view==='report',per=eff(rep?D.entries.filter(e=>e.date.startsWith(ry+'-')):month);LKS=linkSet();/* bovenaan: maand, of jaar bij het rapport */
   const tot=f=>roundAmt(per.filter(f).reduce((s,e)=>s+e.amount,0)),inc=tot(e=>sgn(e)>0),bel=tot(isBel),exp=tot(isExp),sv=tot(e=>typ(e)==='Saving');
   $('mn').textContent=rep?ry:MN[cur.getMonth()]+' '+cur.getFullYear();$('nx').disabled=atNow();$('pv').disabled=atFirst();
   $('inc').textContent=num(inc);$('exp').textContent=num(exp);$('bel').textContent=num(bel);$('sv').textContent=num(sv);fitAmts();/* zonder €-teken: zo blijven de cijfers groter */
@@ -127,10 +128,10 @@ function donut(r){
   if(!r.tot)return'<div class="empty">Geen gegevens</div>';
   let a=0;const g=r.cs.map(c=>{const s=a;a+=r.m[c.name]/r.tot*100;return`${c.color} ${s}% ${a}%`}).join(',');
   return`<div class="donut"><div class="ring" style="background:conic-gradient(${g})"><i>${eur(r.tot).replace(',00','')}</i></div>
-  <div class="leg">${r.cs.slice(0,5).map(c=>`<div><em style="background:${c.color}"></em>${esc(c.name)}<b>${Math.round(r.m[c.name]/r.tot*100)}%</b></div>`).join('')}</div></div>`
+  <div class="leg">${r.cs.map(c=>{const p=r.m[c.name]/r.tot*100;return`<div><em style="background:${c.color}"></em>${esc(c.name)}<b>${p<1?'<1':Math.round(p)}%</b></div>`}).join('')}</div></div>`
 }
 function cats(month){
-  const b=rows(month.filter(isBel),'Expense','bel'),e=rows(month.filter(isExp),'Expense','exp'),i=rows(month.filter(x=>sgn(x)>0),'Income','inc'),s=rows(month.filter(x=>typ(x)==='Saving'),'Saving','sav');
+  month=eff(month);const b=rows(month.filter(isBel),'Expense','bel'),e=rows(month.filter(isExp),'Expense','exp'),i=rows(month.filter(x=>sgn(x)>0),'Income','inc'),s=rows(month.filter(x=>typ(x)==='Saving'),'Saving','sav');
   $('v-cats').innerHTML=`<div class="card"><h3>Uitgaven</h3>${donut(e)}</div><div class="card"><h3>Per categorie</h3>${e.html||'<div class="empty">—</div>'}</div>
   ${b.tot?`<div class="card"><h3>Beleggingen</h3>${b.html}</div>`:''}${s.tot?`<div class="card"><h3>Spaargeld</h3>${s.html}</div>`:''}${i.tot?`<div class="card"><h3>Inkomsten</h3>${i.html}</div>`:''}`;
 }
@@ -145,7 +146,7 @@ function closeTop(){view==='drill'?closeDrill():view==='settings'?closeSettings(
 function openSettings(){if(view==='settings')return;selReset();lastView=view;view='settings';window.scrollTo(0,0);show()}
 function closeSettings(){view=lastView==='settings'||lastView==='search'||lastView==='drill'?'entries':lastView;show()}
 function drillView(){
-  const l=byNew(D.entries.filter(e=>e.date.startsWith(key(cur))&&e.category===DR.name&&kindOf(e)===DR.kind)),tot=l.reduce((s,e)=>s+e.amount,0);
+  const l=byNew(D.entries.filter(e=>e.date.startsWith(key(cur))&&e.category===DR.name&&kindOf(e)===DR.kind)),tot=eff(D.entries.filter(e=>e.date.startsWith(key(cur)))).filter(e=>e.category===DR.name&&kindOf(e)===DR.kind).reduce((s,e)=>s+e.amount,0);
   $('v-drill').innerHTML=`<div class="day">${l.length} ${l.length===1?'transactie':'transacties'} · totaal ${eur(tot)}</div>`+l.map(e=>item(e,true)).join('')+(l.length?'':'<div class="empty">Geen transacties</div>')}
 $('v-cats').addEventListener('click',e=>{const r=e.target.closest('.crow[data-cat]');if(r)drill(r.dataset.cat,r.dataset.kind)});
 function manage(){
@@ -231,12 +232,17 @@ async function delCat(){
     to=await ask(`Naar welke categorie moeten de bestaande transacties van “${c.name}” worden overgezet?`,alt.map(x=>({label:x.name,v:x.name})));
     if(!to)return}
   act('deleteCategory',[c.name,to],()=>{S.cats.delete(c.name);closeCat()})}
+const THEMES=['#5b5bf0','#2563eb','#0d9488','#16a34a','#ea580c','#e11d48','#db2777','#475569'];/* paars (standaard), blauw, groenblauw, groen, oranje, rood, roze, leisteen; of kies zelf een kleur */
+function setTheme(c){c?THEME.apply(c,true):THEME.reset();settings()}
+document.addEventListener('input',e=>{if(e.target.id==='themeInp')THEME.apply(e.target.value,true)});
+document.addEventListener('change',e=>{if(e.target.id==='themeInp')settings()});
 function settings(){
   $('v-settings').innerHTML=`<div class="card"><h3>Categorieën beheren</h3>${manage()}<button class="more" data-click="openCat">+ Nieuwe categorie</button></div>
+   <div class="card"><h3>Kleur van de app</h3><div class="themes">${THEMES.map(c=>`<button type="button" class="${c===(THEME.get()||THEME.DEF)?'on':''}" style="background:${c}" data-click="setTheme" data-a="${c}" aria-label="${c}"></button>`).join('')}<label class="own">Eigen<input type="color" id="themeInp" value="${THEME.get()||THEME.DEF}"></label></div><button class="link" data-click="setTheme" data-a="">Terug naar standaard paars</button></div>
    <div class="sbtns"><button class="dlbtn sbtn" id="bkbtn" data-click="backup">Back-up downloaden</button><button class="dlbtn sbtn" data-click="logout">Uitloggen</button></div>`;
 }
 function report(){
-  const y=ry,yr=D.entries.filter(e=>e.date.startsWith(y+'-')),mi=Array(12).fill(0),me=Array(12).fill(0),ms=Array(12).fill(0),mb=Array(12).fill(0);
+  const y=ry,yr=eff(D.entries.filter(e=>e.date.startsWith(y+'-'))),mi=Array(12).fill(0),me=Array(12).fill(0),ms=Array(12).fill(0),mb=Array(12).fill(0);
   yr.forEach(e=>{const t=typ(e);if(svc(e)&&t!=='Saving')return;(t==='Income'?mi:t==='Saving'?ms:isBel(e)?mb:me)[+e.date.slice(5,7)-1]+=e.amount});
   const sum=a=>a.reduce((x,z)=>x+z,0),mx=Math.max(1,...mi,...me,...mb,...ms),ti=sum(mi),te=sum(me),ts=sum(ms),tb=sum(mb),ex=rows(yr.filter(isExp),'Expense');
   const line=(l,v,c,kl)=>`<div class="item" style="box-shadow:none;padding:6px 0;margin:0;background:none;cursor:default"><div class="t"><span>${l}</span></div><div class="val ${c}"${kl?` style="color:${kl}"`:''}>${v}</div></div>`;
@@ -369,21 +375,34 @@ const VI={
   cat:`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h.01M7 17.5h.01"/></svg>`,
   date:`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>`,
   rep:`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 014-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg>`};
+VI.lnk=`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h12l-3-3M17 17H5l3 3"/></svg>`;
 const FREQ={weekly:'Herhaalt wekelijks',monthly:'Herhaalt maandelijks',yearly:'Herhaalt jaarlijks'};
 function viewEntry(id){
   const e=D.entries.find(x=>x.id===id);if(!e)return;viewId=id;
   const t=typ(e),sg=t==='Income'?'+':t==='Saving'?'':'−',[y,m,d]=e.date.split('-'),sr=e.seriesId?D.series.find(x=>x.id===e.seriesId):null;
   const wd=new Date(+y,+m-1,+d).toLocaleDateString('nl-BE',{weekday:'long'});
+  const tg=e.link&&D.entries.find(x=>x.id===e.link),back=D.entries.filter(x=>x.link===e.id&&sgn(x)>0);let lk='',lb='';
+  if(sgn(e)>0&&tg&&sgn(tg)<0){lk=`<div>${VI.lnk}<span>Terugbetaling voor ${esc(tg.title)} (−${eur(tg.amount)})</span></div>`;lb='<button type="button" class="link" data-click="vUnlink">Ontkoppelen</button>'}
+  else if(sgn(e)>0)lb='<button type="button" class="link" data-click="vLink">Koppelen aan een uitgave</button>';
+  else if(sgn(e)<0&&!isBel(e)&&back.length){const r=roundAmt(back.reduce((s,x)=>s+x.amount,0));lk=`<div>${VI.lnk}<span>Terugbetaald: +${eur(r)} · netto −${eur(Math.max(0,roundAmt(e.amount-r)))}</span></div>`}
   $('vbody').innerHTML=`<div class="vtitle">${esc(e.title)}</div><div class="vrows">
   <div class="${vc(e)}">${VI.amt}<span>${sg}${eur(e.amount)}</span><em>${soort(e)}</em></div>
   <div>${VI.cat}<span class="cd" style="background:${cat(e.category).color}"></span><span style="margin-left:-6px">${esc(e.category)}</span></div>
   <div>${VI.date}<span>${wd} ${+d} ${MN[+m-1]} ${esc(y)}</span></div>
-  ${e.seriesId?`<div>${VI.rep}<span>${(sr&&FREQ[sr.freq])||'Herhalend'}</span></div>`:''}</div>`;
+  ${e.seriesId?`<div>${VI.rep}<span>${(sr&&FREQ[sr.freq])||'Herhalend'}</span></div>`:''}${lk}</div>${lb}`;
   document.body.classList.add('viewing')}
 function closeView(){document.body.classList.remove('viewing')}
 function vEdit(){const id=viewId;closeView();openForm(id)}
 function vClone(){const id=viewId;closeView();openForm(id,true)}
 function vDel(){del(viewId)}
+/* koppelen: kies de uitgave die (deels) terugbetaald wordt; zelfde titel eerst, dan de dichtstbijzijnde datum ervoor */
+function vLink(){
+  const e=D.entries.find(x=>x.id===viewId);if(!e||sgn(e)<=0)return;
+  const nt=norm(e.title),sc=x=>{const t=norm(x.title);return(t&&nt&&(t.includes(nt)||nt.includes(t))?0:1e6)+Math.abs(Date.parse(x.date)-Date.parse(e.date))/864e5+(x.date>e.date?400:0)};
+  const c=D.entries.filter(x=>sgn(x)<0&&!isBel(x)&&x.id!==e.id).sort((a,b)=>sc(a)-sc(b)).slice(0,6);
+  if(!c.length){alert('Er is geen uitgave om aan te koppelen');return}
+  ask('Welke uitgave wordt terugbetaald?',c.map(x=>({label:x.title+' · '+fmt(x.date)+' · −'+eur(x.amount),v:x.id}))).then(id=>{if(id)act('linkEntry',[viewId,id],()=>viewEntry(viewId))})}
+function vUnlink(){act('linkEntry',[viewId,''],()=>viewEntry(viewId))}
 let askCancel=null;/* sluit de openstaande vraag als 'annuleer' (gebruikt door de 'vorige'-knop van de telefoon) */
 function ask(title,opts){return new Promise(res=>{
   const f=document.activeElement;if(kbTextEl(f))f.blur();/* anders staat de vraag achter het toetsenbord */
@@ -493,7 +512,7 @@ function exportAll(k,b){
 
 /* ---------- lokaal werken + handmatig synchroniseren ---------- */
 const uid=()=>(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);
-const LOCAL={saveEntry:lSaveEntry,deleteEntry:lDeleteEntry,saveCategory:lSaveCategory,deleteCategory:lDeleteCategory,archiveCategory:lArchiveCategory,reorderCategories:applyOrder};
+const LOCAL={saveEntry:lSaveEntry,linkEntry:lLinkEntry,deleteEntry:lDeleteEntry,saveCategory:lSaveCategory,deleteCategory:lDeleteCategory,archiveCategory:lArchiveCategory,reorderCategories:applyOrder};
 /* niet-gesynchroniseerde wijzigingen blijven bewaard op het toestel, ook als je de app sluit */
 const OPK='budget_ops';
 function loadOps(){try{const a=JSON.parse(localStorage.getItem(OPK)||'[]');return Array.isArray(a)?a.filter(o=>o&&typeof o.fn==='string'&&Array.isArray(o.args)):[]}catch(e){return[]}}
@@ -670,7 +689,7 @@ new MutationObserver(navSync).observe($('catlist2'),{attributes:true,attributeFi
 
 /* ===== gebeurtenissen: geen inline handlers meer (zo kan de CSP 'unsafe-inline' weigeren) =====
    Knoppen dragen data-click="naam" en eventueel data-a="argument". Alleen functies in deze lijst kunnen zo worden aangeroepen. */
-const ACT={toggleFilters,showRep,backup,toggleSplit,closeForm,closeCat,vEdit,vDel,vClone,toggleSearch,openSettings,toggleCdd,toggleCdd2,tab,sync:()=>sync(),setType,selStop,selDel,selCat,selAll,saveCat,save,resetSearch,openForm:()=>openForm(),mv,
+const ACT={toggleFilters,showRep,backup,toggleSplit,closeForm,closeCat,setTheme,vEdit,vDel,vLink,vUnlink,vClone,toggleSearch,openSettings,toggleCdd,toggleCdd2,tab,sync:()=>sync(),setType,selStop,selDel,selCat,selAll,saveCat,save,resetSearch,openForm:()=>openForm(),mv,
   exportSearch,exportAll,delCat,closeView,closeTop,archCat,openCat,pickColor,logout,togS,moreRes,pickTitle,pickSearch,pickCat,pickCat2};
 document.addEventListener('click',e=>{
   const el=e.target.closest&&e.target.closest('[data-click]');if(!el)return;

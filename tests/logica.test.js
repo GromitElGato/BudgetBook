@@ -12,7 +12,7 @@ const vm = require('node:vm');
 const BRON = fs.readFileSync(path.join(__dirname, '..', 'js', 'logica.js'), 'utf8');
 const NAMEN = ['esc', 'norm', 'fmt', 'cat', 'inv', 'svc', 'sgn', 'isBel', 'isExp', 'soort', 'kind', 'forType', 'key', 'todayStr',
   'typ', 'vc', 'sums', 'kindOf', 'isSavCat', 'parseAmt', 'roundAmt', 'validAmt', 'validDate', 'totals', 'prevDay', 'eomStr', 'occN', 'genLocal', 'recatL', 'retypeL',
-  'lSaveEntry', 'lDeleteEntry', 'lSaveCategory', 'lArchiveCategory', 'lDeleteCategory'];
+  'eff', 'linkSet', 'lLinkEntry', 'lSaveEntry', 'lDeleteEntry', 'lSaveCategory', 'lArchiveCategory', 'lDeleteCategory'];
 
 const categorieen = () => [
   { name: 'Eten', type: 'General', color: '#12b5ff' },
@@ -479,5 +479,35 @@ describe('kleine hulpfuncties', () => {
     assert.throws(() => L2.lSaveEntry(e({ type: 'Foute' }), 'one'), /soort/);
     assert.throws(() => L2.lSaveEntry(e({ newId: 'a b' }), 'one'), /id/);
     assert.throws(() => L2.lSaveCategory({ name: 'x'.repeat(31) }), /te lang/);
+  });
+});
+
+describe('koppelen van een terugbetaling aan een uitgave', () => {
+  const u = (id, bedrag, datum = '2024-03-01') => ({ id, date: datum, title: 'IKEA', category: 'Huishouden', amount: bedrag, type: 'Expense' });
+  const i = (id, bedrag, link, datum = '2024-04-02') => ({ id, date: datum, title: 'IKEA', category: 'Loon', amount: bedrag, type: 'Income', link });
+
+  test('een deel terugbetaald: de uitgave wordt lager, de inkomst verdwijnt uit de statistieken', () => {
+    const L = laad('2024-04-10', { entries: [u('u1', 100), i('i1', 30, 'u1')] });
+    assert.deepEqual(plat(L.eff(L.D.entries).map(e => [e.id, e.amount])), [['u1', 70]]);
+  });
+  test('meer terugbetaald dan de uitgave: het overschot blijft inkomst', () => {
+    const L = laad('2024-04-10', { entries: [u('u1', 100), i('i1', 130, 'u1')] });
+    assert.deepEqual(plat(L.eff(L.D.entries).map(e => [e.id, e.amount])), [['i1', 30]]);
+  });
+  test('twee terugbetalingen voor dezelfde uitgave tellen samen; zonder koppeling verandert niets', () => {
+    const L = laad('2024-04-10', { entries: [u('u1', 100), i('i1', 30, 'u1'), i('i2', 20, 'u1', '2024-04-05'), i('i3', 5, '')] });
+    assert.deepEqual(plat(L.eff(L.D.entries).map(e => [e.id, e.amount])), [['u1', 50], ['i3', 5]]);
+  });
+  test('koppeling naar een verwijderde uitgave wordt genegeerd; lLinkEntry controleert de soorten', () => {
+    const L = laad('2024-04-10', { entries: [u('u1', 100), i('i1', 30, 'weg')] });
+    assert.equal(L.eff(L.D.entries).length, 2);
+    assert.throws(() => L.lLinkEntry('u1', 'i1'), /inkomst aan een uitgave/);
+    L.lLinkEntry('i1', 'u1'); assert.equal(L.D.entries[1].link, 'u1');
+    L.lLinkEntry('i1', ''); assert.equal(L.D.entries[1].link, undefined);
+  });
+  test('een transactie bewerken behoudt de koppeling', () => {
+    const L = laad('2024-04-10', { entries: [u('u1', 100), i('i1', 30, 'u1')] });
+    L.lSaveEntry({ id: 'i1', date: '2024-04-02', title: 'IKEA retour', category: 'Loon', amount: 30, type: 'Income', repeat: 'none' }, 'one');
+    assert.equal(L.D.entries.find(e => e.id === 'i1').link, 'u1');
   });
 });

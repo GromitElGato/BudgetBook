@@ -304,3 +304,20 @@ test('formulier: hangt bovenaan en de knoppen staan in het formulier zelf', { sk
   assert.equal(await p.locator('.sbody .sfoot .save').count(), 1);
   await p.ctx.close();
 });
+
+test('thema: eigen kleur wordt toegepast, blijft na herladen en blijft leesbaar bij een zeer lichte kleur', { skip: SKIP }, async () => {
+  const p = await open();
+  const acc = () => p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--acc').trim());
+  await p.evaluate(() => THEME.apply('#ffee00', true));
+  const h = await acc();
+  assert.notEqual(h, '#5b5bf0');
+  const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); };
+  const [r, g, b] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  assert.ok(1.05 / (.2126 * f(r) + .7152 * f(g) + .0722 * f(b) + .05) >= 4.4, 'witte letters blijven leesbaar op de themakleur');
+  await p.reload(); await p.waitForSelector('.tabs');
+  assert.equal(await acc(), h, 'de keuze blijft na herladen');
+  await p.evaluate(() => THEME.reset());
+  assert.equal(await acc(), '#5b5bf0');
+  assert.deepEqual(p.fouten, []);
+  await p.ctx.close();
+});
