@@ -1,4 +1,4 @@
-:root{--bg:#f4f5f9;--card:#fff;--fg:#14161f;--mut:#7a8094;--line:#e8eaf1;--acc:#4a47cc;--acc2:#6b4bcd;--neg:#f0506e;--pos:#16b57a;--sh:0 1px 2px #1c20330a,0 8px 24px #1c20330d}
+:root{--bg:#f4f5f9;--card:#fff;--fg:#14161f;--mut:#7a8094;--line:#e8eaf1;--acc:#71717a;--acc2:#8a8a93;--neg:#f0506e;--pos:#16b57a;--sh:0 1px 2px #1c20330a,0 8px 24px #1c20330d}
 @media(prefers-color-scheme:dark){:root{--bg:#0e1017;--card:#171a24;--fg:#f2f3f8;--mut:#8a90a6;--line:#242836;--sh:none}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 -apple-system,"Inter","Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) 0 180px}
@@ -267,10 +267,10 @@ body{padding-top:0}
 .hero .mnav button#pv svg,.hero .mnav button#nx svg{height:calc(var(--mf) * .60);width:calc(var(--mf) * .36);transform:translateY(calc(var(--mf) * .03))}
 
 /* ===== ronde 18: naadloze balken, donkerdere vakjes, suggesties, echte downloadknoppen ===== */
-/* het paarse blok is één effen themakleur (#4a47cc), gelijk aan de statusbalk en de onderbalk */
+/* het blok bovenaan is één effen themakleur (grijs #71717a), gelijk aan de statusbalk en de onderbalk */
 .hero{background:var(--acc)}
 /* kleine vakjes: veel donkerder paars voor betere leesbaarheid */
-.hero .two div{background:#1a1552}
+.hero .two div{background:#18181b}
 .hero .two small{opacity:1;color:#fff}
 /* suggesties onder titel- en zoekveld */
 .sug{margin:-2px 0 10px;background:var(--card);border:1px solid var(--navbd);border-radius:12px;overflow:hidden}
@@ -288,8 +288,8 @@ body{padding-top:0}
 
 /* ===== ronde 19: onderbalk in hetzelfde paars als de systeembalken; gekozen knop wit ===== */
 .tabs{background:var(--acc);border-top:0}
-.tabs button{background:#1a1552;color:#fff}
-.tabs button.on{background:var(--tint,#dcd9ff);color:var(--tintfg,#2f2a9c);box-shadow:0 2px 8px rgba(28,10,92,.35)}
+.tabs button{background:#18181b;color:#fff}
+.tabs button.on{background:var(--tint,#f4f4f5);color:var(--tintfg,#27272a);box-shadow:0 2px 8px rgba(0,0,0,.35)}
 
 /* meerdere transacties selecteren */
 .item{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -297,12 +297,12 @@ body{padding-top:0}
 .selmode .item::before{content:'';flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--mut);box-sizing:border-box;color:#fff;font-size:14px;font-weight:800;line-height:18px;text-align:center}
 .selmode .item.sel::before{content:'✓';background:var(--acc);border-color:var(--acc)}
 .item.sel{box-shadow:0 0 0 2px var(--acc)}
-#v-entries .item.sel,#sres .item.sel{border-color:var(--acc);background:var(--sel-l,#ecebff)}
-@media(prefers-color-scheme:dark){#v-entries .item.sel,#sres .item.sel{background:var(--sel-d,#2f3566)}}
+#v-entries .item.sel,#sres .item.sel{border-color:var(--acc);background:var(--sel-l,#ececef)}
+@media(prefers-color-scheme:dark){#v-entries .item.sel,#sres .item.sel{background:var(--sel-d,#34343c)}}
 #selbar{display:none;position:fixed;left:0;right:0;bottom:0;align-items:center;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--acc);color:#fff;z-index:8}
 .selmode #selbar{display:flex}
 #selbar button{border:0;border-radius:10px;padding:10px 14px;font-weight:700;font-size:15px;background:rgba(28,10,92,.38);color:#fff}
-#selbar button.go{background:var(--tint,#dcd9ff);color:var(--tintfg,#2f2a9c)}
+#selbar button.go{background:var(--tint,#f4f4f5);color:var(--tintfg,#27272a)}
 #selbar .x{padding:10px 12px}#selcnt{flex:1;font-weight:700}
 #selbar button{white-space:nowrap;padding:10px 11px;font-size:14px}
 #selbar .x{padding:10px 12px}
@@ -321,8 +321,8 @@ body{padding-top:0}
 
 /* ===== ronde 20: beter leesbare groen/rood/paars als tekst; subtielere regel onder de titel ===== */
 /* --pos/--neg/--acct zijn tekstkleuren (donkerder in licht, lichter in donker); --posbg/--negbg zijn vlakken waarop witte letters/icoon staan */
-:root{--pos:#087a4b;--neg:#c8203f;--acct:var(--acct-l,#3c39b8);--sub:#757b8f;--posbg:#087a4b;--negbg:#c8203f}
-@media(prefers-color-scheme:dark){:root{--pos:#1fc487;--neg:#ff6b86;--acct:var(--acct-d,#9b9bff);--sub:#8990a8}}
+:root{--pos:#087a4b;--neg:#c8203f;--acct:var(--acct-l,#52525b);--sub:#757b8f;--posbg:#087a4b;--negbg:#c8203f}
+@media(prefers-color-scheme:dark){:root{--pos:#1fc487;--neg:#ff6b86;--acct:var(--acct-d,#b4b4bd);--sub:#8990a8}}
 .sav{color:var(--acct)}
 .rep{color:var(--acct)!important}
 .more,.link{color:var(--acct)}
@@ -461,14 +461,14 @@ input,textarea{scroll-margin-bottom:20px}
 #sheet{--card:#171b28;--bg:#2b3148;--fg:#fff;--mut:#c9cee0;--sub:#b3bad2;border:1px solid #737ea6;border-top:0}
 #sheet .grp,#sheet .amtw{background:var(--bg);border:1px solid #737ea6}
 #sheet .amtw{border-radius:16px}
-#sheet .amtw:focus-within,#sheet .grp:focus-within{border-color:var(--acct-d,#a5a7ff)}
+#sheet .amtw:focus-within,#sheet .grp:focus-within{border-color:var(--acct-d,#b4b4bd)}
 #sheet .grp>*+*{border-top-color:#59628a}
-#sheet .frow:focus-within{background:var(--hl,#3b4270)}
+#sheet .frow:focus-within{background:var(--hl,#3a3a42)}
 #sheet .amtw #amt::placeholder{color:#8f97b5}
 #sheet .seg button:not(.on){background:#414963;color:#fff}
 #sheet .links>button,#sheet .sbox button.link,#sheet .sfoot .btns .cancel{background:#343b54;border:1px solid #8a94bc;color:#fff}
 #sheet .links>button,#sheet .sbox button.link{border-radius:99px;padding:7px 10px}
-#sheet .sfoot .btns .save{border:1px solid var(--acct-d,#b4b6ff)}
+#sheet .sfoot .btns .save{border:1px solid var(--acct-d,#b4b4bd)}
 }
 
 /* opstarten: de pijlen verschijnen pas samen met de maandnaam, anders zie je de rechterpijl opschuiven */
@@ -489,3 +489,6 @@ input,textarea{scroll-margin-bottom:20px}
 #ask .askpg span{flex:1;text-align:center;font-weight:700;color:var(--mut);font-size:15px}
 #ask .askpg button{width:56px;flex:none;margin:0;padding:10px 0;font-size:24px;line-height:1}
 #ask .askpg button:disabled{opacity:.3}
+
+/* ===== onderbalk: dezelfde tussenruimte (8px) en dezelfde randen (14px) als de vier vakjes bovenaan ===== */
+.tabs{gap:8px;padding-left:14px;padding-right:14px}
