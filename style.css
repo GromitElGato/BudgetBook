@@ -266,12 +266,12 @@ body{padding-top:0}
 /* ===== ronde 17: pijltjes lager (0,60 x letter) en op de hoogte van het midden van de hoofdletters ===== */
 .hero .mnav button#pv svg,.hero .mnav button#nx svg{height:calc(var(--mf) * .60);width:calc(var(--mf) * .36);transform:translateY(calc(var(--mf) * .03))}
 
-/* ===== ronde 18: naadloze balken, donkerdere vakjes, suggesties, echte downloadknoppen ===== */
+/* ===== ronde 18: naadloze balken, lichte vakjes, suggesties, echte downloadknoppen ===== */
 /* het blok bovenaan is één effen themakleur (grijs #71717a), gelijk aan de statusbalk en de onderbalk */
 .hero{background:var(--acc)}
-/* kleine vakjes: veel donkerder paars voor betere leesbaarheid */
-.hero .two div{background:#18181b}
-.hero .two small{opacity:1;color:#fff}
+/* kleine vakjes: lichtgrijs met donkere tekst, goed zichtbaar op de grijze achtergrond */
+.hero .two div{background:#e4e4e7;color:#18181b}
+.hero .two small{opacity:1;color:#3f3f46}
 /* suggesties onder titel- en zoekveld */
 .sug{margin:-2px 0 10px;background:var(--card);border:1px solid var(--navbd);border-radius:12px;overflow:hidden}
 .sug button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;color:var(--fg);padding:11px 14px;font-size:18px;font-weight:500}
@@ -286,10 +286,11 @@ body{padding-top:0}
 .dlbtn.dlbusy{filter:brightness(.8)}
 .two2:has(.dlbusy) .dlbtn{pointer-events:none}   /* tijdens een download kun je geen tweede starten, maar enkel de ingedrukte knop wordt donker */
 
-/* ===== ronde 19: onderbalk in hetzelfde paars als de systeembalken; gekozen knop wit ===== */
+/* ===== ronde 19: onderbalk in hetzelfde paars als de systeembalken; lichte knoppen, gekozen knop wit ===== */
 .tabs{background:var(--acc);border-top:0}
-.tabs button{background:#18181b;color:#fff}
-.tabs button.on{background:var(--tint,#f4f4f5);color:var(--tintfg,#27272a);box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.tabs button{background:#e4e4e7;color:#18181b}
+/* de gekozen knop is wit met een donkere rand, zodat ze opvalt tussen de lichtgrijze */
+.tabs button.on{background:#fff;color:#18181b;box-shadow:inset 0 0 0 3px #18181b}
 
 /* meerdere transacties selecteren */
 .item{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -355,16 +356,15 @@ body{padding-top:0}
 input[type=date].f{min-width:0;max-width:100%;display:block}
 
 
-/* ===== ronde 22: onderbalk met grafiekicoontjes en tandwiel; rustiger transactieformulier ===== */
-/* onderbalk: Maand en Jaar krijgen een klein staafdiagram (drie balkjes, middelste het hoogst); het tandwiel staat uiterst rechts */
+/* ===== ronde 22: onderbalk met tandwiel; rustiger transactieformulier ===== */
+/* onderbalk: het tandwiel staat uiterst rechts */
 .tabs button{display:flex;align-items:center;justify-content:center;gap:6px}
-.tabs .gi{flex:none;width:18px;height:18px}
 .tabs button{height:46px;padding-top:0;padding-bottom:0}
 #b-entries{flex:0 0 auto;padding-left:10px;padding-right:10px}
 #b-cats,#b-report{flex:1 1 0;padding-left:2px;padding-right:2px}   /* Maand en Jaar even breed */
 .tabs .tgear{flex:0 0 46px;width:46px;padding:0;margin-left:0}   /* vierkant: even breed als hoog */
 .tabs .tgear svg{width:24px;height:24px}
-@media(max-width:359px){.tabs{padding-left:6px;padding-right:6px}.tabs button{gap:4px}.tabs .gi{width:15px;height:15px}.tabs .tgear svg{width:21px;height:21px}}
+@media(max-width:359px){.tabs{padding-left:6px;padding-right:6px}.tabs button{gap:4px}.tabs .tgear svg{width:21px;height:21px}}
 
 /* formulier: kop vast (grepel), inhoud scrolt, Opslaan blijft altijd in beeld */
 /* het transactieformulier hangt bovenaan het scherm en blijft daar staan, met of zonder toetsenbord */
