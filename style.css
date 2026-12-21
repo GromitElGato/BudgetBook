@@ -270,7 +270,7 @@ body{padding-top:0}
 /* het paarse blok is één effen themakleur (#4a47cc), gelijk aan de statusbalk en de onderbalk */
 .hero{background:var(--acc)}
 /* kleine vakjes: veel donkerder paars voor betere leesbaarheid */
-.hero .two div{background:rgba(28,10,92,.6)}
+.hero .two div{background:#1a1552}
 .hero .two small{opacity:1;color:#fff}
 /* suggesties onder titel- en zoekveld */
 .sug{margin:-2px 0 10px;background:var(--card);border:1px solid var(--navbd);border-radius:12px;overflow:hidden}
@@ -288,7 +288,7 @@ body{padding-top:0}
 
 /* ===== ronde 19: onderbalk in hetzelfde paars als de systeembalken; gekozen knop wit ===== */
 .tabs{background:var(--acc);border-top:0}
-.tabs button{background:rgba(28,10,92,.5);color:#fff}
+.tabs button{background:#1a1552;color:#fff}
 .tabs button.on{background:var(--tint,#dcd9ff);color:var(--tintfg,#2f2a9c);box-shadow:0 2px 8px rgba(28,10,92,.35)}
 
 /* meerdere transacties selecteren */
