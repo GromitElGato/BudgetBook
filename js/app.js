@@ -146,7 +146,7 @@ function closeTop(){view==='drill'?closeDrill():view==='settings'?closeSettings(
 function openSettings(){if(view==='settings')return;selReset();lastView=view;view='settings';window.scrollTo(0,0);show()}
 function closeSettings(){view=lastView==='settings'||lastView==='search'||lastView==='drill'?'entries':lastView;show()}
 function drillView(){
-  const l=byNew(D.entries.filter(e=>e.date.startsWith(key(cur))&&e.category===DR.name&&kindOf(e)===DR.kind)),tot=eff(D.entries.filter(e=>e.date.startsWith(key(cur)))).filter(e=>e.category===DR.name&&kindOf(e)===DR.kind).reduce((s,e)=>s+e.amount,0);
+  const l=byNew(D.entries.filter(e=>e.date.startsWith(key(cur))&&e.category===DR.name&&kindOf(e)===DR.kind)).sort((a,b)=>b.amount-a.amount),/* grootste bedrag eerst; bij gelijke bedragen blijft de nieuwste bovenaan */tot=eff(D.entries.filter(e=>e.date.startsWith(key(cur)))).filter(e=>e.category===DR.name&&kindOf(e)===DR.kind).reduce((s,e)=>s+e.amount,0);
   $('v-drill').innerHTML=`<div class="day">${l.length} ${l.length===1?'transactie':'transacties'} · totaal ${eur(tot)}</div>`+l.map(e=>item(e,true)).join('')+(l.length?'':'<div class="empty">Geen transacties</div>')}
 $('v-cats').addEventListener('click',e=>{const r=e.target.closest('.crow[data-cat]');if(r)drill(r.dataset.cat,r.dataset.kind)});
 function manage(){
@@ -396,17 +396,30 @@ function vDel(){del(viewId)}
 function vLink(){
   const e=D.entries.find(x=>x.id===viewId);if(!e||sgn(e)<=0)return;
   const nt=norm(e.title),sc=x=>{const t=norm(x.title);return(t&&nt&&(t.includes(nt)||nt.includes(t))?0:1e6)+Math.abs(Date.parse(x.date)-Date.parse(e.date))/864e5+(x.date>e.date?400:0)};
-  const c=D.entries.filter(x=>sgn(x)<0&&!isBel(x)&&x.id!==e.id).sort((a,b)=>sc(a)-sc(b)).slice(0,6);
-  if(!c.length){alert('Er is geen uitgave om aan te koppelen');return}
-  ask('Welke uitgave wordt terugbetaald?',c.map(x=>({label:x.title+' · '+fmt(x.date)+' · −'+eur(x.amount),v:x.id}))).then(id=>{if(id)act('linkEntry',[viewId,id],()=>viewEntry(viewId))})}
+  const all=D.entries.filter(x=>sgn(x)<0&&!isBel(x)&&x.id!==e.id).sort((a,b)=>sc(a)-sc(b));
+  if(!all.length){alert('Er is geen uitgave om aan te koppelen');return}
+  const lab=x=>({label:x.title+' · '+fmt(x.date)+' · −'+eur(x.amount),v:x.id});
+  /* zonder zoekterm: de 8 meest waarschijnlijke; met zoekterm: alle uitgaven waarin elk woord voorkomt (titel, datum, bedrag, categorie), maximaal 40 */
+  const find=q=>{const w=norm(q).split(/\s+/).filter(Boolean);if(!w.length)return all.slice(0,8).map(lab);
+    return all.filter(x=>{const h=norm(x.title+' '+fmt(x.date)+' '+x.date+' '+x.category+' '+eur(x.amount)+' '+x.amount);return w.every(t=>h.includes(t))}).slice(0,40).map(lab)};
+  ask('Welke uitgave wordt terugbetaald?',find(''),find).then(id=>{if(id)act('linkEntry',[viewId,id],()=>viewEntry(viewId))})}
 function vUnlink(){act('linkEntry',[viewId,''],()=>viewEntry(viewId))}
 let askCancel=null;/* sluit de openstaande vraag als 'annuleer' (gebruikt door de 'vorige'-knop van de telefoon) */
-function ask(title,opts){return new Promise(res=>{
+function ask(title,opts,search){return new Promise(res=>{
   const f=document.activeElement;if(kbTextEl(f))f.blur();/* anders staat de vraag achter het toetsenbord */
   $('askT').textContent=title;const b=$('askB');b.innerHTML='';
-  [...opts,{label:'Annuleer',v:null,cls:'ghost'}].forEach(o=>{const x=document.createElement('button');x.textContent=o.label;x.className=o.cls||'';if(o.bg){x.style.background=o.bg;x.style.color=o.fg}
-    x.onclick=()=>{askCancel=null;document.body.classList.remove('asking');res(o.v)};b.appendChild(x)});
-  askCancel=()=>{askCancel=null;document.body.classList.remove('asking');res(null)};
+  const done=v=>{askCancel=null;document.body.classList.remove('asking');res(v)};
+  const mk=o=>{const x=document.createElement('button');x.textContent=o.label;x.className=o.cls||'';if(o.bg){x.style.background=o.bg;x.style.color=o.fg}x.onclick=()=>done(o.v);return x};
+  let box=b;
+  if(search){/* zoekveld boven de lijst: de lijst eronder wordt telkens opnieuw opgebouwd */
+    const q=document.createElement('input');q.type='search';q.className='f askq';q.placeholder='Zoek op titel, datum of bedrag';q.autocomplete='off';q.setAttribute('enterkeyhint','search');
+    box=document.createElement('div');
+    const draw=l=>{box.innerHTML='';if(!l.length){const m=document.createElement('div');m.className='empty';m.textContent='Niets gevonden';box.appendChild(m)}l.forEach(o=>box.appendChild(mk(o)))};
+    q.addEventListener('input',()=>draw(search(q.value)));
+    b.appendChild(q);b.appendChild(box);draw(opts)}
+  else opts.forEach(o=>box.appendChild(mk(o)));
+  b.appendChild(mk({label:'Annuleer',v:null,cls:'ghost'}));
+  askCancel=()=>done(null);
   document.body.classList.add('asking')})}
 const inSeries=id=>{const e=D.entries.find(x=>x.id===id);return e&&e.seriesId};
 /* na het opslaan even een vinkje tonen voordat het scherm (formulier of categorie) sluit: dit vervangt de oude melding onderaan */

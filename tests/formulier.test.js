@@ -356,3 +356,37 @@ test('categorieën: uitgaven en per categorie staan in één kaart', { skip: SKI
   assert.deepEqual(p.fouten, []);
   await p.ctx.close();
 });
+
+test('doorklikken op een categorie: transacties staan van groot naar klein', { skip: SKIP }, async () => {
+  const p = await open();
+  await p.evaluate(m => {
+    [[5, 'klein'], [120, 'groot'], [40, 'middel']].forEach(([a, t], i) =>
+      D.entries.push({ id: 'd' + i, title: t, category: 'Auto', type: 'Expense', amount: a, date: m + '-0' + (i + 3), created: 20 + i }));
+    render();
+  }, maand);
+  await p.click('#b-cats'); await p.waitForSelector('#v-cats .crow[data-cat]');
+  await p.click('#v-cats .crow[data-cat="Auto"]'); await p.waitForSelector('#v-drill .item');
+  const titels = await p.locator('#v-drill .item .t b').allInnerTexts();
+  assert.deepEqual(titels.map(t => t.trim()), ['groot', 'Tankstation', 'Tankstation', 'middel', 'klein']);
+  assert.deepEqual(p.fouten, []);
+  await p.ctx.close();
+});
+
+test('koppelen: een uitgave die niet bij de voorstellen staat vind je met zoeken', { skip: SKIP }, async () => {
+  const p = await open();
+  await p.evaluate(m => {
+    D.entries.push({ id: 'inc1', title: 'Terugbetaling', category: 'Loon', type: 'Income', amount: 25, date: m + '-10', created: 50 });
+    D.entries.push({ id: 'oud1', title: 'Zeldzame aankoop', category: 'Huishouden', type: 'Expense', amount: 99.5, date: '2023-03-05', created: 1 });
+    for (let i = 0; i < 10; i++) D.entries.push({ id: 'n' + i, title: 'Terugbetaling winkel ' + i, category: 'Auto', type: 'Expense', amount: 10 + i, date: m + '-0' + (i % 9 + 1), created: 60 + i });
+    render(); viewEntry('inc1');
+  }, maand);
+  await p.click('[data-click="vLink"]'); await p.waitForSelector('#askB .askq');
+  assert.equal(await p.locator('#askB button', { hasText: 'Zeldzame' }).count(), 0, 'staat niet bij de voorstellen');
+  assert.ok(await p.locator('#askB button').count() <= 9, 'maximaal 8 voorstellen en annuleer');
+  await p.fill('#askB .askq', 'zeldzame');
+  await p.locator('#askB button', { hasText: 'Zeldzame aankoop' }).click();
+  await p.waitForFunction(() => (D.entries.find(e => e.id === 'inc1') || {}).link === 'oud1');
+  await p.click('[data-click="vLink"]').catch(() => {});
+  assert.deepEqual(p.fouten, []);
+  await p.ctx.close();
+});

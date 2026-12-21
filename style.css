@@ -1,4 +1,4 @@
-:root{--bg:#f4f5f9;--card:#fff;--fg:#14161f;--mut:#7a8094;--line:#e8eaf1;--acc:#5b5bf0;--acc2:#8b5cf6;--neg:#f0506e;--pos:#16b57a;--sh:0 1px 2px #1c20330a,0 8px 24px #1c20330d}
+:root{--bg:#f4f5f9;--card:#fff;--fg:#14161f;--mut:#7a8094;--line:#e8eaf1;--acc:#4a47cc;--acc2:#6b4bcd;--neg:#f0506e;--pos:#16b57a;--sh:0 1px 2px #1c20330a,0 8px 24px #1c20330d}
 @media(prefers-color-scheme:dark){:root{--bg:#0e1017;--card:#171a24;--fg:#f2f3f8;--mut:#8a90a6;--line:#242836;--sh:none}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 -apple-system,"Inter","Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) 0 180px}
@@ -267,7 +267,7 @@ body{padding-top:0}
 .hero .mnav button#pv svg,.hero .mnav button#nx svg{height:calc(var(--mf) * .60);width:calc(var(--mf) * .36);transform:translateY(calc(var(--mf) * .03))}
 
 /* ===== ronde 18: naadloze balken, donkerdere vakjes, suggesties, echte downloadknoppen ===== */
-/* bovenkant van het paarse blok = exact de themakleur (#5b5bf0) van de statusbalk; daarna loopt het verloop naar beneden */
+/* bovenkant van het paarse blok = exact de themakleur (#4a47cc) van de statusbalk; daarna loopt het verloop naar beneden */
 .hero{background:linear-gradient(180deg,var(--acc) 0%,var(--acc2) 100%)}
 /* kleine vakjes: veel donkerder paars voor betere leesbaarheid */
 .hero .two div{background:rgba(28,10,92,.55)}
@@ -289,7 +289,7 @@ body{padding-top:0}
 /* ===== ronde 19: onderbalk in hetzelfde paars als de systeembalken; gekozen knop wit ===== */
 .tabs{background:var(--acc);border-top:0}
 .tabs button{background:rgba(28,10,92,.38);color:#fff}
-.tabs button.on{background:var(--tint,#dcd9ff);color:var(--tintfg,#3a2fb8);box-shadow:0 2px 8px rgba(28,10,92,.35)}
+.tabs button.on{background:var(--tint,#dcd9ff);color:var(--tintfg,#2f2a9c);box-shadow:0 2px 8px rgba(28,10,92,.35)}
 
 /* meerdere transacties selecteren */
 .item{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -302,7 +302,7 @@ body{padding-top:0}
 #selbar{display:none;position:fixed;left:0;right:0;bottom:0;align-items:center;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--acc);color:#fff;z-index:8}
 .selmode #selbar{display:flex}
 #selbar button{border:0;border-radius:10px;padding:10px 14px;font-weight:700;font-size:15px;background:rgba(28,10,92,.38);color:#fff}
-#selbar button.go{background:var(--tint,#dcd9ff);color:var(--tintfg,#3a2fb8)}
+#selbar button.go{background:var(--tint,#dcd9ff);color:var(--tintfg,#2f2a9c)}
 #selbar .x{padding:10px 12px}#selcnt{flex:1;font-weight:700}
 #selbar button{white-space:nowrap;padding:10px 11px;font-size:14px}
 #selbar .x{padding:10px 12px}
@@ -321,7 +321,7 @@ body{padding-top:0}
 
 /* ===== ronde 20: beter leesbare groen/rood/paars als tekst; subtielere regel onder de titel ===== */
 /* --pos/--neg/--acct zijn tekstkleuren (donkerder in licht, lichter in donker); --posbg/--negbg zijn vlakken waarop witte letters/icoon staan */
-:root{--pos:#087a4b;--neg:#c8203f;--acct:var(--acct-l,#4a4ae6);--sub:#757b8f;--posbg:#087a4b;--negbg:#c8203f}
+:root{--pos:#087a4b;--neg:#c8203f;--acct:var(--acct-l,#3c39b8);--sub:#757b8f;--posbg:#087a4b;--negbg:#c8203f}
 @media(prefers-color-scheme:dark){:root{--pos:#1fc487;--neg:#ff6b86;--acct:var(--acct-d,#9b9bff);--sub:#8990a8}}
 .sav{color:var(--acct)}
 .rep{color:var(--acct)!important}
@@ -484,3 +484,4 @@ input,textarea{scroll-margin-bottom:20px}
 /* ===== uitgaven en per categorie in één kaart ===== */
 .card .donut+.crow{margin-top:14px;border-top:1px solid var(--line)}
 .crow .pc{font-weight:600;color:var(--mut);margin-left:8px;font-size:.85em}
+#ask .askq{width:100%;margin:0 0 4px;box-sizing:border-box}
