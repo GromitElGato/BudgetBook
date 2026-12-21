@@ -423,7 +423,7 @@ function getBackup() {
 
 /* ---------- automatische back-up naar Google Drive ----------
    backupInschakelen() zet een wekelijkse trigger (zondag rond 03:00). backupNu() kun je ook zelf uitvoeren.
-   Elke back-up is een volledige kopie van deze Sheet in de Drive-map "Budget Book back-ups"; de nieuwste BACKUP_KEEP blijven bewaard.
+   Elke back-up is een nieuwe Sheet met een kopie van alle tabbladen (zonder dit script) in de Drive-map "Budget Book back-ups"; de nieuwste BACKUP_KEEP blijven bewaard.
    De toegangscode staat in Script Properties en wordt niet mee gekopieerd. Mislukt een back-up, dan krijg je een mail. */
 const BACKUP_KEEP = 12;
 const BACKUP_FOLDER = 'Budget Book back-ups';
@@ -435,12 +435,12 @@ function backupNu() {
   lock.waitLock(60000);
   try {
     SpreadsheetApp.flush();
-    const ss = SpreadsheetApp.getActive(), src = DriveApp.getFileById(ss.getId());
+    const ss = SpreadsheetApp.getActive();
     const fid = backupFolderId_();
     const it = fid ? null : DriveApp.getFoldersByName(BACKUP_FOLDER);
     const folder = fid ? DriveApp.getFolderById(fid) : (it.hasNext() ? it.next() : DriveApp.createFolder(BACKUP_FOLDER));
     const stamp = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH-mm');
-    src.makeCopy(BACKUP_PREFIX + stamp, folder);
+    kopieerZonderScript_(ss, BACKUP_PREFIX + stamp, folder);
     const all = [], fi = folder.getFiles();
     while (fi.hasNext()) { const f = fi.next(); if (f.getName().indexOf(BACKUP_PREFIX) === 0) all.push(f); }
     all.sort((a, b) => b.getDateCreated() - a.getDateCreated());
@@ -450,6 +450,23 @@ function backupNu() {
     notify_('Budget-app: back-up mislukt', String(err && err.message || err));
     throw err;
   } finally { lock.releaseLock(); }
+}
+// Niet makeCopy() gebruiken: dat kopieert ook het script dat aan de Sheet vastzit.
+function kopieerZonderScript_(ss, naam, folder) {
+  const kopie = SpreadsheetApp.create(naam), file = DriveApp.getFileById(kopie.getId());
+  try {
+    // zelfde tijdzone en landinstelling, anders kunnen datums en getallen verschuiven
+    kopie.setSpreadsheetTimeZone(ss.getSpreadsheetTimeZone());
+    kopie.setSpreadsheetLocale(ss.getSpreadsheetLocale());
+    const leeg = kopie.getSheets()[0];
+    leeg.setName('_leeg');   // voorkomt een botsing met de naam van een gekopieerd tabblad
+    ss.getSheets().forEach(sh => sh.copyTo(kopie).setName(sh.getName()));
+    kopie.deleteSheet(leeg);
+    file.moveTo(folder);
+  } catch (err) {
+    file.setTrashed(true);   // geen halve back-up laten staan
+    throw err;
+  }
 }
 function backupInschakelen() {
   backupUitschakelen();
