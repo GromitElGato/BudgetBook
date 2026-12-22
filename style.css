@@ -517,3 +517,20 @@ input,textarea{scroll-margin-bottom:20px}
 .vrows .bk{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:2px 0 2px 34px;font-size:15px;color:var(--mut)}
 .vrows .bk .link{font-size:15px;padding:4px 0}
 @media(prefers-reduced-motion:reduce){#okfx.show,.item.flash{animation:none}#okfx.show{opacity:1}#okfx .okfc,#okfx .okfp{stroke-dashoffset:0;animation:none!important}}
+
+/* oogje in het inlogscherm: toon of verberg de toegangscode */
+.lpw{position:relative;margin-bottom:12px}.lpw #lcode{margin:0;padding-right:52px}
+#leye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;border-radius:12px;background:none;color:var(--mut);display:grid;place-items:center}
+#leye[aria-pressed=true]{color:var(--fg)}
+
+/* verwijderen: rij schuift weg; prullenbak met openklappend deksel */
+.item.out{overflow:hidden;animation:itemout .3s ease-in forwards}
+@keyframes itemout{0%{opacity:1;transform:translateX(0);max-height:96px}60%{opacity:0;transform:translateX(-46px);max-height:96px}100%{opacity:0;transform:translateX(-46px);max-height:0;margin-top:0;margin-bottom:0;padding-top:0;padding-bottom:0;border-width:0}}
+#okfx svg.tr{fill:none;stroke:var(--negbg);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#okfx.show svg.tr{animation:okpop .5s ease-out}
+#okfx .lid{transform-origin:4px 7px}#okfx.show .lid{animation:lid .55s .1s ease-out}
+@keyframes lid{0%{transform:rotate(0)}40%{transform:rotate(-24deg) translateY(-1px)}100%{transform:rotate(0)}}
+/* synchroniseren gelukt: de groene knop veert even */
+.sync.done:not(.spin){animation:syncpop .55s ease-out}
+@keyframes syncpop{0%{transform:scale(.85)}55%{transform:scale(1.12)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.item.out{animation:none;opacity:0}#okfx.show svg.tr,#okfx.show .lid,.sync.done:not(.spin){animation:none}}

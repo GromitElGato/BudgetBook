@@ -25,11 +25,15 @@ function selAll(){
 let okT=0;
 function selDone(ids){return()=>{render();updateSelBar();okFx(ids.length+(ids.length===1?' transactie aangepast':' transacties aangepast'));
   requestAnimationFrame(()=>document.querySelectorAll('.item[data-id]').forEach(el=>{if(ids.includes(el.dataset.id)){el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}}))}}
-function okFx(txt){let o=$('okfx');
-  if(!o){o=document.createElement('div');o.id='okfx';o.setAttribute('aria-hidden','true');
-    o.innerHTML='<div><svg viewBox="0 0 52 52" width="72" height="72"><circle class="okfc" cx="26" cy="26" r="23"/><path class="okfp" d="M15 27l8 8 15-17"/></svg><span></span></div>';document.body.appendChild(o)}
-  o.querySelector('span').textContent=txt;if(navigator.vibrate)try{navigator.vibrate(12)}catch(e){}
+const OKI={ok:'<svg viewBox="0 0 52 52" width="72" height="72"><circle class="okfc" cx="26" cy="26" r="23"/><path class="okfp" d="M15 27l8 8 15-17"/></svg>',
+  del:'<svg class="tr" viewBox="0 0 24 24" width="72" height="72"><g class="lid"><path d="M4 7h16M9 7V4.5h6V7"/></g><path d="M6 7l1 13h10l1-13M10 11v5.5M14 11v5.5"/></svg>'};
+/* bevestiging in het midden: vinkje (gelukt) of prullenbak (verwijderd) */
+function okFx(txt,kind){let o=$('okfx');
+  if(!o){o=document.createElement('div');o.id='okfx';o.setAttribute('aria-hidden','true');document.body.appendChild(o)}
+  o.innerHTML='<div>'+(OKI[kind]||OKI.ok)+'<span></span></div>';o.querySelector('span').textContent=txt;
+  if(navigator.vibrate)try{navigator.vibrate(12)}catch(e){}
   o.classList.remove('show');void o.offsetWidth;o.classList.add('show');clearTimeout(okT);okT=setTimeout(()=>o.classList.remove('show'),1300)}
+const calmMo=()=>window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* categorie van alle geselecteerde transacties wijzigen (elke transactie wordt een gewone wijziging in de wachtrij) */
 async function selCat(){
   const list=[...sel].map(id=>D.entries.find(e=>e.id===id)).filter(Boolean);
@@ -65,7 +69,9 @@ async function selDel(){
   const rec=list.filter(e=>e.seriesId).length;
   const ok=await ask(`${list.length} ${list.length===1?'transactie':'transacties'} definitief verwijderen?${rec?' Bij herhalende transacties verdwijnt enkel de gekozen keer.':''}`,[{label:'Ja, verwijder',v:1,cls:'dng'}]);
   if(!ok)return;
-  actMany(list.map(e=>['deleteEntry',[e.id,'one']]),selStop)}
+  document.querySelectorAll('.item[data-id]').forEach(el=>{if(sel.has(el.dataset.id))el.classList.add('out')});
+  await new Promise(r=>setTimeout(r,calmMo()?0:320));
+  actMany(list.map(e=>['deleteEntry',[e.id,'one']]),()=>{selStop();okFx(list.length+(list.length===1?' transactie verwijderd':' transacties verwijderd'),'del')})}
 let LKS=new Set();/* transacties in een koppeling */
 const item=(e,sd)=>`<div class="item${selMode&&sel.has(e.id)?' sel':''}" data-id="${esc(e.id)}">${dot(e.category)}<div class="t"><b>${esc(cap(e.title))}${e.seriesId?' <span class="rep">↻</span>':''}${LKS.has(e.id)?' <span class="rep">⇄</span>':''}</b><span>${sd?esc(fmt(e.date))+' · ':''}${esc(e.category)}</span></div><div class="val ${vc(e)}">${typ(e)==='Income'?'+':typ(e)==='Saving'?'':'−'}${eur(e.amount)}</div></div>`;
 
@@ -428,7 +434,7 @@ function vLink(){
   /* zonder zoekterm: alle uitgaven, de meest waarschijnlijke eerst; met zoekterm: enkel die waarin elk woord voorkomt (titel, datum, bedrag, categorie). Het scherm toont ze per 8, met pijltjes om te bladeren. */
   const find=q=>{const w=norm(q).split(/\s+/).filter(Boolean);if(!w.length)return all.map(lab);
     return all.filter(x=>{const h=norm(x.title+' '+fmt(x.date)+' '+x.date+' '+x.category+' '+eur(x.amount)+' '+x.amount);return w.every(t=>h.includes(t))}).map(lab)};
-  ask('Welke uitgave wordt terugbetaald?',find(''),find).then(id=>{if(id)act('linkEntry',[viewId,id],()=>viewEntry(viewId))})}
+  ask('Welke uitgave wordt terugbetaald?',find(''),find).then(id=>{if(id)act('linkEntry',[viewId,id],()=>{viewEntry(viewId);okFx('Gekoppeld')})})}
 /* vanaf een uitgave: kies een inkomst die (een deel van) deze uitgave terugbetaalt; herhaal om er meer te koppelen */
 function vLinkIn(){
   const e=D.entries.find(x=>x.id===viewId);if(!e||sgn(e)>=0)return;
@@ -438,9 +444,9 @@ function vLinkIn(){
   const lab=x=>({label:cap(x.title)+' · '+fmt(x.date)+' · +'+eur(x.amount)+(x.link?' · al gekoppeld':''),v:x.id});
   const find=q=>{const w=norm(q).split(/\s+/).filter(Boolean);if(!w.length)return all.map(lab);
     return all.filter(x=>{const h=norm(x.title+' '+fmt(x.date)+' '+x.date+' '+x.category+' '+eur(x.amount)+' '+x.amount);return w.every(t=>h.includes(t))}).map(lab)};
-  ask('Welke inkomst is een terugbetaling hiervoor?',find(''),find).then(id=>{if(id)act('linkEntry',[id,viewId],()=>viewEntry(viewId))})}
-function vUnlinkIn(a){act('linkEntry',[a,''],()=>viewEntry(viewId))}
-function vUnlink(){act('linkEntry',[viewId,''],()=>viewEntry(viewId))}
+  ask('Welke inkomst is een terugbetaling hiervoor?',find(''),find).then(id=>{if(id)act('linkEntry',[id,viewId],()=>{viewEntry(viewId);okFx('Terugbetaling gekoppeld')})})}
+function vUnlinkIn(a){act('linkEntry',[a,''],()=>{viewEntry(viewId);okFx('Losgekoppeld')})}
+function vUnlink(){act('linkEntry',[viewId,''],()=>{viewEntry(viewId);okFx('Losgekoppeld')})}
 let askCancel=null;/* sluit de openstaande vraag als 'annuleer' (gebruikt door de 'vorige'-knop van de telefoon) */
 function ask(title,opts,search){return new Promise(res=>{
   const f=document.activeElement;if(kbTextEl(f))f.blur();/* anders staat de vraag achter het toetsenbord */
@@ -498,7 +504,7 @@ async function del(id){
   const nm=e?`“${e.title}” (${eur(e.amount)})`:'deze transactie';
   if(inSeries(id)){scope=await ask(`${nm} verwijderen?`,[{label:'Alleen deze transactie verwijderen',v:'one',cls:'dng'},{label:'Deze en alle toekomstige verwijderen',v:'future',cls:'dng'}])}
   else scope=await ask(`${nm} definitief verwijderen?`,[{label:'Ja, verwijder',v:'one',cls:'dng'}]);
-  if(!scope)return;act('deleteEntry',[id,scope],closeForm);
+  if(!scope)return;act('deleteEntry',[id,scope],()=>{closeForm();okFx(scope==='future'?'Transacties verwijderd':'Transactie verwijderd','del')});
 }
 /* ---------- export (Excel + PDF) ---------- */
 /* De exportbibliotheken staan in js/vendor (zelf gehost, vaste versies): geen scripts van andere sites, en ze werken ook offline.
@@ -599,7 +605,7 @@ function sync(auto){
     else syFail(m)};
   const finish=()=>{
     const errs=parked.map(x=>x.err),re=requeue();end();
-    if(!re.length){setSync('done');doneT=setTimeout(()=>setSync(''),2500);return}
+    if(!re.length){setSync('done');doneT=setTimeout(()=>setSync(''),2500);if(!auto)okFx('Gesynchroniseerd');return}
     re.forEach(o=>{try{LOCAL[o.fn](...o.args)}catch(e){}});render();setSync('dirty');   /* ze blijven bewaard en lokaal zichtbaar tot jij beslist */
     if(!auto)rejected(re,errs)};
   const step=()=>{
@@ -652,14 +658,18 @@ async function api(fn,args){
   const e=new Error(j.error||'Onbekende fout');
   if(j.code==='auth'){setTok('');try{localStorage.removeItem(CK)}catch(x){}e.auth=true;showLogin()}
   throw e}
-function showLogin(msg){$('login').classList.remove('hide');$('lerr').textContent=msg||'';setTimeout(()=>$('lcode').focus(),50)}
+const EYE={on:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3"/></svg>',off:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10.5 10.5 0 0112 5c6.5 0 10.5 7 10.5 7a17 17 0 01-3.2 3.9M6.5 6.6A16.6 16.6 0 001.5 12S5.5 19 12 19c1.7 0 3.2-.4 4.5-1M9.9 9.9a3 3 0 004.2 4.2"/></svg>'};
+function showCode(on){const i=$('lcode'),b=$('leye');i.type=on?'text':'password';b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Verberg toegangscode':'Toon toegangscode');b.innerHTML=on?EYE.off:EYE.on}
+$('leye').addEventListener('pointerdown',e=>e.preventDefault());/* het toetsenbord blijft open */
+$('leye').onclick=()=>{const i=$('lcode'),p=i.selectionStart;showCode(i.type==='password');i.focus();try{i.setSelectionRange(p,p)}catch(e){}};
+function showLogin(msg){showCode(false);$('login').classList.remove('hide');$('lerr').textContent=msg||'';setTimeout(()=>$('lcode').focus(),50)}
 async function doLogin(){
   const code=$('lcode').value;if(!code)return;
   $('lerr').textContent='';document.body.classList.add('busy');
   try{
     const j=await post({action:'login',code});
     if(!j.ok)throw new Error(j.error||'Inloggen mislukt');
-    setTok(j.token);$('lcode').value='';$('login').classList.add('hide');
+    setTok(j.token);$('lcode').value='';showCode(false);$('login').classList.add('hide');
     if(ops.length)sync();else load()}
   catch(e){$('lerr').textContent=e.message||String(e)}
   finally{document.body.classList.remove('busy')}}
@@ -790,6 +800,9 @@ document.addEventListener('keydown',e=>{
   else if(t.id==='title')hideSugNow('sug-title');
   else if(t.id!=='amt2')t.blur()});
 
+/* de app gaat naar de achtergrond (andere app, scherm uit, tabblad weg): wachtende wijzigingen stil doorsturen */
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')openSync()});
+window.addEventListener('pagehide',openSync);
 function start(){
   if(!CFG.API_URL||/PLAK_HIER/.test(CFG.API_URL)){showErr('De app is nog niet ingesteld: vul de Web-app-URL in js/config.js in.');return}
   if(!getTok()){showLogin();return}
