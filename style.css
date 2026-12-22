@@ -562,3 +562,14 @@ input,textarea{scroll-margin-bottom:20px}
 .hero .two small{font-size:clamp(9.5px,2.8vw,12px);letter-spacing:-.3px}
 .tabs button{border-radius:99px}
 .hero{padding-top:calc(env(safe-area-inset-top) + 7px)}   /* boven de zoekknop evenveel ruimte als onder de vier vakjes */
+
+/* ===== ronde 23: meer lucht rond de bedragen bovenaan; vaste kleuren in 'in cijfers' ===== */
+/* vakjes iets breder (smallere randen en tussenruimte), cijfers iets kleiner, altijd minstens 5px vrij links en rechts */
+.hero{padding-left:max(8px,calc((100vw - 560px) / 2 + 8px));padding-right:max(8px,calc((100vw - 560px) / 2 + 8px))}
+.hero .two{gap:6px}
+.hero .two b{font-size:clamp(13px,3.9vw,17px);padding:0 5px}
+/* jaaroverzicht: groen en rood zoals bij de transacties, neonoranje voor beleggingen, Yves Klein-blauw voor spaargeld */
+#v-report{--bel:#f25000;--spr:#002fa7}
+@media(prefers-color-scheme:dark){#v-report{--pos:#00f59b;--neg:#ff4757;--bel:#ff6a00;--spr:#3366ff}}
+#v-report .cbel{color:var(--bel)}
+#v-report .cspr{color:var(--spr)}
