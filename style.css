@@ -548,7 +548,7 @@ input,textarea{scroll-margin-bottom:20px}
 /* transactielijst: vlakke rijen met ronde icoontjes en een dun scheidingslijntje */
 .item[data-id],#v-entries .item[data-id],#sres .item[data-id],#v-drill .item[data-id]{background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;margin:0;padding:13px 4px;gap:14px}
 .item[data-id]:active{transform:none;opacity:.7}
-.item[data-id] .dot{width:46px;height:46px;border-radius:50%}
+.item[data-id] .dot{width:46px;height:46px;border-radius:50%;border:0}
 .item[data-id] .t b{font-weight:700}
 .item[data-id] .t span{font-weight:600;font-size:16px}
 .item[data-id] .val{font-weight:700;font-size:19px}
