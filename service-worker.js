@@ -2,7 +2,7 @@
    zijn andere domeinen en worden nooit door deze service worker bewaard. */
 importScripts('js/version.js');   /* definieert APP_VERSION: één getal voor cache én weergave in de app */
 const CACHE = 'budget-static-v' + APP_VERSION;
-const FILES = ['./', 'index.html', 'style.css', 'js/app.js', 'js/logica.js', 'js/config.js', 'js/kleuren.js', 'js/version.js', 'manifest.json',
+const FILES = ['./', 'index.html', 'style.css', 'fonts/inter.woff2', 'js/app.js', 'js/logica.js', 'js/config.js', 'js/kleuren.js', 'js/version.js', 'manifest.json',
   'js/vendor/jspdf-4.2.1.min.js', 'js/vendor/jspdf-autotable-5.0.9.min.js', 'js/vendor/xlsx-0.18.5.mini.min.js',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())); });

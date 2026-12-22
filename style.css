@@ -1,7 +1,8 @@
+@font-face{font-family:'Inter';src:url('fonts/inter.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
 :root{--bg:#f4f5f9;--card:#fff;--fg:#14161f;--mut:#7a8094;--line:#e8eaf1;--acc:#71717a;--acc2:#8a8a93;--neg:#f0506e;--pos:#16b57a;--sh:0 1px 2px #1c20330a,0 8px 24px #1c20330d}
 @media(prefers-color-scheme:dark){:root{--bg:#0e1017;--card:#171a24;--fg:#f2f3f8;--mut:#8a90a6;--line:#242836;--sh:none}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 -apple-system,"Inter","Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) 0 180px}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 "Inter",-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) 0 180px}
 .wrap{max-width:560px;margin:0 auto;padding:0 16px}
 .top{display:flex;align-items:center;justify-content:space-between;padding:18px 0 10px}
 .pill{display:flex;align-items:center;gap:2px;background:var(--card);border-radius:99px;box-shadow:var(--sh);padding:4px}
@@ -543,3 +544,15 @@ input,textarea{scroll-margin-bottom:20px}
 #lcode.shake{animation:shake .35s}
 @keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
 @media(prefers-reduced-motion:reduce){#lcode.shake{animation:none}#lbtn:active{transform:none}}
+
+/* transactielijst: vlakke rijen met ronde icoontjes en een dun scheidingslijntje */
+.item[data-id],#v-entries .item[data-id],#sres .item[data-id],#v-drill .item[data-id]{background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;margin:0;padding:13px 4px;gap:14px}
+.item[data-id]:active{transform:none;opacity:.7}
+.item[data-id] .dot{width:46px;height:46px;border-radius:50%}
+.item[data-id] .t b{font-weight:700}
+.item[data-id] .t span{font-weight:600;font-size:16px}
+.item[data-id] .val{font-weight:700;font-size:19px}
+#v-entries .item.sel[data-id],#sres .item.sel[data-id],#v-drill .item.sel[data-id]{background:var(--sel-l,#dcdce2)}
+@media(prefers-color-scheme:dark){
+#v-entries,#sres,#v-drill{--pos:#5fe0c2;--neg:#ff8a8a;--line:#2a2d38}
+#v-entries .item.sel[data-id],#sres .item.sel[data-id],#v-drill .item.sel[data-id]{background:var(--sel-d,#34343c)}}
