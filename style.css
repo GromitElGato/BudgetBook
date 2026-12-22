@@ -534,3 +534,12 @@ input,textarea{scroll-margin-bottom:20px}
 .sync.done:not(.spin){animation:syncpop .55s ease-out}
 @keyframes syncpop{0%{transform:scale(.85)}55%{transform:scale(1.12)}100%{transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){.item.out{animation:none;opacity:0}#okfx.show svg.tr,#okfx.show .lid,.sync.done:not(.spin){animation:none}}
+
+/* inlogknop: duidelijk ingedrukt, en een draaiertje tijdens het inloggen */
+#lbtn{-webkit-tap-highlight-color:transparent;transition:transform .08s,filter .08s}
+#lbtn:active{transform:scale(.96);filter:brightness(.78)}
+#lbtn.wait{filter:brightness(.85);cursor:default;display:flex;align-items:center;justify-content:center;gap:10px}
+#lbtn.wait::before{content:'';width:16px;height:16px;border:2.5px solid #fff5;border-top-color:#fff;border-radius:50%;animation:rot .8s linear infinite}
+#lcode.shake{animation:shake .35s}
+@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+@media(prefers-reduced-motion:reduce){#lcode.shake{animation:none}#lbtn:active{transform:none}}

@@ -664,15 +664,16 @@ $('leye').addEventListener('pointerdown',e=>e.preventDefault());/* het toetsenbo
 $('leye').onclick=()=>{const i=$('lcode'),p=i.selectionStart;showCode(i.type==='password');i.focus();try{i.setSelectionRange(p,p)}catch(e){}};
 function showLogin(msg){showCode(false);$('login').classList.remove('hide');$('lerr').textContent=msg||'';setTimeout(()=>$('lcode').focus(),50)}
 async function doLogin(){
-  const code=$('lcode').value;if(!code)return;
-  $('lerr').textContent='';document.body.classList.add('busy');
+  const code=$('lcode').value,btn=$('lbtn');if(btn.disabled)return;
+  if(!code){const i=$('lcode');i.classList.remove('shake');void i.offsetWidth;i.classList.add('shake');i.focus();return}/* leeg veld: schudden */
+  $('lerr').textContent='';document.body.classList.add('busy');btn.disabled=true;btn.classList.add('wait');btn.textContent='Bezig met inloggen…';
   try{
     const j=await post({action:'login',code});
     if(!j.ok)throw new Error(j.error||'Inloggen mislukt');
     setTok(j.token);$('lcode').value='';showCode(false);$('login').classList.add('hide');
     if(ops.length)sync();else load()}
   catch(e){$('lerr').textContent=e.message||String(e)}
-  finally{document.body.classList.remove('busy')}}
+  finally{document.body.classList.remove('busy');const b=$('lbtn');b.disabled=false;b.classList.remove('wait');b.textContent='Inloggen'}}
 $('lbtn').onclick=doLogin;$('lcode').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
 async function logout(){
   /* altijd eerst bevestigen; met openstaande wijzigingen met een duidelijke waarschuwing */
