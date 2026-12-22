@@ -52,6 +52,7 @@ function genLocal(){
 function recatL(from,to){D.entries.forEach(e=>{if(e.category===from)e.category=to});D.series.forEach(s=>{if(s.category===from)s.category=to})}
 function retypeL(c,t){D.entries.forEach(e=>{if(e.category===c)e.type=t});D.series.forEach(s=>{if(s.category===c)s.type=t})}
 function putEntry(o){const i=D.entries.findIndex(x=>x.id===o.id);if(i>=0)D.entries[i]=o;else D.entries.push(o)}
+const cap=s=>{s=String(s==null?'':s);return s.charAt(0).toUpperCase()+s.slice(1)};/* titels beginnen altijd met een hoofdletter */
 function lSaveEntry(e,scope){
   /* zelfde controles als saveEntry_ op de server: een wijziging die hier faalt, komt nooit in de wachtrij */
   if(['none','weekly','monthly','yearly'].indexOf(e.repeat||'none')<0)throw new Error('Ongeldige herhaling');
@@ -59,7 +60,7 @@ function lSaveEntry(e,scope){
   [e.id,e.sid,e.newId].forEach(x=>{if(x&&!ID_RE.test(String(x)))throw new Error('Ongeldig id')});
   if(!validAmt(roundAmt(Number(e.amount))))throw new Error('Het bedrag moet groter zijn dan 0 en kleiner dan 1.000.000.000');
   if(['Expense','Income','Saving'].indexOf(e.type)<0)throw new Error('Kies een soort: uitgave, inkomst of sparen');
-  e=Object.assign({},e,{repeat:e.repeat||'none',title:String(e.title||'').trim().slice(0,200)});
+  e=Object.assign({},e,{repeat:e.repeat||'none',title:cap(String(e.title||'').trim().slice(0,200))});
   const amount=roundAmt(Number(e.amount)),freq=e.repeat==='none'?'':e.repeat,type=e.type;
   const c=D.categories.find(x=>x.name===e.category);
   if(!c)throw new Error('Categorie niet gevonden');

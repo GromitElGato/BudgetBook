@@ -502,3 +502,18 @@ input,textarea{scroll-margin-bottom:20px}
 #selcnt small{display:none}#selbar{gap:6px}
 #ask:has(input:not(.askq)){bottom:calc(20px + var(--kb,0px))}
 #selbar button{padding-left:9px;padding-right:9px}#selbar{gap:5px;padding-left:8px;padding-right:8px}
+
+/* bulkwijziging gelukt: vinkje in het midden en veerkrachtige rijen */
+#okfx{position:fixed;inset:0;z-index:70;display:grid;place-items:center;pointer-events:none;opacity:0}
+#okfx>div{display:grid;justify-items:center;gap:4px;padding:20px 26px 16px;border-radius:26px;background:color-mix(in srgb,var(--card) 94%,transparent);box-shadow:0 10px 34px #0006}
+#okfx span{font-size:15px;font-weight:700;color:var(--fg)}
+#okfx svg{fill:none;stroke:var(--posbg);stroke-linecap:round;stroke-linejoin:round}
+#okfx .okfc{stroke-width:3;stroke-dasharray:145;stroke-dashoffset:145}#okfx .okfp{stroke-width:4;stroke-dasharray:36;stroke-dashoffset:36}
+#okfx.show{animation:okfade 1.3s ease both}
+#okfx.show .okfc{animation:okdraw .35s ease-out forwards}#okfx.show .okfp{animation:okdraw .25s .25s ease-out forwards}
+@keyframes okfade{0%{opacity:0;transform:scale(.88)}14%{opacity:1;transform:scale(1)}78%{opacity:1}100%{opacity:0;transform:scale(1.03)}}
+.item.flash{animation:itemflash .7s ease-out}
+@keyframes itemflash{0%{transform:scale(.965)}45%{transform:scale(1.02)}100%{transform:scale(1)}}
+.vrows .bk{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:2px 0 2px 34px;font-size:15px;color:var(--mut)}
+.vrows .bk .link{font-size:15px;padding:4px 0}
+@media(prefers-reduced-motion:reduce){#okfx.show,.item.flash{animation:none}#okfx.show{opacity:1}#okfx .okfc,#okfx .okfp{stroke-dashoffset:0;animation:none!important}}

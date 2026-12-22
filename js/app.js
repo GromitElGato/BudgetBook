@@ -21,6 +21,15 @@ function toggleSel(id,on){const add=on===undefined?!sel.has(id):on;add?sel.add(i
 function selAll(){
   const ids=view==='search'?filtered().map(e=>e.id):D.entries.filter(e=>e.date.startsWith(key(cur))).map(e=>e.id);
   const all=ids.length&&ids.every(i=>sel.has(i));ids.forEach(i=>all?sel.delete(i):sel.add(i));updateSelBar();render()}
+/* na een bulkwijziging blijft de selectie staan; de aangepaste transacties veren even op en een vinkje bevestigt dat het gelukt is */
+let okT=0;
+function selDone(ids){return()=>{render();updateSelBar();okFx(ids.length+(ids.length===1?' transactie aangepast':' transacties aangepast'));
+  requestAnimationFrame(()=>document.querySelectorAll('.item[data-id]').forEach(el=>{if(ids.includes(el.dataset.id)){el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}}))}}
+function okFx(txt){let o=$('okfx');
+  if(!o){o=document.createElement('div');o.id='okfx';o.setAttribute('aria-hidden','true');
+    o.innerHTML='<div><svg viewBox="0 0 52 52" width="72" height="72"><circle class="okfc" cx="26" cy="26" r="23"/><path class="okfp" d="M15 27l8 8 15-17"/></svg><span></span></div>';document.body.appendChild(o)}
+  o.querySelector('span').textContent=txt;if(navigator.vibrate)try{navigator.vibrate(12)}catch(e){}
+  o.classList.remove('show');void o.offsetWidth;o.classList.add('show');clearTimeout(okT);okT=setTimeout(()=>o.classList.remove('show'),1300)}
 /* categorie van alle geselecteerde transacties wijzigen (elke transactie wordt een gewone wijziging in de wachtrij) */
 async function selCat(){
   const list=[...sel].map(id=>D.entries.find(e=>e.id===id)).filter(Boolean);
@@ -34,7 +43,7 @@ async function selCat(){
   if(!ok)return;
   const toSav=isSavCat(name);
   actMany(todo.map(e=>{let t=e.type||typ(e);if(toSav)t='Saving';else if(t==='Saving'&&isSavCat(e.category))t='Expense';
-    return['saveEntry',[{id:e.id,title:e.title,category:name,type:t,amount:e.amount,date:e.date,repeat:'none',sid:uid(),newId:uid()},'one']]}),selStop)}
+    return['saveEntry',[{id:e.id,title:e.title,category:name,type:t,amount:e.amount,date:e.date,repeat:'none',sid:uid(),newId:uid()},'one']]}),selDone(todo.map(e=>e.id)))}
 /* naam van alle geselecteerde transacties wijzigen */
 async function selName(){
   const list=[...sel].map(id=>D.entries.find(e=>e.id===id)).filter(Boolean);
@@ -48,7 +57,7 @@ async function selName(){
   if(!await p)return;
   const name=i.value.trim();i.blur();
   if(!name){alert('Vul een naam in');return}
-  actMany(list.filter(e=>e.title!==name).map(e=>['saveEntry',[{id:e.id,title:name,category:e.category,type:e.type||typ(e),amount:e.amount,date:e.date,repeat:'none',sid:uid(),newId:uid()},'one']]),selStop)}
+  actMany(list.filter(e=>e.title!==name).map(e=>['saveEntry',[{id:e.id,title:name,category:e.category,type:e.type||typ(e),amount:e.amount,date:e.date,repeat:'none',sid:uid(),newId:uid()},'one']]),selDone(list.filter(e=>e.title!==name).map(e=>e.id)))}
 /* alle geselecteerde transacties verwijderen (bij een herhalende transactie enkel de gekozen keer) */
 async function selDel(){
   const list=[...sel].map(id=>D.entries.find(e=>e.id===id)).filter(Boolean);
@@ -58,7 +67,7 @@ async function selDel(){
   if(!ok)return;
   actMany(list.map(e=>['deleteEntry',[e.id,'one']]),selStop)}
 let LKS=new Set();/* transacties in een koppeling */
-const item=(e,sd)=>`<div class="item${selMode&&sel.has(e.id)?' sel':''}" data-id="${esc(e.id)}">${dot(e.category)}<div class="t"><b>${esc(e.title)}${e.seriesId?' <span class="rep">↻</span>':''}${LKS.has(e.id)?' <span class="rep">⇄</span>':''}</b><span>${sd?esc(fmt(e.date))+' · ':''}${esc(e.category)}</span></div><div class="val ${vc(e)}">${typ(e)==='Income'?'+':typ(e)==='Saving'?'':'−'}${eur(e.amount)}</div></div>`;
+const item=(e,sd)=>`<div class="item${selMode&&sel.has(e.id)?' sel':''}" data-id="${esc(e.id)}">${dot(e.category)}<div class="t"><b>${esc(cap(e.title))}${e.seriesId?' <span class="rep">↻</span>':''}${LKS.has(e.id)?' <span class="rep">⇄</span>':''}</b><span>${sd?esc(fmt(e.date))+' · ':''}${esc(e.category)}</span></div><div class="val ${vc(e)}">${typ(e)==='Income'?'+':typ(e)==='Saving'?'':'−'}${eur(e.amount)}</div></div>`;
 
 /* tik op een transactie (geen inline onclick met data uit de sheet) */
 let lpT=null,heldItem=false,lpX=0,lpY=0;/* lang indrukken op een transactie start het selecteren */
@@ -393,10 +402,13 @@ function viewEntry(id){
   const t=typ(e),sg=t==='Income'?'+':t==='Saving'?'':'−',[y,m,d]=e.date.split('-'),sr=e.seriesId?D.series.find(x=>x.id===e.seriesId):null;
   const wd=new Date(+y,+m-1,+d).toLocaleDateString('nl-BE',{weekday:'long'});
   const tg=e.link&&D.entries.find(x=>x.id===e.link),back=D.entries.filter(x=>x.link===e.id&&sgn(x)>0);let lk='',lb='';
-  if(sgn(e)>0&&tg&&sgn(tg)<0){lk=`<div>${VI.lnk}<span>Terugbetaling voor ${esc(tg.title)} (−${eur(tg.amount)})</span></div>`;lb='<button type="button" class="link" data-click="vUnlink">Ontkoppelen</button>'}
+  if(sgn(e)>0&&tg&&sgn(tg)<0){lk=`<div>${VI.lnk}<span>Terugbetaling voor ${esc(cap(tg.title))} (−${eur(tg.amount)})</span></div>`;lb='<button type="button" class="link" data-click="vUnlink">Ontkoppelen</button>'}
   else if(sgn(e)>0)lb='<button type="button" class="link" data-click="vLink">Koppelen aan een uitgave</button>';
-  else if(sgn(e)<0&&!isBel(e)&&back.length){const r=roundAmt(back.reduce((s,x)=>s+x.amount,0));lk=`<div>${VI.lnk}<span>Terugbetaald: +${eur(r)} · netto −${eur(Math.max(0,roundAmt(e.amount-r)))}</span></div>`}
-  $('vbody').innerHTML=`<div class="vtitle">${esc(e.title)}</div><div class="vrows">
+  else if(sgn(e)<0&&!isBel(e)){
+    if(back.length){const r=roundAmt(back.reduce((s,x)=>s+x.amount,0));lk=`<div>${VI.lnk}<span>Terugbetaald: +${eur(r)} · netto −${eur(Math.max(0,roundAmt(e.amount-r)))}</span></div>`
+      +back.map(x=>`<div class="bk"><span>${esc(cap(x.title))} · ${fmt(x.date)} · +${eur(x.amount)}</span><button type="button" class="link" data-click="vUnlinkIn" data-a="${esc(x.id)}">Los</button></div>`).join('')}
+    lb='<button type="button" class="link" data-click="vLinkIn">Terugbetaling koppelen</button>'}
+  $('vbody').innerHTML=`<div class="vtitle">${esc(cap(e.title))}</div><div class="vrows">
   <div class="${vc(e)}">${VI.amt}<span>${sg}${eur(e.amount)}</span><em>${soort(e)}</em></div>
   <div>${VI.cat}<span class="cd" style="background:${cat(e.category).color}"></span><span style="margin-left:-6px">${esc(e.category)}</span></div>
   <div>${VI.date}<span>${wd} ${+d} ${MN[+m-1]} ${esc(y)}</span></div>
@@ -412,11 +424,22 @@ function vLink(){
   const nt=norm(e.title),sc=x=>{const t=norm(x.title);return(t&&nt&&(t.includes(nt)||nt.includes(t))?0:1e6)+Math.abs(Date.parse(x.date)-Date.parse(e.date))/864e5+(x.date>e.date?400:0)};
   const all=D.entries.filter(x=>sgn(x)<0&&!isBel(x)&&x.id!==e.id).sort((a,b)=>sc(a)-sc(b));
   if(!all.length){alert('Er is geen uitgave om aan te koppelen');return}
-  const lab=x=>({label:x.title+' · '+fmt(x.date)+' · −'+eur(x.amount),v:x.id});
+  const lab=x=>({label:cap(x.title)+' · '+fmt(x.date)+' · −'+eur(x.amount),v:x.id});
   /* zonder zoekterm: alle uitgaven, de meest waarschijnlijke eerst; met zoekterm: enkel die waarin elk woord voorkomt (titel, datum, bedrag, categorie). Het scherm toont ze per 8, met pijltjes om te bladeren. */
   const find=q=>{const w=norm(q).split(/\s+/).filter(Boolean);if(!w.length)return all.map(lab);
     return all.filter(x=>{const h=norm(x.title+' '+fmt(x.date)+' '+x.date+' '+x.category+' '+eur(x.amount)+' '+x.amount);return w.every(t=>h.includes(t))}).map(lab)};
   ask('Welke uitgave wordt terugbetaald?',find(''),find).then(id=>{if(id)act('linkEntry',[viewId,id],()=>viewEntry(viewId))})}
+/* vanaf een uitgave: kies een inkomst die (een deel van) deze uitgave terugbetaalt; herhaal om er meer te koppelen */
+function vLinkIn(){
+  const e=D.entries.find(x=>x.id===viewId);if(!e||sgn(e)>=0)return;
+  const nt=norm(e.title),sc=x=>{const t=norm(x.title);return(x.link?1e7:0)+(t&&nt&&(t.includes(nt)||nt.includes(t))?0:1e6)+Math.abs(Date.parse(x.date)-Date.parse(e.date))/864e5+(x.date<e.date?400:0)};
+  const all=D.entries.filter(x=>sgn(x)>0&&x.link!==e.id).sort((a,b)=>sc(a)-sc(b));
+  if(!all.length){alert('Er is geen inkomst om te koppelen');return}
+  const lab=x=>({label:cap(x.title)+' · '+fmt(x.date)+' · +'+eur(x.amount)+(x.link?' · al gekoppeld':''),v:x.id});
+  const find=q=>{const w=norm(q).split(/\s+/).filter(Boolean);if(!w.length)return all.map(lab);
+    return all.filter(x=>{const h=norm(x.title+' '+fmt(x.date)+' '+x.date+' '+x.category+' '+eur(x.amount)+' '+x.amount);return w.every(t=>h.includes(t))}).map(lab)};
+  ask('Welke inkomst is een terugbetaling hiervoor?',find(''),find).then(id=>{if(id)act('linkEntry',[id,viewId],()=>viewEntry(viewId))})}
+function vUnlinkIn(a){act('linkEntry',[a,''],()=>viewEntry(viewId))}
 function vUnlink(){act('linkEntry',[viewId,''],()=>viewEntry(viewId))}
 let askCancel=null;/* sluit de openstaande vraag als 'annuleer' (gebruikt door de 'vorige'-knop van de telefoon) */
 function ask(title,opts,search){return new Promise(res=>{
@@ -720,7 +743,7 @@ new MutationObserver(navSync).observe($('catlist2'),{attributes:true,attributeFi
 
 /* ===== gebeurtenissen: geen inline handlers meer (zo kan de CSP 'unsafe-inline' weigeren) =====
    Knoppen dragen data-click="naam" en eventueel data-a="argument". Alleen functies in deze lijst kunnen zo worden aangeroepen. */
-const ACT={toggleFilters,showRep,backup,toggleSplit,closeForm,closeCat,vEdit,vDel,vLink,vUnlink,vClone,toggleSearch,openSettings,toggleCdd,toggleCdd2,tab,sync:()=>sync(),setType,selStop,selDel,selCat,selAll,selName,saveCat,save,resetSearch,openForm:()=>openForm(),mv,
+const ACT={toggleFilters,showRep,backup,toggleSplit,closeForm,closeCat,vEdit,vDel,vLink,vLinkIn,vUnlinkIn,vUnlink,vClone,toggleSearch,openSettings,toggleCdd,toggleCdd2,tab,sync:()=>sync(),setType,selStop,selDel,selCat,selAll,selName,saveCat,save,resetSearch,openForm:()=>openForm(),mv,
   exportSearch,exportAll,delCat,closeView,closeTop,archCat,openCat,pickColor,logout,togS,moreRes,pickTitle,pickSearch,pickCat,pickCat2};
 document.addEventListener('click',e=>{
   const el=e.target.closest&&e.target.closest('[data-click]');if(!el)return;

@@ -298,7 +298,8 @@ function saveEntry_(e, scope) {
   if (['none', 'weekly', 'monthly', 'yearly'].indexOf(rep) < 0) throw new Error('Ongeldige herhaling');
   if (!validDate_(e.date)) throw new Error('Ongeldige datum');
   [e.id, e.sid, e.newId].forEach(x => { if (x && !ID_RE_.test(String(x))) throw new Error('Ongeldig id'); });
-  e = Object.assign({}, e, { title: String(e.title || '').trim().slice(0, 200), repeat: rep });
+  const t0 = String(e.title || '').trim().slice(0, 200);
+  e = Object.assign({}, e, { title: t0.charAt(0).toUpperCase() + t0.slice(1), repeat: rep });
   const amount0 = Number(e.amount), freq = rep === 'none' ? '' : rep;
   const amount = Math.round(amount0 * 100) / 100;   // altijd op centen afgerond
   if (!(amount >= 0.01 && amount < 1e9)) throw new Error('Het bedrag moet groter zijn dan 0 en kleiner dan 1.000.000.000');

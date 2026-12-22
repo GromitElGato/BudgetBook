@@ -367,7 +367,7 @@ test('doorklikken op een categorie: transacties staan van groot naar klein', { s
   await p.click('#b-cats'); await p.waitForSelector('#v-cats .crow[data-cat]');
   await p.click('#v-cats .crow[data-cat="Auto"]'); await p.waitForSelector('#v-drill .item');
   const titels = await p.locator('#v-drill .item .t b').allInnerTexts();
-  assert.deepEqual(titels.map(t => t.trim()), ['groot', 'Tankstation', 'Tankstation', 'middel', 'klein']);
+  assert.deepEqual(titels.map(t => t.trim()), ['Groot', 'Tankstation', 'Tankstation', 'Middel', 'Klein']);
   assert.deepEqual(p.fouten, []);
   await p.ctx.close();
 });
