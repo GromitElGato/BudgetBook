@@ -557,3 +557,8 @@ input,textarea{scroll-margin-bottom:20px}
 #v-entries,#sres,#v-drill{--pos:#00f59b;--neg:#ff4757;--line:#2a2d38}
 #v-entries .item.sel[data-id],#sres .item.sel[data-id],#v-drill .item.sel[data-id]{background:var(--sel-d,#34343c)}}
 @media(prefers-color-scheme:light){#v-entries,#sres,#v-drill{--line:#c3c8d8}}
+/* rondere vakjes en knoppen, labels met evenveel ruimte links en rechts */
+.hero .two div{border-radius:18px;padding:9px 2px;text-align:center}
+.hero .two small{font-size:clamp(9.5px,2.8vw,12px);letter-spacing:-.3px}
+.tabs button{border-radius:99px}
+.hero{padding-top:calc(env(safe-area-inset-top) + 7px)}   /* boven de zoekknop evenveel ruimte als onder de vier vakjes */
