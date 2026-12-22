@@ -1,5 +1,5 @@
 @font-face{font-family:'Inter';src:url('fonts/inter.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
-:root{--bg:#f4f5f9;--card:#fff;--fg:#14161f;--mut:#7a8094;--line:#e8eaf1;--acc:#71717a;--acc2:#8a8a93;--neg:#f0506e;--pos:#16b57a;--sh:0 1px 2px #1c20330a,0 8px 24px #1c20330d}
+:root{--bg:#f4f5f9;--card:#fff;--fg:#14161f;--mut:#7a8094;--line:#e8eaf1;--acc:#55555e;--acc2:#6b6b74;--neg:#f0506e;--pos:#16b57a;--sh:0 1px 2px #1c20330a,0 8px 24px #1c20330d}
 @media(prefers-color-scheme:dark){:root{--bg:#0e1017;--card:#171a24;--fg:#f2f3f8;--mut:#8a90a6;--line:#242836;--sh:none}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 "Inter",-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) 0 180px}
@@ -268,7 +268,7 @@ body{padding-top:0}
 .hero .mnav button#pv svg,.hero .mnav button#nx svg{height:calc(var(--mf) * .60);width:calc(var(--mf) * .36);transform:translateY(calc(var(--mf) * .03))}
 
 /* ===== ronde 18: naadloze balken, lichte vakjes, suggesties, echte downloadknoppen ===== */
-/* het blok bovenaan is één effen themakleur (grijs #71717a), gelijk aan de statusbalk en de onderbalk */
+/* het blok bovenaan is één effen themakleur (grijs #55555e), gelijk aan de statusbalk en de onderbalk */
 .hero{background:var(--acc)}
 /* kleine vakjes: lichtgrijs met donkere tekst, goed zichtbaar op de grijze achtergrond */
 .hero .two div{background:#e4e4e7;color:#18181b}
@@ -323,7 +323,7 @@ body{padding-top:0}
 
 /* ===== ronde 20: beter leesbare groen/rood/paars als tekst; subtielere regel onder de titel ===== */
 /* --pos/--neg/--acct zijn tekstkleuren (donkerder in licht, lichter in donker); --posbg/--negbg zijn vlakken waarop witte letters/icoon staan */
-:root{--pos:#087a4b;--neg:#c8203f;--acct:var(--acct-l,#52525b);--sub:#757b8f;--posbg:#087a4b;--negbg:#c8203f}
+:root{--pos:#087a4b;--neg:#c8203f;--acct:var(--acct-l,#3f3f46);--sub:#757b8f;--posbg:#087a4b;--negbg:#c8203f}
 @media(prefers-color-scheme:dark){:root{--pos:#1fc487;--neg:#ff6b86;--acct:var(--acct-d,#b4b4bd);--sub:#8990a8}}
 .sav{color:var(--acct)}
 .rep{color:var(--acct)!important}
@@ -495,10 +495,10 @@ input,textarea{scroll-margin-bottom:20px}
 .tabs{gap:8px;padding-left:14px;padding-right:14px}
 
 /* balken boven en onder, vakjes en knoppen: zelfde grijs in lichte en donkere modus */
-.hero,.tabs,#selbar{background:#52525b}
-.hero .two div,.tabs button{background:#71717a;color:#fff}.hero .two small{color:#fff}
+.hero,.tabs,#selbar{background:#3f3f46}
+.hero .two div,.tabs button{background:#55555e;color:#fff}.hero .two small{color:#fff}
 /* gekozen knop: subtiel lichter met zachte gloed */
-.tabs button.on{color:#fff;background:#34343b;box-shadow:none}
+.tabs button.on{color:#fff;background:#232329;box-shadow:none}
 /* selectiebalk: plaats voor de knop Naam; vraag met invoerveld boven het toetsenbord */
 #selcnt small{display:none}#selbar{gap:6px}
 #ask:has(input:not(.askq)){bottom:calc(20px + var(--kb,0px))}
