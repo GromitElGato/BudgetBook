@@ -568,8 +568,8 @@ input,textarea{scroll-margin-bottom:20px}
 .hero{padding-left:max(8px,calc((100vw - 560px) / 2 + 8px));padding-right:max(8px,calc((100vw - 560px) / 2 + 8px))}
 .hero .two{gap:6px}
 .hero .two b{font-size:clamp(13px,3.9vw,17px);padding:0 5px}
-/* jaaroverzicht: groen en rood zoals bij de transacties, neonoranje voor beleggingen, Yves Klein-blauw voor spaargeld */
-#v-report{--bel:#f25000;--spr:#002fa7}
-@media(prefers-color-scheme:dark){#v-report{--pos:#00f59b;--neg:#ff4757;--bel:#ff6a00;--spr:#3366ff}}
+/* jaaroverzicht: groen en rood zoals bij de transacties, neonoranje voor beleggingen, paars voor spaargeld */
+#v-report{--bel:#f25000;--spr:#9b4dff}
+@media(prefers-color-scheme:dark){#v-report{--pos:#00f59b;--neg:#ff4757;--bel:#ff6a00}}
 #v-report .cbel{color:var(--bel)}
 #v-report .cspr{color:var(--spr)}
