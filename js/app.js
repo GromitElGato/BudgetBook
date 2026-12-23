@@ -15,11 +15,16 @@ let selMode=false;const sel=new Set();
 function selReset(){selMode=false;sel.clear();document.body.classList.remove('selmode')}
 function selStart(){selMode=true;sel.clear();document.body.classList.add('selmode');updateSelBar();render()}
 function selStop(){selReset();render()}
-function updateSelBar(){$('selcnt').innerHTML='<b>'+sel.size+'</b><small> geselecteerd</small>'}
+/* de transacties die 'Alles' (de)selecteert: de zoekresultaten, of de getoonde maand */
+const selScope=()=>view==='search'?filtered().map(e=>e.id):D.entries.filter(e=>e.date.startsWith(key(cur))).map(e=>e.id);
+/* het vinkvakje in 'Alles' toont de stand: leeg = niets, streepje = een deel, vinkje = alles */
+function updateSelBar(){$('selcnt').innerHTML='<b>'+sel.size+'</b><small> geselecteerd</small>';
+  const ids=selScope(),n=ids.filter(i=>sel.has(i)).length;
+  $('selall').setAttribute('aria-checked',!n?'false':n===ids.length?'true':'mixed')}
 function toggleSel(id,on){const add=on===undefined?!sel.has(id):on;add?sel.add(id):sel.delete(id);
   document.querySelectorAll('.item[data-id]').forEach(el=>{if(el.dataset.id===id)el.classList.toggle('sel',add)});updateSelBar()}
 function selAll(){
-  const ids=view==='search'?filtered().map(e=>e.id):D.entries.filter(e=>e.date.startsWith(key(cur))).map(e=>e.id);
+  const ids=selScope();
   const all=ids.length&&ids.every(i=>sel.has(i));ids.forEach(i=>all?sel.delete(i):sel.add(i));updateSelBar();render()}
 /* na een bulkwijziging blijft de selectie staan; de aangepaste transacties veren even op en een vinkje bevestigt dat het gelukt is */
 let okT=0;
@@ -34,6 +39,11 @@ function okFx(txt,kind){let o=$('okfx');
   if(navigator.vibrate)try{navigator.vibrate(12)}catch(e){}
   o.classList.remove('show');void o.offsetWidth;o.classList.add('show');clearTimeout(okT);okT=setTimeout(()=>o.classList.remove('show'),1300)}
 const calmMo=()=>window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* één knop 'Aanpassen': eerst kiezen wat je wilt wijzigen */
+async function selEdit(){
+  if(!sel.size){alert('Selecteer eerst een of meer transacties');return}
+  const wat=await ask(`${sel.size} ${sel.size===1?'transactie':'transacties'} aanpassen`,[{label:'Naam wijzigen',v:selName},{label:'Categorie wijzigen',v:selCat}]);
+  if(wat)wat()}
 /* categorie van alle geselecteerde transacties wijzigen (elke transactie wordt een gewone wijziging in de wachtrij) */
 async function selCat(){
   const list=[...sel].map(id=>D.entries.find(e=>e.id===id)).filter(Boolean);
@@ -135,6 +145,7 @@ function render(){
   $('mn').textContent=rep?ry:MN[cur.getMonth()]+' '+cur.getFullYear();$('nx').disabled=atNow();$('pv').disabled=atFirst();
   $('inc').textContent=num(inc);$('exp').textContent=num(exp);$('bel').textContent=num(bel);$('sv').textContent=num(sv);fitAmts();/* zonder €-teken: zo blijven de cijfers groter */
   if(view==='entries')entries(month);if(view==='cats')cats(month);if(view==='report')report();if(view==='search')runSearch();if(view==='drill'&&DR)drillView();if(view==='settings')settings();
+  if(selMode)updateSelBar();/* andere maand: het vinkvakje 'Alles' opnieuw bepalen */
   if(pendingNew&&D.categories.length&&!document.body.classList.contains('open')){pendingNew=false;openForm()}
   navSync()}
 function entries(month){
@@ -754,7 +765,7 @@ new MutationObserver(navSync).observe($('catlist2'),{attributes:true,attributeFi
 
 /* ===== gebeurtenissen: geen inline handlers meer (zo kan de CSP 'unsafe-inline' weigeren) =====
    Knoppen dragen data-click="naam" en eventueel data-a="argument". Alleen functies in deze lijst kunnen zo worden aangeroepen. */
-const ACT={toggleFilters,showRep,backup,toggleSplit,closeForm,closeCat,vEdit,vDel,vLink,vLinkIn,vUnlinkIn,vUnlink,vClone,toggleSearch,openSettings,toggleCdd,toggleCdd2,tab,sync:()=>sync(),setType,selStop,selDel,selCat,selAll,selName,saveCat,save,resetSearch,openForm:()=>openForm(),mv,pickMonth,
+const ACT={toggleFilters,showRep,backup,toggleSplit,closeForm,closeCat,vEdit,vDel,vLink,vLinkIn,vUnlinkIn,vUnlink,vClone,toggleSearch,openSettings,toggleCdd,toggleCdd2,tab,sync:()=>sync(),setType,selStop,selDel,selAll,selEdit,saveCat,save,resetSearch,openForm:()=>openForm(),mv,pickMonth,
   exportSearch,exportAll,delCat,closeView,closeTop,archCat,openCat,pickColor,logout,togS,moreRes,pickTitle,pickSearch,pickCat,pickCat2};
 document.addEventListener('click',e=>{
   const el=e.target.closest&&e.target.closest('[data-click]');if(!el)return;

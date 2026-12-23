@@ -309,6 +309,13 @@ body{padding-top:0}
 /* knop 'Categorie' (wijzigen) in de selectiebalk: potloodje erachter */
 #selbar button.go{display:flex;align-items:center;gap:6px}
 
+/* 'Alles' is een vinkvakje: leeg, streepje (deel geselecteerd) of vinkje (alles) */
+#selall{display:flex;align-items:center;gap:7px}
+#selall i{width:18px;height:18px;border-radius:50%;border:2px solid #fff;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:800;line-height:1}
+#selall:not([aria-checked=false]) i{background:#fff;color:#27272a}
+#selall[aria-checked=true] i::before{content:'✓'}
+#selall[aria-checked=mixed] i::before{content:'–'}
+
 /* zoekscherm: datumvelden mogen krimpen i.p.v. buiten het scherm te lopen (een flex-kind en een date-input hebben standaard een minimumbreedte) */
 .two2>div{min-width:0}
 .two2 input.f{min-width:0;max-width:100%}
@@ -535,6 +542,7 @@ input,textarea{scroll-margin-bottom:20px}
 .ytiles>div{padding:10px}
 .ytiles small{font-size:clamp(11px,3.3vw,13px);white-space:nowrap}
 .ytiles+.bars{margin-top:30px}
+h3+.ytiles{margin-top:8px}   /* meer lucht onder de titel 'in cijfers' */
 .bars>div{cursor:pointer;border-radius:6px}
 .bars>div.on{background:color-mix(in srgb,var(--fg) 12%,transparent)}
 .mdet{margin-top:12px;border-top:1px solid var(--line);padding-top:10px;font-size:16px;font-weight:600}
