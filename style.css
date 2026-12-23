@@ -568,8 +568,12 @@ input,textarea{scroll-margin-bottom:20px}
 .hero{padding-left:max(8px,calc((100vw - 560px) / 2 + 8px));padding-right:max(8px,calc((100vw - 560px) / 2 + 8px))}
 .hero .two{gap:6px}
 .hero .two b{font-size:clamp(13px,3.9vw,17px);padding:0 5px}
-/* jaaroverzicht: groen en rood zoals bij de transacties, neonoranje voor beleggingen, paars voor spaargeld */
-#v-report{--bel:#f25000;--spr:#9b4dff}
-@media(prefers-color-scheme:dark){#v-report{--pos:#00f59b;--neg:#ff4757;--bel:#ff6a00}}
-#v-report .cbel{color:var(--bel)}
-#v-report .cspr{color:var(--spr)}
+/* jaaroverzicht: vier gekleurde tegels met zwarte letters; de grafiek gebruikt dezelfde kleuren (licht en donker gelijk) */
+#v-report{--pos:#2dd4a0;--neg:#ff7a8c;--bel:#ffb52e;--spr:#a5a8ff}
+.ytiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ytiles>div{border-radius:14px;padding:10px 12px;color:#000}
+.ytiles span,.ytiles small{display:block;font-size:13px;font-weight:700}
+.ytiles b{display:block;font-size:clamp(15px,5.2vw,19px);font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ytiles .tinc{background:var(--pos)}.ytiles .texp{background:var(--neg)}.ytiles .tbel{background:var(--bel)}.ytiles .tspr{background:var(--spr)}
+.ytiles>div{padding:10px}
+.ytiles small{font-size:clamp(11px,3.3vw,13px);white-space:nowrap}

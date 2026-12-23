@@ -271,8 +271,9 @@ function report(){
   const y=ry,yr=eff(D.entries.filter(e=>e.date.startsWith(y+'-'))),mi=Array(12).fill(0),me=Array(12).fill(0),ms=Array(12).fill(0),mb=Array(12).fill(0);
   yr.forEach(e=>{const t=typ(e);if(svc(e)&&t!=='Saving')return;(t==='Income'?mi:t==='Saving'?ms:isBel(e)?mb:me)[+e.date.slice(5,7)-1]+=e.amount});
   const sum=a=>a.reduce((x,z)=>x+z,0),mx=Math.max(1,...mi,...me,...mb,...ms),ti=sum(mi),te=sum(me),ts=sum(ms),tb=sum(mb),ex=rows(yr.filter(isExp),'Expense','',true);
-  const line=(l,v,c)=>`<div class="item" style="box-shadow:none;padding:6px 0;margin:0;background:none;cursor:default"><div class="t"><span>${l}</span></div><div class="val ${c}">${v}</div></div>`;
-  $('v-report').innerHTML=`<div class="card"><h3>${y} in cijfers</h3>${line('Inkomsten',eur(ti),'pos')}${line('Uitgaven',eur(te),'neg')}${line('Beleggingen',eur(tb),'cbel')}${line('Spaargeld',eur(ts),'cspr')}<div class="qline"></div>${line('Beleggingsquote',ti?Math.round(tb/ti*100)+'%':'—','')}${line('Spaarquote',ti?Math.round(ts/ti*100)+'%':'—','')}</div>
+  /* vier tegels; beleggingen en spaargeld tonen meteen hun aandeel in de inkomsten */
+  const tile=(l,v,c,q)=>`<div class="${c}"><span>${l}</span><b>${eur(v)}</b><small>${q!==undefined&&ti?Math.round(q/ti*100)+'% van inkomsten':'&nbsp;'}</small></div>`;
+  $('v-report').innerHTML=`<div class="card"><h3>${y} in cijfers</h3><div class="ytiles">${tile('Inkomsten',ti,'tinc')}${tile('Uitgaven',te,'texp')}${tile('Beleggingen',tb,'tbel',tb)}${tile('Spaargeld',ts,'tspr',ts)}</div></div>
    <div class="card"><h3>Per maand</h3><div class="key"><span><em style="background:var(--pos)"></em>Inkomsten</span><span><em style="background:var(--neg)"></em>Uitgaven</span><span><em style="background:var(--bel)"></em>Belegd</span><span><em style="background:var(--spr)"></em>Spaargeld</span></div><div class="bars">${mi.map((v,i)=>`<div><div class="pair"><i style="height:${v/mx*100}%;background:var(--pos)"></i><i style="height:${me[i]/mx*100}%;background:var(--neg)"></i><i style="height:${mb[i]/mx*100}%;background:var(--bel)"></i><i style="height:${ms[i]/mx*100}%;background:var(--spr)"></i></div><small>${MN[i][0].toUpperCase()}</small></div>`).join('')}</div></div>
    <div class="card"><h3>Uitgaven ${y}</h3>${ex.tot?donut(ex,true)+ex.html:'<div class="empty">Geen gegevens</div>'}</div>
 `;
