@@ -541,7 +541,7 @@ input,textarea{scroll-margin-bottom:20px}
 .ytiles>div{padding:10px}
 .ytiles small{font-size:clamp(11px,3.3vw,13px);white-space:nowrap}
 .ytiles+.bars{margin-top:30px}
-h3+.ytiles{margin-top:8px}   /* meer lucht onder de titel 'in cijfers' */
+h3+.ytiles{margin-top:28.2px}   /* zelfde zichtbare afstand als tussen 'Uitgaven' en de eerste categorie (marges vallen samen: dit is de totale afstand) */
 .bars>div{cursor:pointer;border-radius:6px}
 .bars>div.on{background:color-mix(in srgb,var(--fg) 12%,transparent)}
 .mdet{margin-top:12px;border-top:1px solid var(--line);padding-top:10px;font-size:16px;font-weight:600}
