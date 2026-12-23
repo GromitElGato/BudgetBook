@@ -131,6 +131,7 @@ function render(){
   const k=key(cur),month=byNew(D.entries.filter(e=>e.date.startsWith(k)));
   const rep=view==='report',per=eff(rep?D.entries.filter(e=>e.date.startsWith(ry+'-')):month);LKS=linkSet();/* bovenaan: maand, of jaar bij het rapport */
   const tot=f=>roundAmt(per.filter(f).reduce((s,e)=>s+e.amount,0)),inc=tot(e=>sgn(e)>0),bel=tot(isBel),exp=tot(isExp),sv=tot(e=>typ(e)==='Saving');
+  document.querySelector('.hero .two').classList.toggle('hide',rep);/* op Jaar staan dezelfde cijfers al in de tegels */
   $('mn').textContent=rep?ry:MN[cur.getMonth()]+' '+cur.getFullYear();$('nx').disabled=atNow();$('pv').disabled=atFirst();
   $('inc').textContent=num(inc);$('exp').textContent=num(exp);$('bel').textContent=num(bel);$('sv').textContent=num(sv);fitAmts();/* zonder €-teken: zo blijven de cijfers groter */
   if(view==='entries')entries(month);if(view==='cats')cats(month);if(view==='report')report();if(view==='search')runSearch();if(view==='drill'&&DR)drillView();if(view==='settings')settings();
@@ -153,15 +154,10 @@ function rows(l,type,kind,pct){
   const m=sums(l),cs=D.categories.filter(c=>m[c.name]).sort((a,b)=>m[b.name]-m[a.name]),tot=roundAmt(cs.reduce((s,c)=>s+m[c.name],0));
   return{cs,m,tot,html:cs.map(c=>`<div class="crow"${kind?` data-cat="${esc(c.name)}" data-kind="${kind}"`:''}><div class="h"><span>${esc(c.name)}</span><span>${eur(m[c.name])}${pct&&tot?`<small class="pc">${Math.round(m[c.name]/tot*100)}%</small>`:''}</span></div><div class="bar"><i style="width:${m[c.name]/tot*100}%;background:${c.color}"></i></div></div>`).join('')}
 }
-function donut(r,noLeg){
-  if(!r.tot)return'<div class="empty">Geen gegevens</div>';
-  let a=0;const g=r.cs.map(c=>{const s=a;a+=r.m[c.name]/r.tot*100;return`${c.color} ${s}% ${a}%`}).join(',');
-  return`<div class="donut"><div class="ring" style="background:conic-gradient(${g})"><i>${eur(r.tot).replace(',00','')}</i></div>
-  ${noLeg?'':`<div class="leg">${r.cs.map(c=>{const p=r.m[c.name]/r.tot*100;return`<div><em style="background:${c.color}"></em>${esc(c.name)}<b>${p<1?'<1':Math.round(p)}%</b></div>`}).join('')}</div>`}</div>`
-}
+const kop=(t,r)=>`<h3 class="htot">${t}${r.tot?`<span>${eur(r.tot)}</span>`:''}</h3>`;
 function cats(month){
   month=eff(month);const b=rows(month.filter(isBel),'Expense','bel'),e=rows(month.filter(isExp),'Expense','exp',true),i=rows(month.filter(x=>sgn(x)>0),'Income','inc'),s=rows(month.filter(x=>typ(x)==='Saving'),'Saving','sav');
-  $('v-cats').innerHTML=`<div class="card"><h3>Uitgaven</h3>${e.tot?donut(e,true)+e.html:'<div class="empty">Geen gegevens</div>'}</div>
+  $('v-cats').innerHTML=`<div class="card">${kop('Uitgaven',e)}${e.tot?e.html:'<div class="empty">Geen gegevens</div>'}</div>
   ${b.tot?`<div class="card"><h3>Beleggingen</h3>${b.html}</div>`:''}${s.tot?`<div class="card"><h3>Spaargeld</h3>${s.html}</div>`:''}${i.tot?`<div class="card"><h3>Inkomsten</h3>${i.html}</div>`:''}`;
 }
 /* doorklikken: tik op een categorie in het tabblad Maand en zie de transacties van die maand (zoekweergave, vooraf ingevuld) */
@@ -267,14 +263,18 @@ function settings(){
   $('v-settings').innerHTML=`<div class="card"><h3>Categorieën beheren</h3>${manage()}<button class="more" data-click="openCat">+ Nieuwe categorie</button></div>
    <div class="sbtns"><button class="dlbtn sbtn" id="bkbtn" data-click="backup">Back-up downloaden</button><button class="dlbtn sbtn" data-click="logout">Uitloggen</button></div>`;
 }
+let selM='';/* aangetikte maand in de grafiek, als 'jaar-maand' */
+function pickMonth(i){selM=selM===ry+'-'+i?'':ry+'-'+i;report()}
 function report(){
   const y=ry,yr=eff(D.entries.filter(e=>e.date.startsWith(y+'-'))),mi=Array(12).fill(0),me=Array(12).fill(0),ms=Array(12).fill(0),mb=Array(12).fill(0);
   yr.forEach(e=>{const t=typ(e);if(svc(e)&&t!=='Saving')return;(t==='Income'?mi:t==='Saving'?ms:isBel(e)?mb:me)[+e.date.slice(5,7)-1]+=e.amount});
   const sum=a=>a.reduce((x,z)=>x+z,0),mx=Math.max(1,...mi,...me,...mb,...ms),ti=sum(mi),te=sum(me),ts=sum(ms),tb=sum(mb),ex=rows(yr.filter(isExp),'Expense','',true);
   /* vier tegels; beleggingen en spaargeld tonen meteen hun aandeel in de inkomsten */
   const tile=(l,v,c,q)=>`<div class="${c}"><span>${l}</span><b>${eur(v)}</b><small>${q!==undefined&&ti?Math.round(q/ti*100)+'% van inkomsten':'&nbsp;'}</small></div>`;
-  $('v-report').innerHTML=`<div class="card"><h3>${y} in cijfers</h3><div class="ytiles">${tile('Inkomsten',ti,'tinc')}${tile('Uitgaven',te,'texp')}${tile('Beleggingen',tb,'tbel',tb)}${tile('Spaargeld',ts,'tspr',ts)}</div><div class="bars">${mi.map((v,i)=>`<div><div class="pair"><i style="height:${v/mx*100}%;background:var(--pos)"></i><i style="height:${me[i]/mx*100}%;background:var(--neg)"></i><i style="height:${mb[i]/mx*100}%;background:var(--bel)"></i><i style="height:${ms[i]/mx*100}%;background:var(--spr)"></i></div><small>${MN[i][0].toUpperCase()}</small></div>`).join('')}</div></div>
-   <div class="card"><h3>Uitgaven ${y}</h3>${ex.tot?donut(ex,true)+ex.html:'<div class="empty">Geen gegevens</div>'}</div>
+  const det=()=>{const i=[...Array(12).keys()].find(i=>selM===y+'-'+i);if(i===undefined)return'';
+    return`<div class="mdet"><b>${MN[i]} ${y}</b>${[['Inkomsten',mi,'pos'],['Uitgaven',me,'neg'],['Beleggingen',mb,'bel'],['Spaargeld',ms,'spr']].map(([l,v,c])=>`<div><em style="background:var(--${c})"></em>${l}<span>${eur(v[i])}</span></div>`).join('')}</div>`};
+  $('v-report').innerHTML=`<div class="card"><h3>${y} in cijfers</h3><div class="ytiles">${tile('Inkomsten',ti,'tinc')}${tile('Uitgaven',te,'texp')}${tile('Beleggingen',tb,'tbel',tb)}${tile('Spaargeld',ts,'tspr',ts)}</div><div class="bars">${mi.map((v,i)=>`<div class="${selM===y+'-'+i?'on':''}" data-click="pickMonth" data-a="${i}" role="button" aria-label="${MN[i]}"><div class="pair"><i style="height:${v/mx*100}%;background:var(--pos)"></i><i style="height:${me[i]/mx*100}%;background:var(--neg)"></i><i style="height:${mb[i]/mx*100}%;background:var(--bel)"></i><i style="height:${ms[i]/mx*100}%;background:var(--spr)"></i></div><small>${MN[i][0].toUpperCase()}</small></div>`).join('')}</div>${det()}</div>
+   <div class="card">${kop('Uitgaven '+y,ex)}${ex.tot?ex.html:'<div class="empty">Geen gegevens</div>'}</div>
 `;
 }
 
@@ -754,7 +754,7 @@ new MutationObserver(navSync).observe($('catlist2'),{attributes:true,attributeFi
 
 /* ===== gebeurtenissen: geen inline handlers meer (zo kan de CSP 'unsafe-inline' weigeren) =====
    Knoppen dragen data-click="naam" en eventueel data-a="argument". Alleen functies in deze lijst kunnen zo worden aangeroepen. */
-const ACT={toggleFilters,showRep,backup,toggleSplit,closeForm,closeCat,vEdit,vDel,vLink,vLinkIn,vUnlinkIn,vUnlink,vClone,toggleSearch,openSettings,toggleCdd,toggleCdd2,tab,sync:()=>sync(),setType,selStop,selDel,selCat,selAll,selName,saveCat,save,resetSearch,openForm:()=>openForm(),mv,
+const ACT={toggleFilters,showRep,backup,toggleSplit,closeForm,closeCat,vEdit,vDel,vLink,vLinkIn,vUnlinkIn,vUnlink,vClone,toggleSearch,openSettings,toggleCdd,toggleCdd2,tab,sync:()=>sync(),setType,selStop,selDel,selCat,selAll,selName,saveCat,save,resetSearch,openForm:()=>openForm(),mv,pickMonth,
   exportSearch,exportAll,delCat,closeView,closeTop,archCat,openCat,pickColor,logout,togS,moreRes,pickTitle,pickSearch,pickCat,pickCat2};
 document.addEventListener('click',e=>{
   const el=e.target.closest&&e.target.closest('[data-click]');if(!el)return;

@@ -349,7 +349,8 @@ test('categorieën: uitgaven en per categorie staan in één kaart', { skip: SKI
   assert.equal(await p.locator('#v-cats h3', { hasText: 'Per categorie' }).count(), 0);
   assert.equal(await p.locator('#v-cats h3', { hasText: 'Uitgaven' }).count(), 1);
   const kaart = p.locator('#v-cats .card', { has: p.locator('h3', { hasText: 'Uitgaven' }) });
-  assert.equal(await kaart.locator('.ring').count(), 1);
+  assert.equal(await kaart.locator('.ring').count(), 0);
+  assert.match(await kaart.locator('h3 span').innerText(), /€/);
   assert.equal(await kaart.locator('.crow').count(), 1);
   assert.match(await kaart.locator('.crow .pc').innerText(), /^100%$/);
   assert.equal(await kaart.locator('.leg').count(), 0);
