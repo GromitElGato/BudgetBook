@@ -577,3 +577,4 @@ input,textarea{scroll-margin-bottom:20px}
 .ytiles .tinc{background:var(--pos)}.ytiles .texp{background:var(--neg)}.ytiles .tbel{background:var(--bel)}.ytiles .tspr{background:var(--spr)}
 .ytiles>div{padding:10px}
 .ytiles small{font-size:clamp(11px,3.3vw,13px);white-space:nowrap}
+.ytiles+.bars{margin-top:16px}
