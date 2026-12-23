@@ -17,10 +17,10 @@ function selStart(){selMode=true;sel.clear();document.body.classList.add('selmod
 function selStop(){selReset();render()}
 /* de transacties die 'Alles' (de)selecteert: de zoekresultaten, of de getoonde maand */
 const selScope=()=>view==='search'?filtered().map(e=>e.id):D.entries.filter(e=>e.date.startsWith(key(cur))).map(e=>e.id);
-/* het vinkvakje in 'Alles' toont de stand: leeg = niets, streepje = een deel, vinkje = alles */
+/* het rondje in 'Alles' heeft twee standen: vinkje = alles geselecteerd, leeg = niet alles */
 function updateSelBar(){$('selcnt').innerHTML='<b>'+sel.size+'</b><small> geselecteerd</small>';
-  const ids=selScope(),n=ids.filter(i=>sel.has(i)).length;
-  $('selall').setAttribute('aria-checked',!n?'false':n===ids.length?'true':'mixed')}
+  const ids=selScope();
+  $('selall').setAttribute('aria-checked',ids.length>0&&ids.every(i=>sel.has(i)))}
 function toggleSel(id,on){const add=on===undefined?!sel.has(id):on;add?sel.add(id):sel.delete(id);
   document.querySelectorAll('.item[data-id]').forEach(el=>{if(el.dataset.id===id)el.classList.toggle('sel',add)});updateSelBar()}
 function selAll(){
