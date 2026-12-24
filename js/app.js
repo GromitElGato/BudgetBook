@@ -123,18 +123,6 @@ function tab(t){selReset();if(t==='report'&&view!=='report')ry=cur.getFullYear()
   ['pointerup','pointerleave','pointercancel'].forEach(v=>b.addEventListener(v,stop));
   b.addEventListener('click',e=>{if(held){held=false;e.stopImmediatePropagation();e.preventDefault()}},true);
   b.addEventListener('contextmenu',e=>e.preventDefault())});
-/* vegen in Transacties, Maand en Jaar: naar rechts = vorige, naar links = volgende */
-let sw=null;
-document.addEventListener('touchstart',e=>{sw=null;
-  if(e.touches.length!==1||!['entries','cats','report'].includes(view))return;
-  if(['open','viewing','cedit','asking','busy','dragmode'].some(c=>document.body.classList.contains(c)))return;
-  if(e.target.closest('.tabs,.fab,.sync,#selbar,input,select,textarea'))return;
-  const p=e.touches[0];sw={x:p.clientX,y:p.clientY,t:Date.now()}},{passive:true});
-document.addEventListener('touchcancel',()=>{sw=null});
-document.addEventListener('touchend',e=>{if(!sw)return;const s=sw,p=e.changedTouches[0];sw=null;
-  const dx=p.clientX-s.x,dy=p.clientY-s.y;
-  if(Math.abs(dx)<60||Math.abs(dx)<1.5*Math.abs(dy)||Date.now()-s.t>800)return;
-  mv(dx>0?-1:1)},{passive:true});
 function toggleSearch(){selReset();if(view==='search'){view=lastView}else{lastView=view;view='search';drawSChips()}show()}
 function show(){
   ['entries','cats','report','search','drill','settings'].forEach(x=>$('v-'+x).classList.toggle('hide',x!==view));
