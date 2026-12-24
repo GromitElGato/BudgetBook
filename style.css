@@ -550,7 +550,7 @@ h3+.ytiles{margin-top:28.2px}   /* zelfde zichtbare afstand als tussen 'Uitgaven
 .mdet>b{display:block;text-transform:capitalize;font-weight:800;margin-bottom:4px}
 .mdet>div{display:flex;align-items:center;gap:8px;padding:3px 0}.mdet em{width:10px;height:10px;border-radius:50%}
 .mdet span{margin-left:auto;font-weight:800;font-variant-numeric:tabular-nums}
-h3.htot{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+h3.htot{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:19px;color:var(--fg);letter-spacing:0;padding-bottom:2px;border-bottom:1px solid currentColor}
 h3.htot span{color:var(--fg);letter-spacing:0;font-size:19px;white-space:nowrap;font-variant-numeric:tabular-nums}
 
 /* lange categorienaam over twee regels: regels dichter bij elkaar; de opvulling houdt een naam van één regel precies op zijn plaats */
