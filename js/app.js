@@ -169,7 +169,7 @@ const kop=(t,r)=>`<h3 class="htot">${t}${r.tot?`<span>${eur(r.tot)}</span>`:''}<
 function cats(month){
   month=eff(month);const b=rows(month.filter(isBel),'Expense','bel'),e=rows(month.filter(isExp),'Expense','exp',true),i=rows(month.filter(x=>sgn(x)>0),'Income','inc'),s=rows(month.filter(x=>typ(x)==='Saving'),'Saving','sav');
   $('v-cats').innerHTML=`<div class="card">${kop('Uitgaven',e)}${e.tot?e.html:'<div class="empty">Geen gegevens</div>'}</div>
-  ${b.tot?`<div class="card"><h3>Beleggingen</h3>${b.html}</div>`:''}${s.tot?`<div class="card"><h3>Spaargeld</h3>${s.html}</div>`:''}${i.tot?`<div class="card"><h3>Inkomsten</h3>${i.html}</div>`:''}`;
+  ${i.tot?`<div class="card"><h3>Inkomsten</h3>${i.html}</div>`:''}${b.tot?`<div class="card"><h3>Beleggingen</h3>${b.html}</div>`:''}${s.tot?`<div class="card"><h3>Spaargeld</h3>${s.html}</div>`:''}`;
 }
 /* doorklikken: tik op een categorie in het tabblad Maand en zie de transacties van die maand (zoekweergave, vooraf ingevuld) */
 let DR=null;/* {name,kind,title}: de categorie waarop je doorklikte */

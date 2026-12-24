@@ -550,3 +550,6 @@ h3+.ytiles{margin-top:28.2px}   /* zelfde zichtbare afstand als tussen 'Uitgaven
 .mdet span{margin-left:auto;font-weight:800;font-variant-numeric:tabular-nums}
 h3.htot{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 h3.htot span{color:var(--fg);letter-spacing:0;font-size:19px;white-space:nowrap;font-variant-numeric:tabular-nums}
+
+/* lange categorienaam over twee regels: regels dichter bij elkaar; de opvulling houdt een naam van één regel precies op zijn plaats */
+.item[data-id] .t span{display:block;line-height:1.2;padding:1.4px 0 3.2px}
