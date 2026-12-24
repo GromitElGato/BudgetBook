@@ -141,7 +141,8 @@ function render(){
   const k=key(cur),month=byNew(D.entries.filter(e=>e.date.startsWith(k)));
   const rep=view==='report',per=eff(rep?D.entries.filter(e=>e.date.startsWith(ry+'-')):month);LKS=linkSet();/* bovenaan: maand, of jaar bij het rapport */
   const tot=f=>roundAmt(per.filter(f).reduce((s,e)=>s+e.amount,0)),inc=tot(e=>sgn(e)>0),bel=tot(isBel),exp=tot(isExp),sv=tot(e=>typ(e)==='Saving');
-  document.querySelector('.hero .two').classList.toggle('hide',rep);/* op Jaar staan dezelfde cijfers al in de tegels */
+  document.querySelector('.hero .two').classList.toggle('hide',rep||view==='cats'||view==='drill');/* niet op Maand en Jaar */
+  document.querySelector('.hsearch').style.display=view==='cats'||view==='report'?'none':'';/* zoeken enkel bij Transacties */
   $('mn').textContent=rep?ry:MN[cur.getMonth()]+' '+cur.getFullYear();$('nx').disabled=atNow();$('pv').disabled=atFirst();
   $('inc').textContent=num(inc);$('exp').textContent=num(exp);$('bel').textContent=num(bel);$('sv').textContent=num(sv);fitAmts();/* zonder €-teken: zo blijven de cijfers groter */
   if(view==='entries')entries(month);if(view==='cats')cats(month);if(view==='report')report();if(view==='search')runSearch();if(view==='drill'&&DR)drillView();if(view==='settings')settings();
