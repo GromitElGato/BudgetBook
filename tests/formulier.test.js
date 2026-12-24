@@ -350,10 +350,14 @@ test('categorieën: uitgaven en per categorie staan in één kaart', { skip: SKI
   assert.equal(await p.locator('#v-cats h3', { hasText: 'Uitgaven' }).count(), 1);
   const kaart = p.locator('#v-cats .card', { has: p.locator('h3', { hasText: 'Uitgaven' }) });
   assert.equal(await kaart.locator('.ring').count(), 0);
-  assert.match(await kaart.locator('h3 span').innerText(), /€/);
+  /* maar één categorie: het totaal zou hetzelfde bedrag herhalen en blijft dus onzichtbaar */
+  assert.equal(await kaart.locator('h3 span').isVisible(), false);
   assert.equal(await kaart.locator('.crow').count(), 1);
   assert.match(await kaart.locator('.crow .pc').innerText(), /^100%$/);
   assert.equal(await kaart.locator('.leg').count(), 0);
+  /* met een tweede categorie verschilt het totaal wel van de regels eronder */
+  await p.evaluate(m => { D.entries.push({ id: 't2', title: 'brood', category: 'Boodschappen', type: 'Expense', amount: 5, date: m + '-03', created: 9 }); render(); }, maand);
+  assert.equal(await kaart.locator('h3 span').isVisible(), true);
   assert.deepEqual(p.fouten, []);
   await p.ctx.close();
 });
