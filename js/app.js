@@ -282,10 +282,11 @@ function report(){
   yr.forEach(e=>{const t=typ(e);if(svc(e)&&t!=='Saving')return;(t==='Income'?mi:t==='Saving'?ms:isBel(e)?mb:me)[+e.date.slice(5,7)-1]+=e.amount});
   const sum=a=>a.reduce((x,z)=>x+z,0),mx=Math.max(1,...mi,...me,...mb,...ms),ti=sum(mi),te=sum(me),ts=sum(ms),tb=sum(mb),ex=rows(yr.filter(isExp),'Expense','',true);
   /* vier tegels; beleggingen en spaargeld tonen meteen hun aandeel in de inkomsten */
-  const tile=(l,v,c,q)=>`<div class="${c}"><span>${l}</span><b>${eur(v)}</b><small>${q!==undefined&&ti?Math.round(q/ti*100)+'% van inkomsten':'&nbsp;'}</small></div>`;
+  const tile=(l,v,c)=>`<div class="${c}"><span>${l}</span><b>${eur(v)}</b></div>`;
+  const pct=(v,c)=>`<small class="${c}">${ti?Math.round(v/ti*100)+'% van inkomsten':''}</small>`;
   const det=()=>{const i=[...Array(12).keys()].find(i=>selM===y+'-'+i);if(i===undefined)return'';
     return`<div class="mdet"><b>${MN[i]} ${y}</b>${[['Inkomsten',mi,'pos'],['Uitgaven',me,'neg'],['Beleggingen',mb,'bel'],['Spaargeld',ms,'spr']].map(([l,v,c])=>`<div><em style="background:var(--${c})"></em>${l}<span>${eur(v[i])}</span></div>`).join('')}</div>`};
-  $('v-report').innerHTML=`<div class="card"><h3>${y} in cijfers</h3><div class="ytiles">${tile('Inkomsten',ti,'tinc')}${tile('Uitgaven',te,'texp')}${tile('Beleggingen',tb,'tbel',tb)}${tile('Spaargeld',ts,'tspr',ts)}</div><div class="bars">${mi.map((v,i)=>`<div class="${selM===y+'-'+i?'on':''}" data-click="pickMonth" data-a="${i}" role="button" aria-label="${MN[i]}"><div class="pair"><i style="height:${v/mx*100}%;background:var(--pos)"></i><i style="height:${me[i]/mx*100}%;background:var(--neg)"></i><i style="height:${mb[i]/mx*100}%;background:var(--bel)"></i><i style="height:${ms[i]/mx*100}%;background:var(--spr)"></i></div><small>${MN[i][0].toUpperCase()}</small></div>`).join('')}</div>${det()}</div>
+  $('v-report').innerHTML=`<div class="card"><h3>${y} in cijfers</h3><div class="ytiles">${tile('Inkomsten',ti,'tinc')}${tile('Uitgaven',te,'texp')}${tile('Beleggingen',tb,'tbel')}${tile('Spaargeld',ts,'tspr')}${pct(tb,'pbel')}${pct(ts,'pspr')}</div><div class="bars">${mi.map((v,i)=>`<div class="${selM===y+'-'+i?'on':''}" data-click="pickMonth" data-a="${i}" role="button" aria-label="${MN[i]}"><div class="pair"><i style="height:${v/mx*100}%;background:var(--pos)"></i><i style="height:${me[i]/mx*100}%;background:var(--neg)"></i><i style="height:${mb[i]/mx*100}%;background:var(--bel)"></i><i style="height:${ms[i]/mx*100}%;background:var(--spr)"></i></div><small>${MN[i][0].toUpperCase()}</small></div>`).join('')}</div>${det()}</div>
    <div class="card">${kop('Uitgaven '+y,ex)}${ex.tot?ex.html:'<div class="empty">Geen gegevens</div>'}</div>
 `;
 }
