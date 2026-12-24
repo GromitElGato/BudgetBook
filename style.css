@@ -554,3 +554,8 @@ h3.htot span{color:var(--mut);letter-spacing:0;font-size:16px;white-space:nowrap
 
 /* lange categorienaam over twee regels: regels dichter bij elkaar; de opvulling houdt een naam van één regel precies op zijn plaats */
 .item[data-id] .t span{display:block;line-height:1.2;padding:1.4px 0 3.2px}
+/* Maand en Jaar (vier vakjes verborgen): lagere balk */
+.hero:has(.two.hide){padding-bottom:4px}
+.hero:has(.two.hide) .mnav{height:44px;margin-bottom:0}
+.hero:has(.two.hide) .mnav span#mn{height:44px;line-height:44px}
+.hero:has(.two.hide) .mnav button#pv,.hero:has(.two.hide) .mnav button#nx{height:44px}
