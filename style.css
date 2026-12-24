@@ -543,7 +543,6 @@ input,textarea{scroll-margin-bottom:20px}
 .ytiles>small{margin-top:-4px;padding:0 10px}   /* aandeel in de inkomsten, onder de tegel in dezelfde kleur */
 .ytiles>.pbel{color:var(--bel)}.ytiles>.pspr{color:var(--spr)}
 .ytiles+.bars{margin-top:33.6px}
-h3+.ytiles{margin-top:28.2px}   /* zelfde zichtbare afstand als tussen 'Uitgaven' en de eerste categorie (marges vallen samen: dit is de totale afstand) */
 .bars>div{cursor:pointer;border-radius:6px}
 .bars>div.on{background:color-mix(in srgb,var(--fg) 12%,transparent)}
 .mdet{margin-top:12px;border-top:1px solid var(--line);padding-top:10px;font-size:16px;font-weight:600}
