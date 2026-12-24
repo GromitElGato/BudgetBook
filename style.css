@@ -437,7 +437,7 @@ input,textarea{scroll-margin-bottom:20px}
 }
 
 /* opstarten: de pijlen verschijnen pas samen met de maandnaam, anders zie je de rechterpijl opschuiven */
-#pv:has(+#mn:empty),#mn:empty+#nx{visibility:hidden}
+#nx:has(+#mn:empty),#mn:empty+#pv{visibility:hidden}
 
 #vbody .link{display:block;margin:10px 0 0;padding:8px 2px}
 
@@ -556,6 +556,8 @@ h3.htot span{color:var(--mut);letter-spacing:0;font-size:16px;white-space:nowrap
 .item[data-id] .t span{display:block;line-height:1.2;padding:1.4px 0 3.2px}
 /* Maand en Jaar (vier vakjes verborgen): lagere balk */
 .hero:has(.two.hide){padding-bottom:4px}
-.hero:has(.two.hide) .mnav{height:44px;margin-bottom:0}
-.hero:has(.two.hide) .mnav span#mn{height:44px;line-height:44px}
-.hero:has(.two.hide) .mnav button#pv,.hero:has(.two.hide) .mnav button#nx{height:44px}
+.hero:has(.two.hide) .mnav{margin-bottom:0}   /* zelfde hoogte als bij Transacties, zodat de titel niet verspringt */
+
+/* tekst niet selecteerbaar; in invoervelden wel */
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
