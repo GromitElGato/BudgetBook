@@ -63,7 +63,7 @@ async function open() {
 const items = p => p.locator('#v-entries .item');
 const vorm = async p => { await p.click('.fab'); await p.waitForSelector('body.open'); };
 const opslaan = async p => { await p.click('.sfoot .save'); await p.waitForFunction(() => !document.body.classList.contains('open')); };
-const uitgaven = async p => (await p.textContent('#exp')).trim();
+const uitgaven = async p => p.evaluate(() => num(roundAmt(eff(D.entries.filter(e => e.date.startsWith(key(cur)))).filter(isExp).reduce((s, e) => s + e.amount, 0))));
 
 test('toevoegen: de transactie staat meteen in de lijst en in de totalen', { skip: SKIP }, async () => {
   const p = await open();
@@ -406,8 +406,10 @@ test('koppelen: een uitgave die niet bij de voorstellen staat vind je met zoeken
 test('jaar: doorklikken op een categorie toont het hele jaar', { skip: SKIP }, async () => {
   const p = await open();
   await p.evaluate(m => { D.entries.push({ id: 'j1', title: 'vroeger', category: 'Auto', type: 'Expense', amount: 7, date: m.slice(0, 4) + '-01-02', created: 1 }); render(); }, maand);
-  await p.click('#b-report'); await p.click('#v-report .crow[data-cat="Auto"]'); await p.waitForSelector('#v-drill .item');
-  assert.ok((await p.locator('#v-drill .item .t b').allInnerTexts()).some(t => t.trim() === 'Vroeger'));
+  await p.click('#b-report');
+  assert.equal(await p.locator('#v-report .crow').count(), 0);
+  await p.click('#v-report .texp'); await p.click('#v-report .crow[data-cat="Auto"]'); await p.waitForSelector('#v-drill .item');
+  assert.equal((await p.locator('#v-drill .item .t b').allInnerTexts())[0].trim(), 'Vroeger', 'oudste bovenaan');
   assert.match(await p.locator('#stitle').innerText(), new RegExp('Auto · ' + maand.slice(0, 4)));
   assert.deepEqual(p.fouten, []);
   await p.ctx.close();
