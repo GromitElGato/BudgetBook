@@ -176,7 +176,7 @@ function cats(month){
   month=eff(month);const b=rows(month.filter(isBel),'Expense','bel'),e=rows(month.filter(isExp),'Expense','exp',true),i=rows(month.filter(x=>sgn(x)>0),'Income','inc'),s=rows(month.filter(x=>typ(x)==='Saving'),'Saving','sav');
   /* elk venster is inklapbaar en staat standaard dicht; ingeklapt blijft het totaal zichtbaar */
   const sec=(id,t,r)=>{const o=secOpen.has(id);return`<div class="card sec s-${id}${secOpen.size&&!o?' dim':''}${o?' open':''}"><h3 class="htot" data-click="toggleSec" data-a="${id}" role="button" aria-expanded="${o}">${t}${r.tot?`<span${o&&r.cs.some(c=>roundAmt(r.m[c.name])===r.tot)?' style="visibility:hidden" aria-hidden="true"':''}>${eur(r.tot)}</span>`:''}</h3>${o?(r.tot?r.html:'<div class="empty">Geen gegevens</div>'):''}</div>`};
-  $('v-cats').innerHTML=(i.tot?sec('inc','Inkomsten',i):'')+sec('exp','Uitgaven',e)+(b.tot?sec('bel','Beleggingen',b):'')+(s.tot?sec('sav','Spaargeld',s):'');
+  $('v-cats').innerHTML=`<div class="vier">${(i.tot?sec('inc','Inkomsten',i):'')+sec('exp','Uitgaven',e)+(b.tot?sec('bel','Beleggingen',b):'')+(s.tot?sec('sav','Spaargeld',s):'')}</div>`;
 }
 /* doorklikken: tik op een categorie in het tabblad Maand en zie de transacties van die maand (zoekweergave, vooraf ingevuld) */
 let DR=null;/* {name,kind,title}: de categorie waarop je doorklikte */

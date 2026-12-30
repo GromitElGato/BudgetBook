@@ -586,5 +586,7 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 #schips{flex-direction:column;flex-wrap:nowrap}#schips button{width:100%;border-radius:14px;text-align:left}
 /* het tikvlak van het rechterpijltje loopt door tot het einde van de balk (onder de zoekknop door); het icoon blijft naast de maandnaam */
 .hero .mnav button#pv{flex:1;justify-content:start;padding-left:calc((36px - var(--mf) * .36) / 2)}
-/* Maand: smalle donkere rand, open en dicht even groot zodat niets verspringt */
-#v-cats .card.sec{padding:5px;border-radius:19px;margin-top:8px}
+/* Maand: een donker kader rond de vier velden; open en dicht even groot zodat niets verspringt */
+#v-cats .vier{background:var(--card);border-radius:22px;box-shadow:var(--sh);padding:5px;margin-top:14px}
+#v-cats .card.sec{padding:5px;border-radius:19px;margin:0}
+#v-cats .card.sec:not(.open){background:none;box-shadow:none}
