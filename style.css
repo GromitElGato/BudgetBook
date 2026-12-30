@@ -583,7 +583,7 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 
 .jveld{scroll-margin:80px 0 110px}   /* niet onder de kop of de tabbalk */
 /* zoekfilter: categorieen onder elkaar, allemaal even breed */
-#schips{flex-direction:column;flex-wrap:nowrap}#schips button{width:100%;border-radius:14px}
+#schips{flex-direction:column;flex-wrap:nowrap}#schips button{width:100%;border-radius:14px;text-align:left}
 /* het tikvlak van het rechterpijltje loopt door tot het einde van de balk (onder de zoekknop door); het icoon blijft naast de maandnaam */
 .hero .mnav button#pv{flex:1;justify-content:start;padding-left:calc((36px - var(--mf) * .36) / 2)}
 /* Maand: geen donkere rand rond de vier velden en dichter bij elkaar */
