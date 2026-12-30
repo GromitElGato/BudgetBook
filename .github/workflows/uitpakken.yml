@@ -1,0 +1,44 @@
+name: Zip uitpakken
+on:
+  push:
+    paths: ['update*.zip']
+permissions:
+  contents: write
+  pages: write
+jobs:
+  uitpakken:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Uitpakken en publiceren
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          fout=0
+          for z in update*.zip; do
+            [ -f "$z" ] || continue
+            t=$(mktemp -d)
+            unzip -q "$z" -d "$t"
+            bron="$t"
+            # zit alles in een map zoals BudgetBook-main, neem dan de inhoud
+            map=$(ls -A "$t")
+            case "${map,,}" in budgetbook*|weekmenu*) [ -d "$t/$map" ] && bron="$t/$map" ;; esac
+            # veiligheid: nooit de pagina van een andere app overzetten
+            nieuw=$(grep -so '<title>[^<]*' "$bron/index.html" | head -1)
+            oud=$(grep -so '<title>[^<]*' index.html | head -1)
+            if [ -n "$nieuw" ] && [ -n "$oud" ] && [ "$nieuw" != "$oud" ]; then
+              echo "::error::$z hoort bij een andere app"
+              fout=1
+            else
+              rm -rf "$bron/.github" "$bron/.git"
+              cp -r "$bron/." .
+            fi
+            rm "$z"
+          done
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git commit -m "Zip uitgepakt"
+          git push
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
+          exit $fout
