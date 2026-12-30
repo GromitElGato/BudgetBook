@@ -733,7 +733,11 @@ async function logout(){
 function netState(){$('offline').classList.toggle('hide',navigator.onLine)}
 window.addEventListener('online',netState);window.addEventListener('offline',netState);netState();
 if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;let rl=false;
-  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl&&!ops.length){rl=true;location.reload()}});
+  /* nooit herladen midden in een invoer: open formulier, zoeken, instellingen of nog niet verzonden wijzigingen */
+  const veilig=()=>!ops.length&&!document.body.classList.contains('open')&&view!=='search'&&view!=='settings';
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl&&veilig()){rl=true;location.reload()}});
+  /* terug naar de app: meteen kijken of er een nieuwe versie is */
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&veilig())navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{})});
   window.addEventListener('load',()=>navigator.serviceWorker.register('service-worker.js',{updateViaCache:'none'}).catch(()=>{}))}
 
 /* ===== kleuren met voldoende contrast, bewaarde gegevens, bedragen die passen ===== */
