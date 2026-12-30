@@ -158,7 +158,7 @@ function entries(month){
     const net=rec.reduce((s,e)=>s+sgn(e)*e.amount,0);
     h+=`<div class="rhead"><span>Herhalende kosten</span><b class="${net>0?'pos':net<0?'neg':''}">${net<0?'−':net>0?'+':''}${eur(Math.abs(net))}</b></div>`+(vol==='nieuw'?[...rec].sort((x,y)=>(x.category===inv())-(y.category===inv())):sorteer(rec,'trans')).map(e=>item(e,true)).join('');/* beleggen onderaan */
   }
-  $('v-entries').innerHTML=h?sortKeuze('trans')+h:'<div class="empty">Nog geen transacties deze maand</div>';
+  $('v-entries').innerHTML=h?metKnop(h,'trans'):'<div class="empty">Nog geen transacties deze maand</div>';
 }
 function rows(l,type,kind,pct){
   const m=sums(l),cs=D.categories.filter(c=>m[c.name]).sort((a,b)=>m[b.name]-m[a.name]),tot=roundAmt(cs.reduce((s,c)=>s+m[c.name],0));
@@ -193,6 +193,9 @@ function closeSettings(){view=lastView==='settings'||lastView==='search'||lastVi
 /* volgorde van de lijsten; onthouden zolang de app openstaat */
 const sortering={trans:'nieuw',zoek:'nieuw',maand:'groot',jaar:'oud'};
 const SORTSTD={...sortering};
+/* het knopje staat in de eerste datum- of totaalregel, zodat het geen eigen regel kost; begint de lijst zonder zo'n regel, dan komt er een */
+const metKnop=(h,k)=>{if(!h.startsWith('<div class="day">'))h='<div class="day">Op bedrag</div>'+h;const i=h.indexOf('</div>');
+  return h.slice(0,i).replace('class="day"','class="day metknop"')+sortKeuze(k)+h.slice(i)};
 const sorteer=(l,k)=>{const s=sortering[k],r=[...l];/* l staat van nieuw naar oud */
   if(s==='oud')r.reverse();if(s==='groot')r.sort((a,b)=>b.amount-a.amount);if(s==='klein')r.sort((a,b)=>a.amount-b.amount);return r};
 /* klein knopje; het keuzemenu van de telefoon ligt er onzichtbaar bovenop */
@@ -202,7 +205,7 @@ function drillView(){
   const l=byNew(D.entries.filter(e=>e.date.startsWith(DR.pre)&&e.category===DR.name&&kindOf(e)===DR.kind)),
     tot=eff(D.entries.filter(e=>e.date.startsWith(DR.pre))).filter(e=>e.category===DR.name&&kindOf(e)===DR.kind).reduce((s,e)=>s+e.amount,0);
   const k=DR.jaar?'jaar':'maand';
-  $('v-drill').innerHTML=sortKeuze(k)+`<div class="day">${l.length} ${l.length===1?'transactie':'transacties'} · totaal ${eur(tot)}</div>`+sorteer(l,k).map(e=>item(e,true)).join('')+(l.length?'':'<div class="empty">Geen transacties</div>')}
+  $('v-drill').innerHTML=metKnop(`<div class="day">${l.length} ${l.length===1?'transactie':'transacties'} · totaal ${eur(tot)}</div>`+sorteer(l,k).map(e=>item(e,true)).join('')+(l.length?'':'<div class="empty">Geen transacties</div>'),k)}
 ['v-cats','v-report'].forEach(id=>$(id).addEventListener('click',e=>{const r=e.target.closest('.crow[data-cat]');if(!r)return;const v=r.closest('[data-maand]');drill(r.dataset.cat,r.dataset.kind,v?Number(v.dataset.maand):undefined)}));
 function manage(){
   const G=[['General','Categorieën'],['Saving','Sparen']];
@@ -337,8 +340,8 @@ function runSearch(reset){
   const r=filtered();
   if(selMode&&reset===true){const ok=new Set(r.map(e=>e.id));[...sel].forEach(i=>ok.has(i)||sel.delete(i));updateSelBar()}
   const net=r.reduce((s,e)=>s+sgn(e)*e.amount,0);
-  $('sres').innerHTML=(r.length?sortKeuze('zoek'):'')+`<div class="day">${r.length} ${r.length===1?'transactie':'transacties'} · netto ${eur(net)}</div>`+
-    sorteer(r,'zoek').slice(0,lim).map(e=>item(e,true)).join('')+(r.length>lim?`<button class="more" data-click="moreRes">Toon meer</button>`:'')+(r.length?'':'<div class="empty">Niets gevonden</div>');
+  $('sres').innerHTML=(r.length?x=>metKnop(x,'zoek'):x=>x)(`<div class="day">${r.length} ${r.length===1?'transactie':'transacties'} · netto ${eur(net)}</div>`+
+    sorteer(r,'zoek').slice(0,lim).map(e=>item(e,true)).join('')+(r.length>lim?`<button class="more" data-click="moreRes">Toon meer</button>`:'')+(r.length?'':'<div class="empty">Niets gevonden</div>'));
 }
 
 /* suggesties: eerder gebruikte titels die beginnen met wat je typt (meest gebruikt eerst) */
