@@ -347,6 +347,8 @@ test('transacties: woorden in een titel worden nooit gesplitst, ook niet bij lan
 test('categorieën: uitgaven en per categorie staan in één kaart', { skip: SKIP }, async () => {
   const p = await open();
   await p.click('#b-cats'); await p.waitForSelector('#v-cats .card');
+  assert.equal(await p.locator('#v-cats .crow').count(), 0, 'standaard ingeklapt');
+  await p.click('#v-cats h3[data-a="exp"]');
   assert.equal(await p.locator('#v-cats h3', { hasText: 'Per categorie' }).count(), 0);
   assert.equal(await p.locator('#v-cats h3', { hasText: 'Uitgaven' }).count(), 1);
   const kaart = p.locator('#v-cats .card', { has: p.locator('h3', { hasText: 'Uitgaven' }) });
@@ -370,7 +372,7 @@ test('doorklikken op een categorie: transacties staan van groot naar klein', { s
       D.entries.push({ id: 'd' + i, title: t, category: 'Auto', type: 'Expense', amount: a, date: m + '-0' + (i + 3), created: 20 + i }));
     render();
   }, maand);
-  await p.click('#b-cats'); await p.waitForSelector('#v-cats .crow[data-cat]');
+  await p.click('#b-cats'); await p.click('#v-cats h3[data-a="exp"]'); await p.waitForSelector('#v-cats .crow[data-cat]');
   await p.click('#v-cats .crow[data-cat="Auto"]'); await p.waitForSelector('#v-drill .item');
   const titels = await p.locator('#v-drill .item .t b').allInnerTexts();
   assert.deepEqual(titels.map(t => t.trim()), ['Groot', 'Tankstation', 'Tankstation', 'Middel', 'Klein']);
@@ -397,6 +399,16 @@ test('koppelen: een uitgave die niet bij de voorstellen staat vind je met zoeken
   await p.locator('#askB button', { hasText: 'Zeldzame aankoop' }).click();
   await p.waitForFunction(() => (D.entries.find(e => e.id === 'inc1') || {}).link === 'oud1');
   await p.click('[data-click="vLink"]').catch(() => {});
+  assert.deepEqual(p.fouten, []);
+  await p.ctx.close();
+});
+
+test('jaar: doorklikken op een categorie toont het hele jaar', { skip: SKIP }, async () => {
+  const p = await open();
+  await p.evaluate(m => { D.entries.push({ id: 'j1', title: 'vroeger', category: 'Auto', type: 'Expense', amount: 7, date: m.slice(0, 4) + '-01-02', created: 1 }); render(); }, maand);
+  await p.click('#b-report'); await p.click('#v-report .crow[data-cat="Auto"]'); await p.waitForSelector('#v-drill .item');
+  assert.ok((await p.locator('#v-drill .item .t b').allInnerTexts()).some(t => t.trim() === 'Vroeger'));
+  assert.match(await p.locator('#stitle').innerText(), new RegExp('Auto · ' + maand.slice(0, 4)));
   assert.deepEqual(p.fouten, []);
   await p.ctx.close();
 });
