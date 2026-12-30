@@ -322,7 +322,7 @@ function report(){
 }
 
 /* zoeken: titel, datumbereik en categorieën, apart of gecombineerd */
-function drawSChips(){$('schips').innerHTML=D.categories.map((c,i)=>{const on=S.cats.has(c.name);
+function drawSChips(){$('schips').innerHTML=D.categories.map((c,i)=>[c,i]).sort((a,b)=>a[0].name.localeCompare(b[0].name,'nl')).map(([c,i])=>{const on=S.cats.has(c.name);
   return`<button class="${on?'on':''}" style="${on?'background:'+c.color+';color:'+ink(c.color):''}" data-click="togS" data-a="${i}">${esc(c.name)}</button>`}).join('')}
 function togS(i){const n=D.categories[i].name;S.cats.has(n)?S.cats.delete(n):S.cats.add(n);drawSChips();runSearch(true)}
 /* filters (datums en categorieën) staan achter een knop; de knop kleurt als er een filter aanstaat */
