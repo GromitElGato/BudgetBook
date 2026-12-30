@@ -116,7 +116,9 @@ const atFirst=()=>view==='report'?ry<=+firstDate().slice(0,4):key(cur)<=firstDat
 function goFirst(){const[y,m]=firstDate().split('-').map(Number);if(view==='report')ry=y;else cur=new Date(y,m-1,1);render()}
 function mv(n){if(n>0&&atNow()||n<0&&atFirst())return;if(view==='report')ry+=n;else cur=new Date(cur.getFullYear(),cur.getMonth()+n,1);render()}
 function goNow(){const d=new Date();if(view==='report')ry=d.getFullYear();else cur=new Date(d.getFullYear(),d.getMonth(),1);render()}
-function tab(t){selReset();if(t==='report'&&view!=='report')ry=cur.getFullYear();view=t;show()}
+let showTot=false;
+function toggleTot(){if(view==='entries'){showTot=!showTot;render()}}
+function tab(t){selReset();showTot=false;if(t==='report'&&view!=='report')ry=cur.getFullYear();view=t;show()}
 /* pijl lang indrukken: links naar de oudste gegevens, rechts terug naar nu */
 [['pv',goFirst],['nx',goNow]].forEach(([id,go])=>{const b=$(id);let t=null,held=false;const stop=()=>clearTimeout(t);
   b.addEventListener('pointerdown',()=>{held=false;stop();if(b.disabled)return;t=setTimeout(()=>{held=true;if(navigator.vibrate)navigator.vibrate(12);go()},500)});
@@ -141,7 +143,7 @@ function render(){
   const k=key(cur),month=byNew(D.entries.filter(e=>e.date.startsWith(k)));
   const rep=view==='report',per=eff(rep?D.entries.filter(e=>e.date.startsWith(ry+'-')):month);LKS=linkSet();/* bovenaan: maand, of jaar bij het rapport */
   const tot=f=>roundAmt(per.filter(f).reduce((s,e)=>s+e.amount,0)),inc=tot(e=>sgn(e)>0),bel=tot(isBel),exp=tot(isExp),sv=tot(e=>typ(e)==='Saving');
-  document.querySelector('.hero .two').classList.toggle('hide',rep||view==='cats'||view==='drill');/* niet op Maand en Jaar */
+  document.querySelector('.hero .two').classList.toggle('hide',view!=='entries'||!showTot);/* enkel bij Transacties, na een tik op de maand */
   document.querySelector('.hsearch').style.display=view==='cats'||view==='report'?'none':'';/* zoeken enkel bij Transacties */
   $('mn').textContent=rep?ry:MN[cur.getMonth()]+' '+cur.getFullYear();$('nx').disabled=atNow();$('pv').disabled=atFirst();
   $('inc').textContent=num(inc);$('exp').textContent=num(exp);$('bel').textContent=num(bel);$('sv').textContent=num(sv);fitAmts();/* zonder €-teken: zo blijven de cijfers groter */
@@ -360,8 +362,14 @@ function drawChips(){const cs=forType(ftype,fcat),c0=cs.find(c=>c.name===fcat);
   const sv=isSavCat(fcat)||keepSav===fcat&&!!fcat,bl=!sv&&ftype==='Expense'&&fcat===inv();
   $('savhint').classList.toggle('hide',!sv&&!bl);
   $('savhint').textContent=bl?'Beleggingscategorie: telt als belegd, niet als uitgave.':'Spaarcategorie: telt als spaargeld, niet als uitgave of inkomst.';
-  $('catlist').innerHTML=cs.map((c,i)=>`<button type="button" class="${c.name===fcat?'on':''}" style="background:${c.color};color:${ink(c.color)}" data-click="pickCat" data-a="${i}">${esc(c.name)}</button>`).join('')}
-function toggleCdd(){const l=$('catlist');l.classList.toggle('hide');if(!l.classList.contains('hide'))l.scrollIntoView({block:'nearest'})}
+  $('catlist').innerHTML=cs.map((c,i)=>`<button type="button" class="${c.name===fcat?'on':''}" data-click="pickCat" data-a="${i}"><i class="cdot" style="background:${c.color}"></i>${esc(c.name)}</button>`).join('')}
+/* keuzelijst openen: eerst het toetsenbord weg, anders blijft er geen plaats over om te kiezen */
+function openLijst(l){
+  if(l.classList.toggle('hide'))return;
+  const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName))a.blur();
+  const toon=()=>{if(!l.classList.contains('hide'))l.parentElement.scrollIntoView({block:'nearest'})};
+  toon();setTimeout(toon,350)}/* nog eens nadat het toetsenbord dichtgeschoven is */
+function toggleCdd(){openLijst($('catlist'))}
 /* scherm rechtop vergrendelen waar de telefoon dat toelaat */
 try{screen.orientation.lock('portrait').catch(()=>{})}catch(e){}
 function pickCat(i){catTouched=true;fcat=forType(ftype,fcat)[i].name;$('catlist').classList.add('hide');drawChips();autoCat2()}
@@ -388,8 +396,8 @@ function updSplit(){const a=parseAmt($('amt').value)||0,b=parseAmt($('amt2').val
   $('splittot').textContent=splitOn&&(a||b)?`Totaal ${eur(Math.round((a+b)*100)/100)} (${eur(a)} + ${eur(b)})`:''}
 function drawChips2(){const cs=forType(ftype,fcat2),c0=cs.find(c=>c.name===fcat2),b=$('catbtn2');
   catRow(b,c0);
-  $('catlist2').innerHTML=cs.map((c,i)=>`<button type="button" class="${c.name===fcat2?'on':''}" style="background:${c.color};color:${ink(c.color)}" data-click="pickCat2" data-a="${i}">${esc(c.name)}</button>`).join('')}
-function toggleCdd2(){const l=$('catlist2');l.classList.toggle('hide');if(!l.classList.contains('hide'))l.scrollIntoView({block:'nearest'})}
+  $('catlist2').innerHTML=cs.map((c,i)=>`<button type="button" class="${c.name===fcat2?'on':''}" data-click="pickCat2" data-a="${i}"><i class="cdot" style="background:${c.color}"></i>${esc(c.name)}</button>`).join('')}
+function toggleCdd2(){openLijst($('catlist2'))}
 function pickCat2(i){cat2Touched=true;fcat2=forType(ftype,fcat2)[i].name;$('catlist2').classList.add('hide');drawChips2()}
 function openForm(id,clone){
   editId=id&&!clone?id:null;$('catlist').classList.add('hide');const e=id?D.entries.find(x=>x.id===id):null;
@@ -768,7 +776,7 @@ new MutationObserver(navSync).observe($('catlist2'),{attributes:true,attributeFi
 
 /* ===== gebeurtenissen: geen inline handlers meer (zo kan de CSP 'unsafe-inline' weigeren) =====
    Knoppen dragen data-click="naam" en eventueel data-a="argument". Alleen functies in deze lijst kunnen zo worden aangeroepen. */
-const ACT={toggleFilters,showRep,backup,toggleSplit,closeForm,closeCat,vEdit,vDel,vLink,vLinkIn,vUnlinkIn,vUnlink,vClone,toggleSearch,openSettings,toggleCdd,toggleCdd2,tab,sync:()=>sync(),setType,selStop,selDel,selAll,selEdit,saveCat,save,resetSearch,openForm:()=>openForm(),mv,pickMonth,
+const ACT={toggleFilters,showRep,backup,toggleSplit,closeForm,closeCat,vEdit,vDel,vLink,vLinkIn,vUnlinkIn,vUnlink,vClone,toggleSearch,toggleTot,openSettings,toggleCdd,toggleCdd2,tab,sync:()=>sync(),setType,selStop,selDel,selAll,selEdit,saveCat,save,resetSearch,openForm:()=>openForm(),mv,pickMonth,
   exportSearch,exportAll,delCat,closeView,closeTop,archCat,openCat,pickColor,logout,togS,moreRes,pickTitle,pickSearch,pickCat,pickCat2};
 document.addEventListener('click',e=>{
   const el=e.target.closest&&e.target.closest('[data-click]');if(!el)return;
