@@ -572,7 +572,8 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 .card.sec.dim{filter:grayscale(1);opacity:.45}
 
 /* volgorde kiezen boven een doorgeklikte lijst */
-.sortknop{position:relative;width:40px;height:40px;margin:8px 0 0 auto;border-radius:50%;display:grid;place-items:center;color:var(--mut)}
+.day.metknop{position:relative;padding-right:44px}
+.sortknop{position:absolute;right:0;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--mut)}
 .sortknop.anders{background:#8883;color:var(--fg)}   /* niet de standaardvolgorde */
 .sortknop select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;cursor:pointer}
 
