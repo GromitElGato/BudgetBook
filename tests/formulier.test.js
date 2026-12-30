@@ -274,8 +274,7 @@ test('toetsenbord: tikken elders in het formulier houdt de focus in het tekstvel
   assert.equal(await focus(p), 'title');
   assert.equal(await p.locator('#sug-title').isVisible(), false, 'suggesties sluiten bij een tik elders');
   await p.click('#catbtn'); await p.click('#catlist button:text-is("Auto")');
-  assert.equal(await p.evaluate(() => document.activeElement.tagName === 'INPUT'), false, 'categorie kiezen sluit het toetsenbord');
-  await p.click('#title'); await p.click('#repbtn');
+  await p.click('#repbtn');
   assert.equal(await focus(p), 'title');
   await p.click('#splitbtn');
   await p.waitForFunction(() => document.activeElement.id === 'amt2');
