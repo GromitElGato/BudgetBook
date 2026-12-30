@@ -362,7 +362,7 @@ function drawChips(){const cs=forType(ftype,fcat),c0=cs.find(c=>c.name===fcat);
   const sv=isSavCat(fcat)||keepSav===fcat&&!!fcat,bl=!sv&&ftype==='Expense'&&fcat===inv();
   $('savhint').classList.toggle('hide',!sv&&!bl);
   $('savhint').textContent=bl?'Beleggingscategorie: telt als belegd, niet als uitgave.':'Spaarcategorie: telt als spaargeld, niet als uitgave of inkomst.';
-  $('catlist').innerHTML=cs.map((c,i)=>`<button type="button" class="${c.name===fcat?'on':''}" style="background:${c.color};color:${ink(c.color)}" data-click="pickCat" data-a="${i}">${esc(c.name)}</button>`).join('')}
+  $('catlist').innerHTML=cs.map((c,i)=>`<button type="button" class="${c.name===fcat?'on':''}" data-click="pickCat" data-a="${i}"><i class="cdot" style="background:${c.color}"></i>${esc(c.name)}</button>`).join('')}
 function toggleCdd(){const l=$('catlist');l.classList.toggle('hide');if(!l.classList.contains('hide'))l.scrollIntoView({block:'nearest'})}
 /* scherm rechtop vergrendelen waar de telefoon dat toelaat */
 try{screen.orientation.lock('portrait').catch(()=>{})}catch(e){}
@@ -390,7 +390,7 @@ function updSplit(){const a=parseAmt($('amt').value)||0,b=parseAmt($('amt2').val
   $('splittot').textContent=splitOn&&(a||b)?`Totaal ${eur(Math.round((a+b)*100)/100)} (${eur(a)} + ${eur(b)})`:''}
 function drawChips2(){const cs=forType(ftype,fcat2),c0=cs.find(c=>c.name===fcat2),b=$('catbtn2');
   catRow(b,c0);
-  $('catlist2').innerHTML=cs.map((c,i)=>`<button type="button" class="${c.name===fcat2?'on':''}" style="background:${c.color};color:${ink(c.color)}" data-click="pickCat2" data-a="${i}">${esc(c.name)}</button>`).join('')}
+  $('catlist2').innerHTML=cs.map((c,i)=>`<button type="button" class="${c.name===fcat2?'on':''}" data-click="pickCat2" data-a="${i}"><i class="cdot" style="background:${c.color}"></i>${esc(c.name)}</button>`).join('')}
 function toggleCdd2(){const l=$('catlist2');l.classList.toggle('hide');if(!l.classList.contains('hide'))l.scrollIntoView({block:'nearest'})}
 function pickCat2(i){cat2Touched=true;fcat2=forType(ftype,fcat2)[i].name;$('catlist2').classList.add('hide');drawChips2()}
 function openForm(id,clone){
