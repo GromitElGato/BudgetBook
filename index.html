@@ -973,7 +973,7 @@ function setMenu(i,v){
   if(v===ZELF){const e=document.getElementById("co-"+i);if(e)e.focus()}
 }
 function setOwn(i,v){if(!ok()||voorbij(i))return render();const d=D[i];S.own[d]=v;wput({own:{[d]:v}})}
-function setInc(k,v){if(!ok()||voorbij(D.indexOf(k)))return render();S.inc[k]=v;render();wput({inc:{[k]:v}})}
+function setInc(k,v){if(!ok())return render();S.inc[k]=v;render();wput({inc:{[k]:v}})}
 function setSoep(f,v){if(!ok())return render();S.soep[f]=v;wput({soep:{[f]:v}})}
 function tick(k,v){if(!ok())return render();S.done[ek(k)]=v;render();wput({done:{[ek(k)]:v}})}
 function clearDone(){
@@ -1136,36 +1136,30 @@ function kiesDag(i){
   const knop=(cls,tekst,f,waar)=>{const b=maak("button",cls,tekst,waar);b.onclick=()=>{if(wk!==week)return sluitKies();f()};return b};
   const kop=titel=>{blad.innerHTML="";const k=maak("div","kop2");maak("span","",titel,k);knop("kruis","×",sluitKies,k).setAttribute("aria-label","Sluiten")};
   // regels die in het lijstje terecht kunnen komen
-  const regels=(id=S.menu[d])=>{const r=rec(id);return!r||isBest(id)?[]:(r.i||[]).filter(l=>{const c=S.ing[l.k];return!(c&&(c.s==="n"||c.s==="w"))})};
-  // alle ingrediënten met een vinkje; dient zowel net na het kiezen als om later te wijzigen
-  const welke=nieuw=>{
-    kop("Ingrediënten toevoegen?");maak("div","nu",nieuw?rec(nieuw).n:dagNaam(String(i)));
-    const bewaar=v=>{sluitKies();if(nieuw)setMenu(i,nieuw);setInc(d,v)};
-    const inc=nieuw?true:S.inc[d],uit=Array.isArray(inc)?inc:[];
-    const vakjes=regels(nieuw||S.menu[d]).map(x=>{const l=maak("label","opt"),c=maak("input","","",l);c.type="checkbox";c.checked=inc!==false&&!uit.includes(regelId(x));maak("span","",lineText(x,i),l);return[c,regelId(x)]});
+  const regels=()=>{const r=rec(S.menu[d]);return!r||isBest(S.menu[d])?[]:(r.i||[]).filter(l=>{const c=S.ing[l.k];return!(c&&(c.s==="n"||c.s==="w"))})};
+  const vraag=()=>{
+    kop("Ingrediënten meetellen?");maak("div","nu",dagNaam(String(i)));
     const v=maak("div","voet");
-    knop("","Niets toevoegen",()=>bewaar(false),v);
-    knop("aan","Toevoegen",()=>{const niet=vakjes.filter(([c])=>!c.checked).map(([,id])=>id);bewaar(!niet.length?true:niet.length===vakjes.length?false:niet)},v)
+    knop("","Nee",()=>{sluitKies();setInc(d,false)},v);
+    knop("aan","Ja",welke,v)
   };
-  const kies=v=>{if(v===S.menu[d])regels().length?welke():sluitKies();else if(regels(v).length)welke(v);else{setMenu(i,v);sluitKies()}};
+  const welke=()=>{
+    kop("Welke ingrediënten?");
+    const uit=Array.isArray(S.inc[d])?S.inc[d]:[];
+    const vakjes=regels().map(x=>{const l=maak("label","opt"),c=maak("input","","",l);c.type="checkbox";c.checked=!uit.includes(regelId(x));maak("span","",lineText(x,i),l);return[c,regelId(x)]});
+    const v=maak("div","voet");
+    knop("aan","Klaar",()=>{const weg=vakjes.filter(([c])=>!c.checked).map(([,id])=>id);sluitKies();setInc(d,!weg.length?true:weg.length===vakjes.length?false:weg)},v)
+  };
+  const kies=v=>{setMenu(i,v);if(S.menu[d]===v&&regels().length)vraag();else sluitKies()};
   const start=()=>{
     kop(d+" "+dl(i).slice(0,5));
     const r=rec(S.menu[d]);
     if(dicht){
       maak("div","nu",dagNaam(String(i)));
       if(r&&r.i&&r.i.length){const u=maak("ul");r.i.forEach(x=>maak("li","",lineText(x,i),u))}
+      if(!pgLocked&&regels().length)knop("","Ingrediënten",welke,maak("div","voet"));
       return
     }
-    // al een gerecht met ingrediënten: eerst kiezen wat je wil wijzigen
-    if(regels().length){
-      maak("div","nu",dagNaam(String(i)));
-      knop("opt","Ander gerecht kiezen",()=>{kop(d+" "+dl(i).slice(0,5));gerechten()});
-      knop("opt","Ingrediënten aan- of uitvinken",()=>welke());
-      knop("opt","Dag leegmaken",()=>{sluitKies();setMenu(i,"")})
-    }else gerechten()
-  };
-  const gerechten=()=>{
-    const r=rec(S.menu[d]);
     const lijst=maak("div");
     selRecipes(d).forEach(o=>knop("opt"+(r&&r.id===o.id?" aan":""),o.n,()=>kies(o.id),lijst));
     const voet=maak("div","voet");
@@ -1175,6 +1169,7 @@ function kiesDag(i){
       const ok2=()=>{const v=t.value.trim();if(!v)return t.focus();sluitKies();setMenu(i,ZELF);setOwn(i,v);render()};
       t.onkeydown=ev=>{if(ev.key==="Enter")ok2()};knop("opt aan","Bewaren",ok2,lijst);t.focus()
     },voet);
+    if(regels().length)knop("","Ingrediënten",welke,voet);
     if(S.menu[d])knop("","Leegmaken",()=>{sluitKies();setMenu(i,"")},voet)
   };
   start();
