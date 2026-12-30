@@ -17,8 +17,7 @@ body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 "Inter",-apple-
 .hero .mnav button{border:0;background:none;color:#fff;line-height:1;padding:0}
 .hero .mnav button:disabled{opacity:.3}
 .hero .mnav span{letter-spacing:-1px;text-transform:capitalize;white-space:nowrap}
-.top .ibtn{margin-left:auto}.hero .two div{flex:1}
-.hero .two b{display:block}
+.top .ibtn{margin-left:auto}
 .card{background:var(--card);border-radius:20px;box-shadow:var(--sh);padding:16px;margin-top:14px}
 h3{margin:0 0 12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
 .rhead{display:flex;justify-content:space-between;align-items:baseline;margin:26px 4px 8px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
@@ -110,8 +109,6 @@ body.dragmode{-webkit-user-select:none;user-select:none}
 /* ===== aanpassingen ronde 2 ===== */
 :root{--nav:#fff;--navbd:#c9cedd;--navfg:#4a5068}
 @media(prefers-color-scheme:dark){:root{--nav:#2b3147;--navbd:#4a5472;--navfg:#d5d9e8}}
-.hero .two div{min-width:0}
-.hero .two b{white-space:nowrap;overflow:hidden}
 .amtw{display:flex;justify-content:center;align-items:center}
 .amtw span{font-size:44px;font-weight:700;letter-spacing:-1px;color:var(--fg);margin-right:8px}
 .amtw #amt{text-align:left;margin:0}
@@ -142,7 +139,7 @@ body.dragmode{-webkit-user-select:none;user-select:none}
 #ask{visibility:hidden;transition:transform .3s cubic-bezier(.2,.8,.2,1),visibility .3s}.asking #ask{visibility:visible}
 body{font-size:17px;font-weight:500;padding-bottom:200px}
 .wrap{padding:0 12px}
-button,input,select{font-family:inherit}.hero .two b{font-weight:800}
+button,input,select{font-family:inherit}
 .hero .mnav span{font-size:clamp(20px,6.4vw,27px);font-weight:800}
 h3{font-size:16px;font-weight:800}
 .day,.rhead{font-size:15px;font-weight:800}.rhead b{font-size:18px}
@@ -176,17 +173,12 @@ html,body{overscroll-behavior:none}
 .btns button,.btns .del,.btns .cancel{flex:1 1 auto!important;font-size:17px;padding:15px 8px}
 
 /* ===== titelblok altijd even hoog ===== */
-.hero .two b{height:27px;line-height:27px}
 .hero .mnav span{line-height:36px}
 .hero .mnav button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 
 /* ===== vier vakjes (2 x 2) met beleggingen apart ===== */
-.hero .two{display:grid}
 
 /* ===== vier vakjes naast elkaar ===== */
-.hero .two{grid-template-columns:repeat(4,minmax(0,1fr))}
-.hero .two small{display:block;font-weight:700;white-space:nowrap}
-.hero .two b{letter-spacing:-.3px}
 
 /* ===== strakkere hoeken, vaste onderbalk, meer contrast bij transacties ===== */
 .tabs{left:0;right:0;bottom:0;max-width:none;margin:0;border-radius:0;border:0;box-shadow:none;padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
@@ -234,7 +226,6 @@ body{padding-top:0}
 /* ===== naadloze balken, lichte vakjes, suggesties, echte downloadknoppen ===== */
 /* het blok bovenaan is één effen themakleur (grijs #55555e), gelijk aan de statusbalk en de onderbalk */
 /* kleine vakjes: lichtgrijs met donkere tekst, goed zichtbaar op de grijze achtergrond */
-.hero .two small{opacity:1}
 /* suggesties onder titel- en zoekveld */
 .sug{margin:-2px 0 10px;background:var(--card);border:1px solid var(--navbd);border-radius:12px;overflow:hidden}
 .sug button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;color:var(--fg);padding:11px 14px;font-size:18px;font-weight:500}
@@ -460,7 +451,7 @@ input,textarea{scroll-margin-bottom:20px}
 
 /* balken boven en onder, vakjes en knoppen: zelfde grijs in lichte en donkere modus */
 .hero,.tabs,#selbar{background:#3f3f46}
-.hero .two div,.tabs button{background:#55555e;color:#fff}.hero .two small{color:#fff}
+.tabs button{background:#55555e;color:#fff}
 /* gekozen knop: subtiel lichter met zachte gloed */
 .tabs button.on{color:#fff;background:#232329;box-shadow:none}
 /* selectiebalk: plaats voor de knop Naam; vraag met invoerveld boven het toetsenbord */
@@ -522,18 +513,14 @@ input,textarea{scroll-margin-bottom:20px}
 #v-entries .item.sel[data-id],#sres .item.sel[data-id],#v-drill .item.sel[data-id]{background:var(--sel-d,#34343c)}}
 @media(prefers-color-scheme:light){#v-entries,#sres,#v-drill{--line:#c3c8d8}}
 /* rondere vakjes en knoppen, labels met evenveel ruimte links en rechts */
-.hero .two div{border-radius:18px;padding:9px 2px;text-align:center}
-.hero .two small{font-size:clamp(9.5px,2.8vw,12px);letter-spacing:-.3px}
 .tabs button{border-radius:99px}
 .hero{padding-top:calc(env(safe-area-inset-top) + 7px)}   /* boven de zoekknop evenveel ruimte als onder de vier vakjes */
 
 /* ===== meer lucht rond de bedragen bovenaan; vaste kleuren in 'in cijfers' ===== */
 /* vakjes iets breder (smallere randen en tussenruimte), cijfers iets kleiner, altijd minstens 5px vrij links en rechts */
 .hero{padding-left:max(8px,calc((100vw - 560px) / 2 + 8px));padding-right:max(8px,calc((100vw - 560px) / 2 + 8px))}
-.hero .two{gap:6px}
-.hero .two b{font-size:clamp(13px,3.9vw,17px);padding:0 5px}
 /* jaaroverzicht: vier gekleurde tegels met zwarte letters; de grafiek gebruikt dezelfde kleuren (licht en donker gelijk) */
-#v-report{--pos:#2dd4a0;--neg:#ff7a8c;--bel:#ffb52e;--spr:#a5a8ff}
+#v-report,#v-cats{--pos:#2dd4a0;--neg:#ff7a8c;--bel:#ffb52e;--spr:#a5a8ff}
 .ytiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .ytiles>div{border-radius:14px;color:#000}
 .ytiles span,.ytiles small{display:block;font-size:13px;font-weight:700}
@@ -556,8 +543,8 @@ h3.htot span{color:var(--mut);letter-spacing:0;font-size:16px;white-space:nowrap
 /* lange categorienaam over twee regels: regels dichter bij elkaar; de opvulling houdt een naam van één regel precies op zijn plaats */
 .item[data-id] .t span{display:block;line-height:1.2;padding:1.4px 0 3.2px}
 /* Maand en Jaar (vier vakjes verborgen): lagere balk */
-.hero:has(.two.hide){padding-bottom:4px}
-.hero:has(.two.hide) .mnav{margin-bottom:0}   /* zelfde hoogte als bij Transacties, zodat de titel niet verspringt */
+.hero{padding-bottom:4px}
+.hero .mnav{margin-bottom:0}
 
 /* tekst niet selecteerbaar; in invoervelden wel */
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -569,3 +556,14 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 .card.sec h3.htot::after{content:'▾';font-size:18px}
 .card.sec.open h3.htot::after{content:'▴'}
 .card.sec:not(.open) h3.htot{margin:0;padding:0;border:0}
+
+/* Jaar: de vier knoppen */
+.ytiles>div[data-click]{cursor:pointer}
+.ytiles>div.on{box-shadow:inset 0 0 0 3px var(--fg)}
+
+/* Maand: dezelfde kleuren als de knoppen in Jaar */
+.card.sec{padding:8px}
+.card.sec h3.htot,.card.sec:not(.open) h3.htot{margin:0;border:0;border-radius:14px;padding:8px 14px;min-height:48px;color:#000}
+.card.sec h3.htot span{color:#000}
+.card.sec.open .crow,.card.sec.open .empty{margin:0 6px}
+.s-inc h3.htot{background:var(--pos)}.s-exp h3.htot{background:var(--neg)}.s-bel h3.htot{background:var(--bel)}.s-sav h3.htot{background:var(--spr)}
