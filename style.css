@@ -572,8 +572,12 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 .card.sec.dim{filter:grayscale(1);opacity:.45}
 
 /* volgorde kiezen boven een doorgeklikte lijst */
-select.sorteer{display:block;width:auto;margin:8px 0 0 auto;min-height:40px;font-weight:700}
+.sortknop{position:relative;width:40px;height:40px;margin:8px 0 0 auto;border-radius:50%;display:grid;place-items:center;color:var(--mut)}
+.sortknop.anders{background:#8883;color:var(--fg)}   /* niet de standaardvolgorde */
+.sortknop select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;cursor:pointer}
 
 /* Jaar: aanklikbare regels van de gekozen maand */
 .mdet .mrij{cursor:pointer;min-height:44px;align-items:center;border-radius:10px;padding-left:8px;padding-right:8px}
 .mdet .mrij.on{background:#8883}
+
+.jveld{scroll-margin:80px 0 110px}   /* niet onder de kop of de tabbalk */
