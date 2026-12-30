@@ -192,9 +192,11 @@ function openSettings(){if(view==='settings')return;selReset();lastView=view;vie
 function closeSettings(){view=lastView==='settings'||lastView==='search'||lastView==='drill'?'entries':lastView;show()}
 /* volgorde van de lijsten; onthouden zolang de app openstaat */
 const sortering={trans:'nieuw',zoek:'nieuw',maand:'groot',jaar:'oud'};
+const SORTSTD={...sortering};
 const sorteer=(l,k)=>{const s=sortering[k],r=[...l];/* l staat van nieuw naar oud */
   if(s==='oud')r.reverse();if(s==='groot')r.sort((a,b)=>b.amount-a.amount);if(s==='klein')r.sort((a,b)=>a.amount-b.amount);return r};
-const sortKeuze=k=>`<select class="f sorteer" data-s="${k}" aria-label="Volgorde">${[['nieuw','Nieuw naar oud'],['oud','Oud naar nieuw'],['groot','Groot naar klein'],['klein','Klein naar groot']].map(([v,t])=>`<option value="${v}"${v===sortering[k]?' selected':''}>${t}</option>`).join('')}</select>`;
+/* klein knopje; het keuzemenu van de telefoon ligt er onzichtbaar bovenop */
+const sortKeuze=k=>`<div class="sortknop${sortering[k]===SORTSTD[k]?'':' anders'}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/></svg><select class="sorteer" data-s="${k}" aria-label="Volgorde">${[['nieuw','Datum: recentste eerst'],['oud','Datum: oudste eerst'],['groot','Bedrag: hoog naar laag'],['klein','Bedrag: laag naar hoog']].map(([v,t])=>`<option value="${v}"${v===sortering[k]?' selected':''}>${t}</option>`).join('')}</select></div>`;
 document.addEventListener('change',e=>{const t=e.target;if(t.classList&&t.classList.contains('sorteer')){sortering[t.dataset.s]=t.value;render()}});
 function drillView(){
   const l=byNew(D.entries.filter(e=>e.date.startsWith(DR.pre)&&e.category===DR.name&&kindOf(e)===DR.kind)),
@@ -294,9 +296,10 @@ function settings(){
 let selM='';/* aangetikte maand in de grafiek, als 'jaar-maand' */
 function pickMonth(i){selM=selM===ry+'-'+i?'':ry+'-'+i;report()}
 let jaarVeld='';/* welke knop in Jaar openstaat */
-function pickTile(id){jaarVeld=jaarVeld===id?'':id;maandVeld='';report()}
+function pickTile(id){jaarVeld=jaarVeld===id?'':id;maandVeld='';report();toonVeld()}
 let maandVeld='';/* welke regel van de gekozen maand openstaat */
-function pickRow(id){maandVeld=maandVeld===id?'':id;jaarVeld='';report()}
+function pickRow(id){maandVeld=maandVeld===id?'':id;jaarVeld='';report();toonVeld()}
+function toonVeld(){const v=$('v-report').querySelector('.jveld');if(v)v.scrollIntoView({behavior:'smooth',block:'start'})}
 function report(){
   const y=ry,yr=eff(D.entries.filter(e=>e.date.startsWith(y+'-'))),mi=Array(12).fill(0),me=Array(12).fill(0),ms=Array(12).fill(0),mb=Array(12).fill(0);
   yr.forEach(e=>{const t=typ(e);if(svc(e)&&t!=='Saving')return;(t==='Income'?mi:t==='Saving'?ms:isBel(e)?mb:me)[+e.date.slice(5,7)-1]+=e.amount});
