@@ -116,9 +116,7 @@ const atFirst=()=>view==='report'?ry<=+firstDate().slice(0,4):key(cur)<=firstDat
 function goFirst(){const[y,m]=firstDate().split('-').map(Number);if(view==='report')ry=y;else cur=new Date(y,m-1,1);render()}
 function mv(n){if(n>0&&atNow()||n<0&&atFirst())return;if(view==='report')ry+=n;else cur=new Date(cur.getFullYear(),cur.getMonth()+n,1);render()}
 function goNow(){const d=new Date();if(view==='report')ry=d.getFullYear();else cur=new Date(d.getFullYear(),d.getMonth(),1);render()}
-let showTot=false;
-function toggleTot(){if(view==='entries'){showTot=!showTot;render()}}
-function tab(t){selReset();showTot=false;secOpen.clear();if(t==='report'&&view!=='report')ry=cur.getFullYear();view=t;show()}
+function tab(t){selReset();secOpen.clear();jaarVeld='';if(t==='report'&&view!=='report')ry=cur.getFullYear();view=t;show()}
 /* pijl lang indrukken: links naar de oudste gegevens, rechts terug naar nu */
 [['pv',goFirst],['nx',goNow]].forEach(([id,go])=>{const b=$(id);let t=null,held=false;const stop=()=>clearTimeout(t);
   b.addEventListener('pointerdown',()=>{held=false;stop();if(b.disabled)return;t=setTimeout(()=>{held=true;if(navigator.vibrate)navigator.vibrate(12);go()},500)});
@@ -141,12 +139,9 @@ function byNew(list){const ix=new Map(D.entries.map((e,i)=>[e,i])),c=e=>Number(e
 function render(){
   fixD(D);
   const k=key(cur),month=byNew(D.entries.filter(e=>e.date.startsWith(k)));
-  const rep=view==='report',per=eff(rep?D.entries.filter(e=>e.date.startsWith(ry+'-')):month);LKS=linkSet();/* bovenaan: maand, of jaar bij het rapport */
-  const tot=f=>roundAmt(per.filter(f).reduce((s,e)=>s+e.amount,0)),inc=tot(e=>sgn(e)>0),bel=tot(isBel),exp=tot(isExp),sv=tot(e=>typ(e)==='Saving');
-  document.querySelector('.hero .two').classList.toggle('hide',view!=='entries'||!showTot);/* enkel bij Transacties, na een tik op de maand */
+  const rep=view==='report';LKS=linkSet();
   document.querySelector('.hsearch').style.display=view==='cats'||view==='report'?'none':'';/* zoeken enkel bij Transacties */
   $('mn').textContent=rep?ry:MN[cur.getMonth()]+' '+cur.getFullYear();$('nx').disabled=atNow();$('pv').disabled=atFirst();
-  $('inc').textContent=num(inc);$('exp').textContent=num(exp);$('bel').textContent=num(bel);$('sv').textContent=num(sv);fitAmts();/* zonder €-teken: zo blijven de cijfers groter */
   if(view==='entries')entries(month);if(view==='cats')cats(month);if(view==='report')report();if(view==='search')runSearch();if(view==='drill'&&DR)drillView();if(view==='settings')settings();
   if(selMode)updateSelBar();/* andere maand: het vinkvakje 'Alles' opnieuw bepalen */
   if(pendingNew&&D.categories.length&&!document.body.classList.contains('open')){pendingNew=false;openForm()}
@@ -175,8 +170,8 @@ function toggleSec(id){secOpen.has(id)?secOpen.delete(id):secOpen.add(id);render
 function cats(month){
   month=eff(month);const b=rows(month.filter(isBel),'Expense','bel'),e=rows(month.filter(isExp),'Expense','exp',true),i=rows(month.filter(x=>sgn(x)>0),'Income','inc'),s=rows(month.filter(x=>typ(x)==='Saving'),'Saving','sav');
   /* elk venster is inklapbaar en staat standaard dicht; ingeklapt blijft het totaal zichtbaar */
-  const sec=(id,t,r)=>{const o=secOpen.has(id);return`<div class="card sec${o?' open':''}"><h3 class="htot" data-click="toggleSec" data-a="${id}" role="button" aria-expanded="${o}">${t}${r.tot?`<span${o&&r.cs.some(c=>roundAmt(r.m[c.name])===r.tot)?' style="visibility:hidden" aria-hidden="true"':''}>${eur(r.tot)}</span>`:''}</h3>${o?(r.tot?r.html:'<div class="empty">Geen gegevens</div>'):''}</div>`};
-  $('v-cats').innerHTML=sec('exp','Uitgaven',e)+(i.tot?sec('inc','Inkomsten',i):'')+(b.tot?sec('bel','Beleggingen',b):'')+(s.tot?sec('sav','Spaargeld',s):'');
+  const sec=(id,t,r)=>{const o=secOpen.has(id);return`<div class="card sec s-${id}${o?' open':''}"><h3 class="htot" data-click="toggleSec" data-a="${id}" role="button" aria-expanded="${o}">${t}${r.tot?`<span${o&&r.cs.some(c=>roundAmt(r.m[c.name])===r.tot)?' style="visibility:hidden" aria-hidden="true"':''}>${eur(r.tot)}</span>`:''}</h3>${o?(r.tot?r.html:'<div class="empty">Geen gegevens</div>'):''}</div>`};
+  $('v-cats').innerHTML=(i.tot?sec('inc','Inkomsten',i):'')+sec('exp','Uitgaven',e)+(b.tot?sec('bel','Beleggingen',b):'')+(s.tot?sec('sav','Spaargeld',s):'');
 }
 /* doorklikken: tik op een categorie in het tabblad Maand en zie de transacties van die maand (zoekweergave, vooraf ingevuld) */
 let DR=null;/* {name,kind,title}: de categorie waarop je doorklikte */
@@ -190,7 +185,8 @@ function closeTop(){view==='drill'?closeDrill():view==='settings'?closeSettings(
 function openSettings(){if(view==='settings')return;selReset();lastView=view;view='settings';window.scrollTo(0,0);show()}
 function closeSettings(){view=lastView==='settings'||lastView==='search'||lastView==='drill'?'entries':lastView;show()}
 function drillView(){
-  const l=byNew(D.entries.filter(e=>e.date.startsWith(DR.pre)&&e.category===DR.name&&kindOf(e)===DR.kind)).sort((a,b)=>b.amount-a.amount),/* grootste bedrag eerst; bij gelijke bedragen blijft de nieuwste bovenaan */tot=eff(D.entries.filter(e=>e.date.startsWith(DR.pre))).filter(e=>e.category===DR.name&&kindOf(e)===DR.kind).reduce((s,e)=>s+e.amount,0);
+  const l=byNew(D.entries.filter(e=>e.date.startsWith(DR.pre)&&e.category===DR.name&&kindOf(e)===DR.kind)).sort(DR.jaar?(a,b)=>0:(a,b)=>b.amount-a.amount),/* Jaar: oud naar nieuw (zie hieronder). Maand:  grootste bedrag eerst; bij gelijke bedragen blijft de nieuwste bovenaan */tot=eff(D.entries.filter(e=>e.date.startsWith(DR.pre))).filter(e=>e.category===DR.name&&kindOf(e)===DR.kind).reduce((s,e)=>s+e.amount,0);
+  if(DR.jaar)l.reverse();
   $('v-drill').innerHTML=`<div class="day">${l.length} ${l.length===1?'transactie':'transacties'} · totaal ${eur(tot)}</div>`+l.map(e=>item(e,true)).join('')+(l.length?'':'<div class="empty">Geen transacties</div>')}
 ['v-cats','v-report'].forEach(id=>$(id).addEventListener('click',e=>{const r=e.target.closest('.crow[data-cat]');if(r)drill(r.dataset.cat,r.dataset.kind)}));
 function manage(){
@@ -284,18 +280,21 @@ function settings(){
 }
 let selM='';/* aangetikte maand in de grafiek, als 'jaar-maand' */
 function pickMonth(i){selM=selM===ry+'-'+i?'':ry+'-'+i;report()}
+let jaarVeld='';/* welke knop in Jaar openstaat */
+function pickTile(id){jaarVeld=jaarVeld===id?'':id;report()}
 function report(){
   const y=ry,yr=eff(D.entries.filter(e=>e.date.startsWith(y+'-'))),mi=Array(12).fill(0),me=Array(12).fill(0),ms=Array(12).fill(0),mb=Array(12).fill(0);
   yr.forEach(e=>{const t=typ(e);if(svc(e)&&t!=='Saving')return;(t==='Income'?mi:t==='Saving'?ms:isBel(e)?mb:me)[+e.date.slice(5,7)-1]+=e.amount});
-  const sum=a=>a.reduce((x,z)=>x+z,0),mx=Math.max(1,...mi,...me,...mb,...ms),ti=sum(mi),te=sum(me),ts=sum(ms),tb=sum(mb),ex=rows(yr.filter(isExp),'Expense','exp',true);
+  const sum=a=>a.reduce((x,z)=>x+z,0),mx=Math.max(1,...mi,...me,...mb,...ms),ti=sum(mi),te=sum(me),ts=sum(ms),tb=sum(mb);
+  const SOORT={inc:['Inkomsten',x=>sgn(x)>0,'Income'],exp:['Uitgaven',isExp,'Expense'],bel:['Beleggingen',isBel,'Expense'],sav:['Spaargeld',x=>typ(x)==='Saving','Saving']};
+  const veld=()=>{if(!jaarVeld)return'';const[t,f,type]=SOORT[jaarVeld],r=rows(yr.filter(f),type,jaarVeld,true);
+    return`<div class="card jveld">${kop(t+' '+y,r)}${r.tot?r.html:'<div class="empty">Geen gegevens</div>'}</div>`};
   /* vier tegels; beleggingen en spaargeld tonen meteen hun aandeel in de inkomsten */
-  const tile=(l,v,c)=>`<div class="${c}"><span>${l}</span><b>${eur(v)}</b></div>`;
+  const tile=(l,v,c,id)=>`<div class="${c}${jaarVeld===id?' on':''}" data-click="pickTile" data-a="${id}" role="button" aria-pressed="${jaarVeld===id}"><span>${l}</span><b>${eur(v)}</b></div>`;
   const pct=(v,c)=>`<small class="${c}">${ti?Math.round(v/ti*100)+'% van inkomsten':''}</small>`;
   const det=()=>{const i=[...Array(12).keys()].find(i=>selM===y+'-'+i);if(i===undefined)return'';
     return`<div class="mdet"><b>${MN[i]} ${y}</b>${[['Inkomsten',mi,'pos'],['Uitgaven',me,'neg'],['Beleggingen',mb,'bel'],['Spaargeld',ms,'spr']].map(([l,v,c])=>`<div><em style="background:var(--${c})"></em>${l}<span>${eur(v[i])}</span></div>`).join('')}</div>`};
-  $('v-report').innerHTML=`<div class="card"><div class="ytiles">${tile('Inkomsten',ti,'tinc')}${tile('Uitgaven',te,'texp')}${tile('Beleggingen',tb,'tbel')}${tile('Spaargeld',ts,'tspr')}${pct(tb,'pbel')}${pct(ts,'pspr')}</div><div class="bars">${mi.map((v,i)=>`<div class="${selM===y+'-'+i?'on':''}" data-click="pickMonth" data-a="${i}" role="button" aria-label="${MN[i]}"><div class="pair"><i style="height:${v/mx*100}%;background:var(--pos)"></i><i style="height:${me[i]/mx*100}%;background:var(--neg)"></i><i style="height:${mb[i]/mx*100}%;background:var(--bel)"></i><i style="height:${ms[i]/mx*100}%;background:var(--spr)"></i></div><small>${MN[i][0].toUpperCase()}</small></div>`).join('')}</div>${det()}</div>
-   <div class="card">${kop('Uitgaven '+y,ex)}${ex.tot?ex.html:'<div class="empty">Geen gegevens</div>'}</div>
-`;
+  $('v-report').innerHTML=`<div class="card"><div class="ytiles">${tile('Inkomsten',ti,'tinc','inc')}${tile('Uitgaven',te,'texp','exp')}${tile('Beleggingen',tb,'tbel','bel')}${tile('Spaargeld',ts,'tspr','sav')}${pct(tb,'pbel')}${pct(ts,'pspr')}</div><div class="bars">${mi.map((v,i)=>`<div class="${selM===y+'-'+i?'on':''}" data-click="pickMonth" data-a="${i}" role="button" aria-label="${MN[i]}"><div class="pair"><i style="height:${v/mx*100}%;background:var(--pos)"></i><i style="height:${me[i]/mx*100}%;background:var(--neg)"></i><i style="height:${mb[i]/mx*100}%;background:var(--bel)"></i><i style="height:${ms[i]/mx*100}%;background:var(--spr)"></i></div><small>${MN[i][0].toUpperCase()}</small></div>`).join('')}</div>${det()}</div>${veld()}`;
 }
 
 /* zoeken: titel, datumbereik en categorieën, apart of gecombineerd */
@@ -727,9 +726,7 @@ const CK='budget_cache';
 let gen=0;
 function saveCache(d){try{localStorage.setItem(CK,JSON.stringify(d))}catch(e){}}
 function loadCache(){try{const s=localStorage.getItem(CK);const d=s&&JSON.parse(s);return d&&d.entries?d:null}catch(e){return null}}
-function fitAmts(){const l=[...document.querySelectorAll('.hero .two b')];l.forEach(b=>b.style.fontSize='');if(!l.length)return;
-  let s=parseFloat(getComputedStyle(l[0]).fontSize);while(l.some(b=>b.scrollWidth>b.clientWidth)&&s>9){s-=.5;l.forEach(b=>b.style.fontSize=s+'px')}}/* vier even grote bedragen */
-window.addEventListener('resize',fitAmts);
+
 /* toont meteen de laatst opgeslagen gegevens en haalt op de achtergrond de nieuwste op */
 function refresh(){
   const g=++gen;document.body.classList.add('busy');
@@ -780,7 +777,7 @@ new MutationObserver(navSync).observe($('catlist2'),{attributes:true,attributeFi
 
 /* ===== gebeurtenissen: geen inline handlers meer (zo kan de CSP 'unsafe-inline' weigeren) =====
    Knoppen dragen data-click="naam" en eventueel data-a="argument". Alleen functies in deze lijst kunnen zo worden aangeroepen. */
-const ACT={toggleFilters,showRep,backup,toggleSplit,closeForm,closeCat,vEdit,vDel,vLink,vLinkIn,vUnlinkIn,vUnlink,vClone,toggleSearch,toggleTot,toggleSec,openSettings,toggleCdd,toggleCdd2,tab,sync:()=>sync(),setType,selStop,selDel,selAll,selEdit,saveCat,save,resetSearch,openForm:()=>openForm(),mv,pickMonth,
+const ACT={toggleFilters,showRep,backup,toggleSplit,closeForm,closeCat,vEdit,vDel,vLink,vLinkIn,vUnlinkIn,vUnlink,vClone,toggleSearch,toggleSec,openSettings,toggleCdd,toggleCdd2,tab,sync:()=>sync(),setType,selStop,selDel,selAll,selEdit,saveCat,save,resetSearch,openForm:()=>openForm(),mv,pickMonth,pickTile,
   exportSearch,exportAll,delCat,closeView,closeTop,archCat,openCat,pickColor,logout,togS,moreRes,pickTitle,pickSearch,pickCat,pickCat2};
 document.addEventListener('click',e=>{
   const el=e.target.closest&&e.target.closest('[data-click]');if(!el)return;
