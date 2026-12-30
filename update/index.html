@@ -1,0 +1,37 @@
+<!doctype html><html lang="nl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self';worker-src 'self';script-src 'unsafe-inline';style-src 'unsafe-inline';connect-src https://api.github.com 'self'">
+<title>Update</title><link rel="manifest" href="manifest.json">
+<style>body{margin:0;padding:24px;font:18px system-ui;background:#0e1017;color:#f2f3f8}
+button,label.k,input{box-sizing:border-box;width:100%;display:block;padding:16px;margin:12px 0;border:0;border-radius:14px;font:700 18px system-ui;text-align:center}
+button,label.k{background:#3b5bfd;color:#fff}[hidden]{display:none!important}a{color:#8fa8ff}</style></head><body>
+<h1>BudgetBook updaten</h1>
+<div id="setup" hidden><p>Plak hier eenmalig je GitHub-sleutel.</p><input id="key" type="password" autocomplete="off"><button id="save">Bewaren</button></div>
+<div id="main" hidden><label class="k">Kies zip<input id="file" type="file" accept=".zip,application/zip" hidden></label>
+<button id="go" hidden></button><button id="forget" style="background:#242836">Sleutel wissen</button></div>
+<p id="msg"></p><a href="https://github.com/gromitelgato/BudgetBook/actions">Status bekijken</a>
+<script>
+const $=id=>document.getElementById(id),K='updateKey',say=t=>$('msg').textContent=t;
+let file=null;
+const view=()=>{const k=localStorage.getItem(K);$('setup').hidden=!!k;$('main').hidden=!k};
+const pick=f=>{file=f;$('go').hidden=!f;if(f)$('go').textContent='Uploaden: '+f.name;say('')};
+$('save').onclick=()=>{const v=$('key').value.trim();if(v){localStorage.setItem(K,v);$('key').value='';view()}};
+$('forget').onclick=()=>{localStorage.removeItem(K);view()};
+$('file').onchange=e=>pick(e.target.files[0]);
+$('go').onclick=async()=>{
+  if(!/\.zip$/i.test(file.name))return say('Dit is geen zipbestand.');
+  $('go').disabled=true;say('Bezig…');
+  try{
+    const data=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=no;r.readAsDataURL(file)});
+    const res=await fetch('https://api.github.com/repos/gromitelgato/BudgetBook/contents/update-'+Date.now()+'.zip',{method:'PUT',
+      headers:{Authorization:'Bearer '+localStorage.getItem(K),Accept:'application/vnd.github+json'},
+      body:JSON.stringify({message:'Update via telefoon',content:data})});
+    if(!res.ok)throw new Error(res.status===401?'de sleutel is ongeldig of verlopen':res.status===403||res.status===404?'de sleutel heeft geen schrijfrechten op BudgetBook':'fout '+res.status);
+    pick(null);say('Gelukt! GitHub verwerkt de update nu.');
+  }catch(e){say('Niet gelukt: '+e.message)}
+  $('go').disabled=false};
+view();
+navigator.serviceWorker&&navigator.serviceWorker.register('sw.js');
+(async()=>{const c=await caches.open('update-gedeeld'),r=await c.match('zip');if(!r)return;
+  await c.delete('zip');pick(new File([await r.blob()],decodeURIComponent(r.headers.get('x-naam'))))})();
+</script></body></html>
