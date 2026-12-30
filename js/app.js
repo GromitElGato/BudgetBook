@@ -116,7 +116,7 @@ const atFirst=()=>view==='report'?ry<=+firstDate().slice(0,4):key(cur)<=firstDat
 function goFirst(){const[y,m]=firstDate().split('-').map(Number);if(view==='report')ry=y;else cur=new Date(y,m-1,1);render()}
 function mv(n){$('v-cats').style.minHeight='';if(n>0&&atNow()||n<0&&atFirst())return;if(view==='report')ry+=n;else cur=new Date(cur.getFullYear(),cur.getMonth()+n,1);render()}
 function goNow(){const d=new Date();if(view==='report')ry=d.getFullYear();else cur=new Date(d.getFullYear(),d.getMonth(),1);render()}
-function tab(t){selReset();secOpen.clear();$('v-cats').style.minHeight='';jaarVeld='';if(t==='report'&&view!=='report')ry=cur.getFullYear();view=t;show()}
+function tab(t){selReset();secOpen.clear();$('v-cats').style.minHeight='';jaarVeld=maandVeld='';if(t==='report'&&view!=='report')ry=cur.getFullYear();view=t;show()}
 /* pijl lang indrukken: links naar de oudste gegevens, rechts terug naar nu */
 [['pv',goFirst],['nx',goNow]].forEach(([id,go])=>{const b=$(id);let t=null,held=false;const stop=()=>clearTimeout(t);
   b.addEventListener('pointerdown',()=>{held=false;stop();if(b.disabled)return;t=setTimeout(()=>{held=true;if(navigator.vibrate)navigator.vibrate(12);go()},500)});
@@ -126,7 +126,7 @@ function tab(t){selReset();secOpen.clear();$('v-cats').style.minHeight='';jaarVe
 function toggleSearch(){selReset();if(view==='search'){view=lastView}else{lastView=view;view='search';drawSChips()}show()}
 function show(){
   ['entries','cats','report','search','drill','settings'].forEach(x=>$('v-'+x).classList.toggle('hide',x!==view));
-  ['entries','cats','report'].forEach(x=>$('b-'+x).classList.toggle('on',x===(view==='drill'?(DR&&DR.jaar?'report':'cats'):view)));
+  ['entries','cats','report'].forEach(x=>$('b-'+x).classList.toggle('on',x===(view==='drill'?(DR&&DR.uitJaar?'report':'cats'):view)));
   $('b-settings').classList.toggle('on',view==='settings');/* het tandwiel staat in de onderbalk en licht op zolang Instellingen open is */
   const s=view==='search'||view==='drill'||view==='settings';$('stitle').textContent=view==='drill'&&DR?DR.title:view==='settings'?'Instellingen':'Zoeken';$('hero').classList.toggle('hide',s);$('pill').classList.toggle('hide',s);$('top').classList.toggle('hide',!s);
   render();navSync()}
@@ -150,14 +150,15 @@ function entries(month){
   let h='',last='';
   const rec=month.filter(e=>e.seriesId),norm=month.filter(e=>!e.seriesId);
   const dp={},dm={};norm.forEach(e=>{const g=sgn(e);if(g>0)dp[e.date]=(dp[e.date]||0)+e.amount;else if(g<0)dm[e.date]=(dm[e.date]||0)+e.amount});/* per dag apart: wat erbij kwam (+) en wat eraf ging (−); spaargeld telt niet mee */
-  norm.forEach(e=>{if(e.date!==last){last=e.date;const[,m,d]=e.date.split('-'),pr=[];
+  const vol=sortering.trans,opBedrag=vol==='groot'||vol==='klein';
+  sorteer(norm,'trans').forEach(e=>{if(opBedrag){h+=item(e,true);return}if(e.date!==last){last=e.date;const[,m,d]=e.date.split('-'),pr=[];
     if(dp[e.date])pr.push(`<span class="pos">${eur(dp[e.date])}</span>`);if(dm[e.date])pr.push(`<span class="neg">${eur(dm[e.date])}</span>`);
     h+=`<div class="day">${+d} ${MN[+m-1]}${pr.length?`<small>${pr.join('')}</small>`:''}</div>`}h+=item(e)});
   if(rec.length){
     const net=rec.reduce((s,e)=>s+sgn(e)*e.amount,0);
-    h+=`<div class="rhead"><span>Herhalende kosten</span><b class="${net>0?'pos':net<0?'neg':''}">${net<0?'−':net>0?'+':''}${eur(Math.abs(net))}</b></div>`+[...rec].sort((x,y)=>(x.category===inv())-(y.category===inv())).map(e=>item(e,true)).join('');/* beleggen onderaan */
+    h+=`<div class="rhead"><span>Herhalende kosten</span><b class="${net>0?'pos':net<0?'neg':''}">${net<0?'−':net>0?'+':''}${eur(Math.abs(net))}</b></div>`+(vol==='nieuw'?[...rec].sort((x,y)=>(x.category===inv())-(y.category===inv())):sorteer(rec,'trans')).map(e=>item(e,true)).join('');/* beleggen onderaan */
   }
-  $('v-entries').innerHTML=h||'<div class="empty">Nog geen transacties deze maand</div>';
+  $('v-entries').innerHTML=h?sortKeuze('trans')+h:'<div class="empty">Nog geen transacties deze maand</div>';
 }
 function rows(l,type,kind,pct){
   const m=sums(l),cs=D.categories.filter(c=>m[c.name]).sort((a,b)=>m[b.name]-m[a.name]),tot=roundAmt(cs.reduce((s,c)=>s+m[c.name],0));
@@ -179,20 +180,28 @@ function cats(month){
 }
 /* doorklikken: tik op een categorie in het tabblad Maand en zie de transacties van die maand (zoekweergave, vooraf ingevuld) */
 let DR=null;/* {name,kind,title}: de categorie waarop je doorklikte */
-function drill(name,kind){
-  selReset();const jaar=view==='report';/* in Jaar: het hele jaar */
-  DR={name,kind,jaar,pre:jaar?ry+'-':key(cur),title:name+' · '+(jaar?ry:MN[cur.getMonth()]+' '+cur.getFullYear())};
+function drill(name,kind,maand){
+  selReset();const uitJaar=view==='report',jaar=uitJaar&&maand===undefined;/* in Jaar: het hele jaar, of de gekozen maand */
+  const m=maand===undefined?cur.getMonth():maand,j=uitJaar?ry:cur.getFullYear();
+  DR={name,kind,jaar,uitJaar,pre:jaar?ry+'-':uitJaar?j+'-'+String(m+1).padStart(2,'0'):key(cur),title:name+' · '+(jaar?ry:MN[m]+' '+j)};
   lastView=view;view='drill';show()}
 function closeDrill(){view=lastView==='drill'?'cats':lastView;show()}
 function closeTop(){view==='drill'?closeDrill():view==='settings'?closeSettings():toggleSearch()}
 /* instellingen (tandwiel): categorieën beheren, back-up en dit apparaat */
 function openSettings(){if(view==='settings')return;selReset();lastView=view;view='settings';window.scrollTo(0,0);show()}
 function closeSettings(){view=lastView==='settings'||lastView==='search'||lastView==='drill'?'entries':lastView;show()}
+/* volgorde van de lijsten; onthouden zolang de app openstaat */
+const sortering={trans:'nieuw',zoek:'nieuw',maand:'groot',jaar:'oud'};
+const sorteer=(l,k)=>{const s=sortering[k],r=[...l];/* l staat van nieuw naar oud */
+  if(s==='oud')r.reverse();if(s==='groot')r.sort((a,b)=>b.amount-a.amount);if(s==='klein')r.sort((a,b)=>a.amount-b.amount);return r};
+const sortKeuze=k=>`<select class="f sorteer" data-s="${k}" aria-label="Volgorde">${[['nieuw','Nieuw naar oud'],['oud','Oud naar nieuw'],['groot','Groot naar klein'],['klein','Klein naar groot']].map(([v,t])=>`<option value="${v}"${v===sortering[k]?' selected':''}>${t}</option>`).join('')}</select>`;
+document.addEventListener('change',e=>{const t=e.target;if(t.classList&&t.classList.contains('sorteer')){sortering[t.dataset.s]=t.value;render()}});
 function drillView(){
-  const l=byNew(D.entries.filter(e=>e.date.startsWith(DR.pre)&&e.category===DR.name&&kindOf(e)===DR.kind)).sort(DR.jaar?(a,b)=>0:(a,b)=>b.amount-a.amount),/* Jaar: oud naar nieuw (zie hieronder). Maand:  grootste bedrag eerst; bij gelijke bedragen blijft de nieuwste bovenaan */tot=eff(D.entries.filter(e=>e.date.startsWith(DR.pre))).filter(e=>e.category===DR.name&&kindOf(e)===DR.kind).reduce((s,e)=>s+e.amount,0);
-  if(DR.jaar)l.reverse();
-  $('v-drill').innerHTML=`<div class="day">${l.length} ${l.length===1?'transactie':'transacties'} · totaal ${eur(tot)}</div>`+l.map(e=>item(e,true)).join('')+(l.length?'':'<div class="empty">Geen transacties</div>')}
-['v-cats','v-report'].forEach(id=>$(id).addEventListener('click',e=>{const r=e.target.closest('.crow[data-cat]');if(r)drill(r.dataset.cat,r.dataset.kind)}));
+  const l=byNew(D.entries.filter(e=>e.date.startsWith(DR.pre)&&e.category===DR.name&&kindOf(e)===DR.kind)),
+    tot=eff(D.entries.filter(e=>e.date.startsWith(DR.pre))).filter(e=>e.category===DR.name&&kindOf(e)===DR.kind).reduce((s,e)=>s+e.amount,0);
+  const k=DR.jaar?'jaar':'maand';
+  $('v-drill').innerHTML=sortKeuze(k)+`<div class="day">${l.length} ${l.length===1?'transactie':'transacties'} · totaal ${eur(tot)}</div>`+sorteer(l,k).map(e=>item(e,true)).join('')+(l.length?'':'<div class="empty">Geen transacties</div>')}
+['v-cats','v-report'].forEach(id=>$(id).addEventListener('click',e=>{const r=e.target.closest('.crow[data-cat]');if(!r)return;const v=r.closest('[data-maand]');drill(r.dataset.cat,r.dataset.kind,v?Number(v.dataset.maand):undefined)}));
 function manage(){
   const G=[['General','Categorieën'],['Saving','Sparen']];
   return G.map(([t,l])=>{
@@ -285,19 +294,24 @@ function settings(){
 let selM='';/* aangetikte maand in de grafiek, als 'jaar-maand' */
 function pickMonth(i){selM=selM===ry+'-'+i?'':ry+'-'+i;report()}
 let jaarVeld='';/* welke knop in Jaar openstaat */
-function pickTile(id){jaarVeld=jaarVeld===id?'':id;report()}
+function pickTile(id){jaarVeld=jaarVeld===id?'':id;maandVeld='';report()}
+let maandVeld='';/* welke regel van de gekozen maand openstaat */
+function pickRow(id){maandVeld=maandVeld===id?'':id;jaarVeld='';report()}
 function report(){
   const y=ry,yr=eff(D.entries.filter(e=>e.date.startsWith(y+'-'))),mi=Array(12).fill(0),me=Array(12).fill(0),ms=Array(12).fill(0),mb=Array(12).fill(0);
   yr.forEach(e=>{const t=typ(e);if(svc(e)&&t!=='Saving')return;(t==='Income'?mi:t==='Saving'?ms:isBel(e)?mb:me)[+e.date.slice(5,7)-1]+=e.amount});
   const sum=a=>a.reduce((x,z)=>x+z,0),mx=Math.max(1,...mi,...me,...mb,...ms),ti=sum(mi),te=sum(me),ts=sum(ms),tb=sum(mb);
   const SOORT={inc:['Inkomsten',x=>sgn(x)>0,'Income'],exp:['Uitgaven',isExp,'Expense'],bel:['Beleggingen',isBel,'Expense'],sav:['Spaargeld',x=>typ(x)==='Saving','Saving']};
-  const veld=()=>{if(!jaarVeld)return'';const[t,f,type]=SOORT[jaarVeld],r=rows(yr.filter(f),type,jaarVeld,true);
-    return`<div class="card jveld">${kop(t+' '+y,r)}${r.tot?r.html:'<div class="empty">Geen gegevens</div>'}</div>`};
+  /* veld onder de grafiek: heel het jaar (via een knop) of één maand (via een regel onder de grafiek) */
+  const mnd=[...Array(12).keys()].find(i=>selM===y+'-'+i);
+  const veld=()=>{const perMaand=maandVeld&&mnd!==undefined,id=perMaand?maandVeld:jaarVeld;if(!id)return'';
+    const[t,f,type]=SOORT[id],r=rows(perMaand?yr.filter(e=>f(e)&&+e.date.slice(5,7)===mnd+1):yr.filter(f),type,id,true);
+    return`<div class="card jveld"${perMaand?` data-maand="${mnd}"`:''}>${kop(t+' '+(perMaand?MN[mnd]+' ':'')+y,r)}${r.tot?r.html:'<div class="empty">Geen gegevens</div>'}</div>`};
   /* vier tegels; beleggingen en spaargeld tonen meteen hun aandeel in de inkomsten */
   const tile=(l,v,c,id)=>`<div class="${c}${jaarVeld===id?' on':''}" data-click="pickTile" data-a="${id}" role="button" aria-pressed="${jaarVeld===id}"><span>${l}</span><b>${eur(v)}</b></div>`;
   const pct=(v,c)=>`<small class="${c}">${ti?Math.round(v/ti*100)+'% van inkomsten':''}</small>`;
   const det=()=>{const i=[...Array(12).keys()].find(i=>selM===y+'-'+i);if(i===undefined)return'';
-    return`<div class="mdet"><b>${MN[i]} ${y}</b>${[['Inkomsten',mi,'pos'],['Uitgaven',me,'neg'],['Beleggingen',mb,'bel'],['Spaargeld',ms,'spr']].map(([l,v,c])=>`<div><em style="background:var(--${c})"></em>${l}<span>${eur(v[i])}</span></div>`).join('')}</div>`};
+    return`<div class="mdet"><b>${MN[i]} ${y}</b>${[['Inkomsten',mi,'pos','inc'],['Uitgaven',me,'neg','exp'],['Beleggingen',mb,'bel','bel'],['Spaargeld',ms,'spr','sav']].map(([l,v,c,id])=>`<div class="mrij${maandVeld===id?' on':''}" data-click="pickRow" data-a="${id}" role="button" aria-pressed="${maandVeld===id}"><em style="background:var(--${c})"></em>${l}<span>${eur(v[i])}</span></div>`).join('')}</div>`};
   $('v-report').innerHTML=`<div class="card"><div class="ytiles">${tile('Inkomsten',ti,'tinc','inc')}${tile('Uitgaven',te,'texp','exp')}${tile('Beleggingen',tb,'tbel','bel')}${tile('Spaargeld',ts,'tspr','sav')}${pct(tb,'pbel')}${pct(ts,'pspr')}</div><div class="bars">${mi.map((v,i)=>`<div class="${selM===y+'-'+i?'on':''}" data-click="pickMonth" data-a="${i}" role="button" aria-label="${MN[i]}"><div class="pair"><i style="height:${v/mx*100}%;background:var(--pos)"></i><i style="height:${me[i]/mx*100}%;background:var(--neg)"></i><i style="height:${mb[i]/mx*100}%;background:var(--bel)"></i><i style="height:${ms[i]/mx*100}%;background:var(--spr)"></i></div><small>${MN[i][0].toUpperCase()}</small></div>`).join('')}</div>${det()}</div>${veld()}`;
 }
 
@@ -320,8 +334,8 @@ function runSearch(reset){
   const r=filtered();
   if(selMode&&reset===true){const ok=new Set(r.map(e=>e.id));[...sel].forEach(i=>ok.has(i)||sel.delete(i));updateSelBar()}
   const net=r.reduce((s,e)=>s+sgn(e)*e.amount,0);
-  $('sres').innerHTML=`<div class="day">${r.length} ${r.length===1?'transactie':'transacties'} · netto ${eur(net)}</div>`+
-    r.slice(0,lim).map(e=>item(e,true)).join('')+(r.length>lim?`<button class="more" data-click="moreRes">Toon meer</button>`:'')+(r.length?'':'<div class="empty">Niets gevonden</div>');
+  $('sres').innerHTML=(r.length?sortKeuze('zoek'):'')+`<div class="day">${r.length} ${r.length===1?'transactie':'transacties'} · netto ${eur(net)}</div>`+
+    sorteer(r,'zoek').slice(0,lim).map(e=>item(e,true)).join('')+(r.length>lim?`<button class="more" data-click="moreRes">Toon meer</button>`:'')+(r.length?'':'<div class="empty">Niets gevonden</div>');
 }
 
 /* suggesties: eerder gebruikte titels die beginnen met wat je typt (meest gebruikt eerst) */
@@ -781,7 +795,7 @@ new MutationObserver(navSync).observe($('catlist2'),{attributes:true,attributeFi
 
 /* ===== gebeurtenissen: geen inline handlers meer (zo kan de CSP 'unsafe-inline' weigeren) =====
    Knoppen dragen data-click="naam" en eventueel data-a="argument". Alleen functies in deze lijst kunnen zo worden aangeroepen. */
-const ACT={toggleFilters,showRep,backup,toggleSplit,closeForm,closeCat,vEdit,vDel,vLink,vLinkIn,vUnlinkIn,vUnlink,vClone,toggleSearch,toggleSec,openSettings,toggleCdd,toggleCdd2,tab,sync:()=>sync(),setType,selStop,selDel,selAll,selEdit,saveCat,save,resetSearch,openForm:()=>openForm(),mv,pickMonth,pickTile,
+const ACT={toggleFilters,showRep,backup,toggleSplit,closeForm,closeCat,vEdit,vDel,vLink,vLinkIn,vUnlinkIn,vUnlink,vClone,toggleSearch,toggleSec,openSettings,toggleCdd,toggleCdd2,tab,sync:()=>sync(),setType,selStop,selDel,selAll,selEdit,saveCat,save,resetSearch,openForm:()=>openForm(),mv,pickMonth,pickTile,pickRow,
   exportSearch,exportAll,delCat,closeView,closeTop,archCat,openCat,pickColor,logout,togS,moreRes,pickTitle,pickSearch,pickCat,pickCat2};
 document.addEventListener('click',e=>{
   const el=e.target.closest&&e.target.closest('[data-click]');if(!el)return;
