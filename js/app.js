@@ -116,7 +116,9 @@ const atFirst=()=>view==='report'?ry<=+firstDate().slice(0,4):key(cur)<=firstDat
 function goFirst(){const[y,m]=firstDate().split('-').map(Number);if(view==='report')ry=y;else cur=new Date(y,m-1,1);render()}
 function mv(n){if(n>0&&atNow()||n<0&&atFirst())return;if(view==='report')ry+=n;else cur=new Date(cur.getFullYear(),cur.getMonth()+n,1);render()}
 function goNow(){const d=new Date();if(view==='report')ry=d.getFullYear();else cur=new Date(d.getFullYear(),d.getMonth(),1);render()}
-function tab(t){selReset();if(t==='report'&&view!=='report')ry=cur.getFullYear();view=t;show()}
+let showTot=false;
+function toggleTot(){if(view==='entries'){showTot=!showTot;render()}}
+function tab(t){selReset();showTot=false;if(t==='report'&&view!=='report')ry=cur.getFullYear();view=t;show()}
 /* pijl lang indrukken: links naar de oudste gegevens, rechts terug naar nu */
 [['pv',goFirst],['nx',goNow]].forEach(([id,go])=>{const b=$(id);let t=null,held=false;const stop=()=>clearTimeout(t);
   b.addEventListener('pointerdown',()=>{held=false;stop();if(b.disabled)return;t=setTimeout(()=>{held=true;if(navigator.vibrate)navigator.vibrate(12);go()},500)});
@@ -141,7 +143,7 @@ function render(){
   const k=key(cur),month=byNew(D.entries.filter(e=>e.date.startsWith(k)));
   const rep=view==='report',per=eff(rep?D.entries.filter(e=>e.date.startsWith(ry+'-')):month);LKS=linkSet();/* bovenaan: maand, of jaar bij het rapport */
   const tot=f=>roundAmt(per.filter(f).reduce((s,e)=>s+e.amount,0)),inc=tot(e=>sgn(e)>0),bel=tot(isBel),exp=tot(isExp),sv=tot(e=>typ(e)==='Saving');
-  document.querySelector('.hero .two').classList.toggle('hide',rep||view==='cats'||view==='drill');/* niet op Maand en Jaar */
+  document.querySelector('.hero .two').classList.toggle('hide',view!=='entries'||!showTot);/* enkel bij Transacties, na een tik op de maand */
   document.querySelector('.hsearch').style.display=view==='cats'||view==='report'?'none':'';/* zoeken enkel bij Transacties */
   $('mn').textContent=rep?ry:MN[cur.getMonth()]+' '+cur.getFullYear();$('nx').disabled=atNow();$('pv').disabled=atFirst();
   $('inc').textContent=num(inc);$('exp').textContent=num(exp);$('bel').textContent=num(bel);$('sv').textContent=num(sv);fitAmts();/* zonder €-teken: zo blijven de cijfers groter */
@@ -768,7 +770,7 @@ new MutationObserver(navSync).observe($('catlist2'),{attributes:true,attributeFi
 
 /* ===== gebeurtenissen: geen inline handlers meer (zo kan de CSP 'unsafe-inline' weigeren) =====
    Knoppen dragen data-click="naam" en eventueel data-a="argument". Alleen functies in deze lijst kunnen zo worden aangeroepen. */
-const ACT={toggleFilters,showRep,backup,toggleSplit,closeForm,closeCat,vEdit,vDel,vLink,vLinkIn,vUnlinkIn,vUnlink,vClone,toggleSearch,openSettings,toggleCdd,toggleCdd2,tab,sync:()=>sync(),setType,selStop,selDel,selAll,selEdit,saveCat,save,resetSearch,openForm:()=>openForm(),mv,pickMonth,
+const ACT={toggleFilters,showRep,backup,toggleSplit,closeForm,closeCat,vEdit,vDel,vLink,vLinkIn,vUnlinkIn,vUnlink,vClone,toggleSearch,toggleTot,openSettings,toggleCdd,toggleCdd2,tab,sync:()=>sync(),setType,selStop,selDel,selAll,selEdit,saveCat,save,resetSearch,openForm:()=>openForm(),mv,pickMonth,
   exportSearch,exportAll,delCat,closeView,closeTop,archCat,openCat,pickColor,logout,togS,moreRes,pickTitle,pickSearch,pickCat,pickCat2};
 document.addEventListener('click',e=>{
   const el=e.target.closest&&e.target.closest('[data-click]');if(!el)return;
