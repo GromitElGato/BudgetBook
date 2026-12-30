@@ -567,8 +567,8 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 .s-inc h3.htot{background:var(--pos)}.s-exp h3.htot{background:var(--neg)}.s-bel h3.htot{background:var(--bel)}.s-sav h3.htot{background:var(--spr)}
 
 /* opengeklapt venster: rand in zijn kleur, de andere grijs */
-.card.sec.open.s-inc{box-shadow:0 0 0 3px var(--pos)}.card.sec.open.s-exp{box-shadow:0 0 0 3px var(--neg)}
-.card.sec.open.s-bel{box-shadow:0 0 0 3px var(--bel)}.card.sec.open.s-sav{box-shadow:0 0 0 3px var(--spr)}
+.card.sec.open.s-inc{box-shadow:0 0 0 1.5px var(--pos)}.card.sec.open.s-exp{box-shadow:0 0 0 1.5px var(--neg)}
+.card.sec.open.s-bel{box-shadow:0 0 0 1.5px var(--bel)}.card.sec.open.s-sav{box-shadow:0 0 0 1.5px var(--spr)}
 .card.sec.dim{filter:grayscale(1);opacity:.45}
 
 /* volgorde kiezen boven een doorgeklikte lijst */
@@ -590,3 +590,5 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 #v-cats .vier{background:var(--card);border-radius:22px;box-shadow:var(--sh);padding:5px;margin-top:14px}
 #v-cats .card.sec{padding:5px;border-radius:19px;margin:0}
 #v-cats .card.sec:not(.open){background:none;box-shadow:none}
+#v-cats .card.sec+.card.sec{margin-top:8px}
+#v-cats .card.sec.open{padding-bottom:10px}
