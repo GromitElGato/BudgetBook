@@ -362,9 +362,10 @@ input[type=date].fin::-webkit-date-and-time-value{text-align:left}
 .cbtn.fin span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cbtn.fin .ph{color:var(--sub);font-weight:500}
 .cdot{width:22px;height:22px;border-radius:7px;flex:none;border:1px solid #8888;background:#888}
-.cdd .clist{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:2px 12px 14px;max-height:none;overflow:visible;border-radius:0;box-shadow:none;background:none}
-.cdd .clist button{width:auto;margin:0;padding:9px 14px;border-radius:99px;font-size:16px;font-weight:700}
-.cdd .clist button.on::before{content:'✓';margin-right:6px}
+.cdd .clist{margin:0 10px 12px;padding:4px;max-height:min(336px,45vh);overflow:auto;border:1px solid var(--line);border-radius:14px;box-shadow:none;background:var(--card)}
+.cdd .clist button{display:flex;align-items:center;gap:14px;min-height:48px;margin:0;padding:8px 12px;border:0;border-radius:10px;background:none;color:var(--fg);font-size:17px;font-weight:600}
+.cdd .clist button.on{background:#8882;box-shadow:none}
+.cdd .clist button.on::after{content:'✓';margin-left:auto}
 #savhint{margin:8px 6px 0}
 #splitbtn{margin:8px 4px 0;padding:6px 0}
 .sbox{background:none;padding:0;margin:12px 0 0}
