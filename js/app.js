@@ -118,7 +118,7 @@ function mv(n){if(n>0&&atNow()||n<0&&atFirst())return;if(view==='report')ry+=n;e
 function goNow(){const d=new Date();if(view==='report')ry=d.getFullYear();else cur=new Date(d.getFullYear(),d.getMonth(),1);render()}
 let showTot=false;
 function toggleTot(){if(view==='entries'){showTot=!showTot;render()}}
-function tab(t){selReset();showTot=false;if(t==='report'&&view!=='report')ry=cur.getFullYear();view=t;show()}
+function tab(t){selReset();showTot=false;secOpen.clear();if(t==='report'&&view!=='report')ry=cur.getFullYear();view=t;show()}
 /* pijl lang indrukken: links naar de oudste gegevens, rechts terug naar nu */
 [['pv',goFirst],['nx',goNow]].forEach(([id,go])=>{const b=$(id);let t=null,held=false;const stop=()=>clearTimeout(t);
   b.addEventListener('pointerdown',()=>{held=false;stop();if(b.disabled)return;t=setTimeout(()=>{held=true;if(navigator.vibrate)navigator.vibrate(12);go()},500)});
@@ -128,7 +128,7 @@ function tab(t){selReset();showTot=false;if(t==='report'&&view!=='report')ry=cur
 function toggleSearch(){selReset();if(view==='search'){view=lastView}else{lastView=view;view='search';drawSChips()}show()}
 function show(){
   ['entries','cats','report','search','drill','settings'].forEach(x=>$('v-'+x).classList.toggle('hide',x!==view));
-  ['entries','cats','report'].forEach(x=>$('b-'+x).classList.toggle('on',x===(view==='drill'?'cats':view)));
+  ['entries','cats','report'].forEach(x=>$('b-'+x).classList.toggle('on',x===(view==='drill'?(DR&&DR.jaar?'report':'cats'):view)));
   $('b-settings').classList.toggle('on',view==='settings');/* het tandwiel staat in de onderbalk en licht op zolang Instellingen open is */
   const s=view==='search'||view==='drill'||view==='settings';$('stitle').textContent=view==='drill'&&DR?DR.title:view==='settings'?'Instellingen':'Zoeken';$('hero').classList.toggle('hide',s);$('pill').classList.toggle('hide',s);$('top').classList.toggle('hide',!s);
   render();navSync()}
@@ -170,15 +170,19 @@ function rows(l,type,kind,pct){
 }
 /* titel met totaal; staat hetzelfde bedrag er vlak onder al (bv. maar één categorie), dan blijft het totaal onzichtbaar (de ruimte blijft gelijk) */
 const kop=(t,r)=>`<h3 class="htot">${t}${r.tot?`<span${r.cs.some(c=>roundAmt(r.m[c.name])===r.tot)?' style="visibility:hidden" aria-hidden="true"':''}>${eur(r.tot)}</span>`:''}</h3>`;
+const secOpen=new Set();/* opengeklapte vensters in Maand */
+function toggleSec(id){secOpen.has(id)?secOpen.delete(id):secOpen.add(id);render()}
 function cats(month){
   month=eff(month);const b=rows(month.filter(isBel),'Expense','bel'),e=rows(month.filter(isExp),'Expense','exp',true),i=rows(month.filter(x=>sgn(x)>0),'Income','inc'),s=rows(month.filter(x=>typ(x)==='Saving'),'Saving','sav');
-  $('v-cats').innerHTML=`<div class="card">${kop('Uitgaven',e)}${e.tot?e.html:'<div class="empty">Geen gegevens</div>'}</div>
-  ${i.tot?`<div class="card">${kop('Inkomsten',i)}${i.html}</div>`:''}${b.tot?`<div class="card">${kop('Beleggingen',b)}${b.html}</div>`:''}${s.tot?`<div class="card">${kop('Spaargeld',s)}${s.html}</div>`:''}`;
+  /* elk venster is inklapbaar en staat standaard dicht; ingeklapt blijft het totaal zichtbaar */
+  const sec=(id,t,r)=>{const o=secOpen.has(id);return`<div class="card sec${o?' open':''}"><h3 class="htot" data-click="toggleSec" data-a="${id}" role="button" aria-expanded="${o}">${t}${r.tot?`<span${o&&r.cs.some(c=>roundAmt(r.m[c.name])===r.tot)?' style="visibility:hidden" aria-hidden="true"':''}>${eur(r.tot)}</span>`:''}</h3>${o?(r.tot?r.html:'<div class="empty">Geen gegevens</div>'):''}</div>`};
+  $('v-cats').innerHTML=sec('exp','Uitgaven',e)+(i.tot?sec('inc','Inkomsten',i):'')+(b.tot?sec('bel','Beleggingen',b):'')+(s.tot?sec('sav','Spaargeld',s):'');
 }
 /* doorklikken: tik op een categorie in het tabblad Maand en zie de transacties van die maand (zoekweergave, vooraf ingevuld) */
 let DR=null;/* {name,kind,title}: de categorie waarop je doorklikte */
 function drill(name,kind){
-  selReset();DR={name,kind,title:name+' · '+MN[cur.getMonth()]+' '+cur.getFullYear()};
+  selReset();const jaar=view==='report';/* in Jaar: het hele jaar */
+  DR={name,kind,jaar,pre:jaar?ry+'-':key(cur),title:name+' · '+(jaar?ry:MN[cur.getMonth()]+' '+cur.getFullYear())};
   lastView=view;view='drill';show()}
 function closeDrill(){view=lastView==='drill'?'cats':lastView;show()}
 function closeTop(){view==='drill'?closeDrill():view==='settings'?closeSettings():toggleSearch()}
@@ -186,9 +190,9 @@ function closeTop(){view==='drill'?closeDrill():view==='settings'?closeSettings(
 function openSettings(){if(view==='settings')return;selReset();lastView=view;view='settings';window.scrollTo(0,0);show()}
 function closeSettings(){view=lastView==='settings'||lastView==='search'||lastView==='drill'?'entries':lastView;show()}
 function drillView(){
-  const l=byNew(D.entries.filter(e=>e.date.startsWith(key(cur))&&e.category===DR.name&&kindOf(e)===DR.kind)).sort((a,b)=>b.amount-a.amount),/* grootste bedrag eerst; bij gelijke bedragen blijft de nieuwste bovenaan */tot=eff(D.entries.filter(e=>e.date.startsWith(key(cur)))).filter(e=>e.category===DR.name&&kindOf(e)===DR.kind).reduce((s,e)=>s+e.amount,0);
+  const l=byNew(D.entries.filter(e=>e.date.startsWith(DR.pre)&&e.category===DR.name&&kindOf(e)===DR.kind)).sort((a,b)=>b.amount-a.amount),/* grootste bedrag eerst; bij gelijke bedragen blijft de nieuwste bovenaan */tot=eff(D.entries.filter(e=>e.date.startsWith(DR.pre))).filter(e=>e.category===DR.name&&kindOf(e)===DR.kind).reduce((s,e)=>s+e.amount,0);
   $('v-drill').innerHTML=`<div class="day">${l.length} ${l.length===1?'transactie':'transacties'} · totaal ${eur(tot)}</div>`+l.map(e=>item(e,true)).join('')+(l.length?'':'<div class="empty">Geen transacties</div>')}
-$('v-cats').addEventListener('click',e=>{const r=e.target.closest('.crow[data-cat]');if(r)drill(r.dataset.cat,r.dataset.kind)});
+['v-cats','v-report'].forEach(id=>$(id).addEventListener('click',e=>{const r=e.target.closest('.crow[data-cat]');if(r)drill(r.dataset.cat,r.dataset.kind)}));
 function manage(){
   const G=[['General','Categorieën'],['Saving','Sparen']];
   return G.map(([t,l])=>{
@@ -283,7 +287,7 @@ function pickMonth(i){selM=selM===ry+'-'+i?'':ry+'-'+i;report()}
 function report(){
   const y=ry,yr=eff(D.entries.filter(e=>e.date.startsWith(y+'-'))),mi=Array(12).fill(0),me=Array(12).fill(0),ms=Array(12).fill(0),mb=Array(12).fill(0);
   yr.forEach(e=>{const t=typ(e);if(svc(e)&&t!=='Saving')return;(t==='Income'?mi:t==='Saving'?ms:isBel(e)?mb:me)[+e.date.slice(5,7)-1]+=e.amount});
-  const sum=a=>a.reduce((x,z)=>x+z,0),mx=Math.max(1,...mi,...me,...mb,...ms),ti=sum(mi),te=sum(me),ts=sum(ms),tb=sum(mb),ex=rows(yr.filter(isExp),'Expense','',true);
+  const sum=a=>a.reduce((x,z)=>x+z,0),mx=Math.max(1,...mi,...me,...mb,...ms),ti=sum(mi),te=sum(me),ts=sum(ms),tb=sum(mb),ex=rows(yr.filter(isExp),'Expense','exp',true);
   /* vier tegels; beleggingen en spaargeld tonen meteen hun aandeel in de inkomsten */
   const tile=(l,v,c)=>`<div class="${c}"><span>${l}</span><b>${eur(v)}</b></div>`;
   const pct=(v,c)=>`<small class="${c}">${ti?Math.round(v/ti*100)+'% van inkomsten':''}</small>`;
@@ -776,7 +780,7 @@ new MutationObserver(navSync).observe($('catlist2'),{attributes:true,attributeFi
 
 /* ===== gebeurtenissen: geen inline handlers meer (zo kan de CSP 'unsafe-inline' weigeren) =====
    Knoppen dragen data-click="naam" en eventueel data-a="argument". Alleen functies in deze lijst kunnen zo worden aangeroepen. */
-const ACT={toggleFilters,showRep,backup,toggleSplit,closeForm,closeCat,vEdit,vDel,vLink,vLinkIn,vUnlinkIn,vUnlink,vClone,toggleSearch,toggleTot,openSettings,toggleCdd,toggleCdd2,tab,sync:()=>sync(),setType,selStop,selDel,selAll,selEdit,saveCat,save,resetSearch,openForm:()=>openForm(),mv,pickMonth,
+const ACT={toggleFilters,showRep,backup,toggleSplit,closeForm,closeCat,vEdit,vDel,vLink,vLinkIn,vUnlinkIn,vUnlink,vClone,toggleSearch,toggleTot,toggleSec,openSettings,toggleCdd,toggleCdd2,tab,sync:()=>sync(),setType,selStop,selDel,selAll,selEdit,saveCat,save,resetSearch,openForm:()=>openForm(),mv,pickMonth,
   exportSearch,exportAll,delCat,closeView,closeTop,archCat,openCat,pickColor,logout,togS,moreRes,pickTitle,pickSearch,pickCat,pickCat2};
 document.addEventListener('click',e=>{
   const el=e.target.closest&&e.target.closest('[data-click]');if(!el)return;
