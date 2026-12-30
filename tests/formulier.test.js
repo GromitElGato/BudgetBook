@@ -376,6 +376,12 @@ test('doorklikken op een categorie: transacties staan van groot naar klein', { s
   await p.click('#v-cats .crow[data-cat="Auto"]'); await p.waitForSelector('#v-drill .item');
   const titels = await p.locator('#v-drill .item .t b').allInnerTexts();
   assert.deepEqual(titels.map(t => t.trim()), ['Groot', 'Tankstation', 'Tankstation', 'Middel', 'Klein']);
+  await p.selectOption('#v-drill select.sorteer', 'klein');
+  assert.equal((await p.locator('#v-drill .item .t b').first().innerText()).trim(), 'Klein');
+  await p.selectOption('#v-drill select.sorteer', 'oud');
+  const oud = (await p.locator('#v-drill .item .t b').allInnerTexts()).map(t => t.trim());
+  await p.selectOption('#v-drill select.sorteer', 'nieuw');
+  assert.deepEqual((await p.locator('#v-drill .item .t b').allInnerTexts()).map(t => t.trim()), oud.slice().reverse());
   assert.deepEqual(p.fouten, []);
   await p.ctx.close();
 });
@@ -411,6 +417,32 @@ test('jaar: doorklikken op een categorie toont het hele jaar', { skip: SKIP }, a
   await p.click('#v-report .texp'); await p.click('#v-report .crow[data-cat="Auto"]'); await p.waitForSelector('#v-drill .item');
   assert.equal((await p.locator('#v-drill .item .t b').allInnerTexts())[0].trim(), 'Vroeger', 'oudste bovenaan');
   assert.match(await p.locator('#stitle').innerText(), new RegExp('Auto · ' + maand.slice(0, 4)));
+  assert.deepEqual(p.fouten, []);
+  await p.ctx.close();
+});
+
+test('volgorde kiezen in Transacties en bij zoeken', { skip: SKIP }, async () => {
+  const p = await open();
+  await p.evaluate(m => { [[3, 'mini'], [9000, 'maxi']].forEach(([a, t], i) => D.entries.push({ id: 's' + i, title: t, category: 'Auto', type: 'Expense', amount: a, date: m + '-0' + (i + 3), created: 70 + i })); render(); }, maand);
+  const eerste = async v => (await p.locator(v + ' .item .t b').first().innerText()).trim();
+  await p.selectOption('#v-entries select.sorteer', 'klein');
+  assert.equal(await eerste('#v-entries'), 'Mini');
+  await p.selectOption('#v-entries select.sorteer', 'groot');
+  assert.equal(await eerste('#v-entries'), 'Maxi');
+  await p.evaluate(() => toggleSearch());
+  await p.selectOption('#sres select.sorteer', 'klein');
+  assert.equal(await eerste('#sres'), 'Mini');
+  assert.deepEqual(p.fouten, []);
+  await p.ctx.close();
+});
+
+test('jaar: regel onder een maand toont de details van die maand', { skip: SKIP }, async () => {
+  const p = await open();
+  await p.evaluate(m => { D.entries.push({ id: 'r1', title: 'andere maand', category: 'Auto', type: 'Expense', amount: 7, date: m.slice(0, 4) + (m.slice(5) === '01' ? '-02-02' : '-01-02'), created: 1 }); render(); }, maand);
+  await p.click('#b-report');
+  await p.click(`#v-report .bars [data-a="${Number(maand.slice(5)) - 1}"]`);
+  await p.click('#v-report .mrij[data-a="exp"]'); await p.click('#v-report .jveld .crow[data-cat="Auto"]'); await p.waitForSelector('#v-drill .item');
+  assert.ok((await p.locator('#v-drill .item .t b').allInnerTexts()).every(t => t.trim() !== 'Andere maand'));
   assert.deepEqual(p.fouten, []);
   await p.ctx.close();
 });
