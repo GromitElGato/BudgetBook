@@ -592,3 +592,6 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 #v-cats .card.sec:not(.open){background:none;box-shadow:none}
 #v-cats .card.sec+.card.sec{margin-top:8px}
 #v-cats .card.sec.open{padding-bottom:10px}
+/* + en synchroniseren: grotendeels doorzichtig zolang je scrolt */
+.fab,.sync{transition:opacity .25s}
+.scrolt .fab,.scrolt .sync{opacity:.2}

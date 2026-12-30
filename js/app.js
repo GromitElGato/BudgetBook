@@ -869,3 +869,7 @@ function fitTitles(){
 {let ft=0;const go=()=>{cancelAnimationFrame(ft);ft=requestAnimationFrame(fitTitles)};
  ['v-entries','v-drill','sres'].forEach(id=>{const n=$(id);if(n)new MutationObserver(go).observe(n,{childList:true})});
  window.addEventListener('resize',go);go()}
+
+/* tijdens het scrollen (en heel even erna) worden de zwevende knoppen doorzichtig */
+let scrolT;
+addEventListener('scroll',()=>{document.body.classList.add('scrolt');clearTimeout(scrolT);scrolT=setTimeout(()=>document.body.classList.remove('scrolt'),400)},{passive:true});
