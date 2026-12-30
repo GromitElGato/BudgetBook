@@ -562,3 +562,10 @@ h3.htot span{color:var(--mut);letter-spacing:0;font-size:16px;white-space:nowrap
 /* tekst niet selecteerbaar; in invoervelden wel */
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+
+/* inklapbare vensters in Maand */
+.card.sec h3.htot{cursor:pointer;min-height:36px;align-items:center}
+.card.sec h3.htot span{margin-left:auto}
+.card.sec h3.htot::after{content:'▾';font-size:18px}
+.card.sec.open h3.htot::after{content:'▴'}
+.card.sec:not(.open) h3.htot{margin:0;padding:0;border:0}
