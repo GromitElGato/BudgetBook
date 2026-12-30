@@ -1,14 +1,23 @@
 <!doctype html><html lang="nl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self';worker-src 'self';script-src 'unsafe-inline';style-src 'unsafe-inline';connect-src https://api.github.com 'self'">
-<title>Update</title><link rel="manifest" href="manifest.json"><link rel="icon" href="pijl-192.png">
-<style>body{margin:0;padding:24px;font:18px system-ui;background:#0e1017;color:#f2f3f8}
-button,label.k,input{box-sizing:border-box;width:100%;display:block;padding:16px;margin:12px 0;border:0;border-radius:14px;font:700 18px system-ui;text-align:center}
-button,label.k{background:#3b5bfd;color:#fff}[hidden]{display:none!important}a{color:#8fa8ff}</style></head><body>
+<meta name="theme-color" content="#3f3f46"><title>Update</title><link rel="manifest" href="manifest.json"><link rel="icon" href="pijl-192.png">
+<style>@font-face{font-family:Inter;src:url(../fonts/inter.woff2) format('woff2');font-weight:100 900}
+:root{color-scheme:light dark;--bg:#f4f5f9;--card:#fff;--fg:#14161f;--mut:#6b7085;--in:#f4f5f9}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1017;--card:#171a24;--fg:#f2f3f8;--mut:#a7adc4;--in:#0e1017}}
+body{margin:0;font:16px Inter,system-ui,sans-serif;background:var(--bg);color:var(--fg);text-align:center}
+h1{margin:0;padding:calc(env(safe-area-inset-top) + 20px) 16px 20px;background:#3f3f46;color:#fff;font-size:24px;font-weight:800}
+#setup,#main{margin:14px;padding:16px;background:var(--card);border-radius:20px}
+p{color:var(--mut);font-weight:700}
+button,label.k,input{box-sizing:border-box;width:100%;display:block;padding:15px;margin:8px 0;border:0;border-radius:14px;font:700 16px Inter,system-ui,sans-serif;text-align:center}
+input{background:var(--in);color:var(--fg)}
+button,label.k{background:linear-gradient(135deg,#55555e,#6b6b74);color:#fff;border-radius:99px;cursor:pointer}
+#forget{background:none;color:var(--mut)}
+[hidden]{display:none!important}a{display:inline-block;padding:12px;color:var(--mut);font-weight:700}</style></head><body>
 <h1>BudgetBook updaten</h1>
 <div id="setup" hidden><p>Plak hier eenmalig je GitHub-sleutel.</p><input id="key" type="password" autocomplete="off"><button id="save">Bewaren</button></div>
 <div id="main" hidden><label class="k">Kies zip<input id="file" type="file" accept=".zip,application/zip" hidden></label>
-<button id="go" hidden></button><button id="forget" style="background:#242836">Sleutel wissen</button></div>
+<button id="go" hidden></button><button id="forget">Sleutel wissen</button></div>
 <p id="msg"></p><a href="https://github.com/gromitelgato/BudgetBook/actions">Status bekijken</a>
 <script>
 const $=id=>document.getElementById(id),K='updateKey',say=t=>$('msg').textContent=t;
