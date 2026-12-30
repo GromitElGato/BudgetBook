@@ -4,7 +4,7 @@
 // Lettertypes en iconen veranderen zelden: die komen meteen uit het geheugen en worden op de achtergrond ververst.
 // De gegevens zelf (Google Sheet) lopen niet hierlangs: die bewaart de pagina zelf op het toestel.
 
-var CACHE = 'weekmenu-v144';
+var CACHE = 'weekmenu-v142';
 var FILES = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'icon-180.png', 'qr-klantenkaart.png', 'fonts/inter-latin-wght-normal.woff2', 'fonts/nunito-latin-wght-normal.woff2', 'icon-192.png', 'icon-512.png', 'icon-maskable-192.png', 'icon-maskable-512.png'];
 
 self.addEventListener('install', function (e) {
