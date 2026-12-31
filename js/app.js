@@ -162,7 +162,7 @@ function entries(month){
 }
 function rows(l,type,kind,pct){
   const m=sums(l),cs=D.categories.filter(c=>m[c.name]).sort((a,b)=>m[b.name]-m[a.name]),tot=roundAmt(cs.reduce((s,c)=>s+m[c.name],0));
-  return{cs,m,tot,html:cs.map(c=>`<div class="crow"${kind?` data-cat="${esc(c.name)}" data-kind="${kind}"`:''}><div class="h"><span>${esc(c.name)}</span><span>${eur(m[c.name])}${pct&&tot?`<small class="pc">${Math.round(m[c.name]/tot*100)}%</small>`:''}</span></div><div class="bar"><i style="width:${m[c.name]/tot*100}%;background:${c.color}"></i></div></div>`).join('')}
+  return{cs,m,tot,html:cs.map(c=>`<div class="crow"${kind?` data-cat="${esc(c.name)}" data-kind="${kind}"`:''}><div class="h"><span>${esc(c.name)}</span><span>${eur(m[c.name])}</span></div><div class="lijn"><div class="bar"><i style="width:${m[c.name]/tot*100}%;background:${c.color}"></i></div>${pct&&tot?`<small class="pc">${Math.round(m[c.name]/tot*100)}%</small>`:''}</div></div>`).join('')}
 }
 /* titel met totaal; staat hetzelfde bedrag er vlak onder al (bv. maar één categorie), dan blijft het totaal onzichtbaar (de ruimte blijft gelijk) */
 const kop=(t,r)=>`<h3 class="htot">${t}${r.tot?`<span${r.cs.some(c=>roundAmt(r.m[c.name])===r.tot)?' style="visibility:hidden" aria-hidden="true"':''}>${eur(r.tot)}</span>`:''}</h3>`;
@@ -312,7 +312,7 @@ function report(){
   const mnd=[...Array(12).keys()].find(i=>selM===y+'-'+i);
   const veld=()=>{const perMaand=maandVeld&&mnd!==undefined,id=perMaand?maandVeld:jaarVeld;if(!id)return'';
     const[t,f,type]=SOORT[id],r=rows(perMaand?yr.filter(e=>f(e)&&+e.date.slice(5,7)===mnd+1):yr.filter(f),type,id,true);
-    return`<div class="card jveld"${perMaand?` data-maand="${mnd}"`:''}>${kop(t+' '+(perMaand?MN[mnd]+' ':'')+y,r)}${r.tot?r.html:'<div class="empty">Geen gegevens</div>'}</div>`};
+    return`<div class="card jveld sec open s-${id}"${perMaand?` data-maand="${mnd}"`:''}>${kop(t+' '+(perMaand?MN[mnd]+' ':'')+y,r)}${r.tot?r.html:'<div class="empty">Geen gegevens</div>'}</div>`};
   /* vier tegels; beleggingen en spaargeld tonen meteen hun aandeel in de inkomsten */
   const tile=(l,v,c,id)=>`<div class="${c}${jaarVeld===id?' on':''}" data-click="pickTile" data-a="${id}" role="button" aria-pressed="${jaarVeld===id}"><span>${l}</span><b>${eur(v)}</b></div>`;
   const pct=(v,c)=>`<small class="${c}">${ti?Math.round(v/ti*100)+'% van inkomsten':''}</small>`;

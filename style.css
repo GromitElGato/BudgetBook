@@ -595,3 +595,24 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 /* + en synchroniseren: onzichtbaar zolang je scrolt */
 .fab,.sync{transition:opacity .25s}
 .scrolt .fab,.scrolt .sync{opacity:0;pointer-events:none}
+/* categorieregels: naam en bedrag op één basislijn, zelfde grootte; balk en percentage eronder */
+.crow{padding:11px 0}
+.crow .h{font-size:16px;line-height:22px;align-items:baseline;gap:12px}
+.crow .h span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.crow .h span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.crow[data-cat] .h span:last-child::after{content:none}
+.crow .lijn{display:flex;align-items:center;gap:10px;margin-top:6px}
+.crow .lijn .bar{flex:1;margin:0;height:6px}
+.crow .pc{width:36px;margin:0;text-align:right;font-size:13px;line-height:16px;font-variant-numeric:tabular-nums}
+/* zelfde begin en einde als de titel en het totaal in de gekleurde balk */
+.card.sec.open .crow,.card.sec.open .empty{margin:0 14px}
+/* dunnere, zachtere gekleurde rand */
+.card.sec.open.s-inc{box-shadow:0 0 0 1px color-mix(in srgb,var(--pos) 55%,transparent)}.card.sec.open.s-exp{box-shadow:0 0 0 1px color-mix(in srgb,var(--neg) 55%,transparent)}
+.card.sec.open.s-bel{box-shadow:0 0 0 1px color-mix(in srgb,var(--bel) 55%,transparent)}.card.sec.open.s-sav{box-shadow:0 0 0 1px color-mix(in srgb,var(--spr) 55%,transparent)}
+/* Jaar: detailveld en maandregels in dezelfde opmaak als Maand */
+.card.jveld.sec{padding:5px 5px 10px;border-radius:19px}
+.card.jveld.sec h3.htot{cursor:default}
+.mdet{font-size:16px}
+.mdet>b{padding:0 14px;line-height:22px}
+.mdet .mrij{padding:0 14px;line-height:22px}
+.mdet span{font-weight:700}
