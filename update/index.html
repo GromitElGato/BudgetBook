@@ -54,36 +54,42 @@ const status=(step,title,sub,fout)=>{show('run');document.querySelectorAll('li')
   $('title').textContent=title;$('sub').textContent=fout||sub;$('open').hidden=step<3;$('again').hidden=step<3&&!fout;$('log').hidden=step<1};
 const api=async path=>{const r=await fetch('https://api.github.com/repos/gromitelgato/'+path,{cache:'no-store',headers:{Authorization:'Bearer '+localStorage.getItem(K)}});if(!r.ok)throw new Error(r.status);return r.json()};
 const reden=s=>s===401&&!localStorage.removeItem(K)?'De sleutel is ongeldig of verlopen.':s===403||s===404?'De sleutel heeft geen schrijfrechten op dit project.':s?'GitHub gaf fout '+s+'.':'Geen verbinding.';
-function send(){
+const gh=async(p,body,method)=>{const r=await fetch('https://api.github.com/repos/gromitelgato/'+p,{method:method||(body?'POST':'GET'),cache:'no-store',headers:{Authorization:'Bearer '+localStorage.getItem(K)},body:body&&JSON.stringify(body)});if(!r.ok)throw new Error(r.status);return r.json()};
+async function unzip(f){const b=new Uint8Array(await f.arrayBuffer()),d=new DataView(b.buffer);let e=b.length-22;while(e>=0&&d.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error('zip');
+  let p=d.getUint32(e+16,true),out=[];for(let i=d.getUint16(e+10,true);i>0;i--){const m=d.getUint16(p+10,true),len=d.getUint32(p+20,true),n=d.getUint16(p+28,true),o=d.getUint32(p+42,true),name=new TextDecoder().decode(b.subarray(p+46,p+46+n));
+    p+=46+n+d.getUint16(p+30,true)+d.getUint16(p+32,true);if(name.endsWith('/'))continue;const at=o+30+d.getUint16(o+26,true)+d.getUint16(o+28,true),raw=b.slice(at,at+len);
+    if(m!==0&&m!==8)throw new Error('zip');out.push({name,data:m?new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()):raw})}
+  const top=out[0]&&out[0].name.split('/')[0];if(/^(budgetbook|weekmenu|w-sync)/i.test(top)&&out.every(x=>x.name.startsWith(top+'/')))out.forEach(x=>x.name=x.name.slice(top.length+1));
+  return out.filter(x=>!/^\.git(hub)?\//.test(x.name))}
+const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
+const titel=t=>(t.match(/<title>[^<]*/)||[''])[0];
+async function send(){
   if(!/\.zip$/i.test(file.name))return alert('Dit is geen zipbestand.');
-  const r=app,n=NAMES[r],id=++run,fr=new FileReader();
-  const fail=t=>id===run&&status(0,'Niet verstuurd','',t);
-  status(0,n+' versturen','Houd UPDATER open.');$('pct').textContent='0%';job={r};
-  fr.onerror=()=>fail('Het bestand kon niet gelezen worden. Kies het opnieuw.');
-  fr.onload=()=>{const x=new XMLHttpRequest();
-    x.open('PUT','https://api.github.com/repos/gromitelgato/'+r+'/contents/update-'+Date.now()+'.zip');
-    x.setRequestHeader('Authorization','Bearer '+localStorage.getItem(K));
-    x.upload.onprogress=e=>{if(e.lengthComputable)$('pct').textContent=Math.round(e.loaded/e.total*100)+'%'};
-    x.onerror=()=>fail(reden(0));
-    x.onload=()=>{if(x.status>201)return fail(reden(x.status));
-      job={r,sha:JSON.parse(x.responseText).commit.sha,t:Date.now()};localStorage.setItem(J,JSON.stringify(job));follow()};
-    x.send(JSON.stringify({message:'Update via telefoon',content:fr.result.split(',')[1]}))};
-  fr.readAsDataURL(file)}
-/* volgt op GitHub eerst het uitpakken, daarna de publicatie van de pagina */
+  const r=app,n=NAMES[r],id=++run,f=file;job={r};status(0,n+' versturen','Houd UPDATER open.');$('pct').textContent='';
+  try{
+    const voor=(f.name.match(/^(budgetbook|weekmenu|w-sync)/i)||[])[0];if(voor&&voor.toLowerCase()!==r.toLowerCase())throw new Error('app');
+    const files=await unzip(f);if(!files.length)throw new Error('zip');
+    const head=(await gh(r+'/git/ref/heads/main')).object.sha,base=(await gh(r+'/git/commits/'+head)).tree.sha;
+    const idx=files.find(x=>x.name==='index.html');
+    if(idx){const oud=await gh(r+'/contents/index.html?ref='+head),a=titel(new TextDecoder().decode(Uint8Array.from(atob(oud.content.replace(/\s/g,'')),c=>c.charCodeAt(0)))),z=titel(new TextDecoder().decode(idx.data));if(a&&z&&a!==z)throw new Error('app')}
+    const tree=[];for(const x of files){tree.push({path:x.name,mode:'100644',type:'blob',sha:(await gh(r+'/git/blobs',{content:b64(x.data),encoding:'base64'})).sha});if(id===run)$('pct').textContent=Math.round(tree.length/files.length*100)+'%'}
+    const t=(await gh(r+'/git/trees',{base_tree:base,tree})).sha;
+    if(t===base)return status(3,n+' was al bijgewerkt','Deze zip bevat niets nieuws.');
+    const sha=(await gh(r+'/git/commits',{message:'Update via telefoon',tree:t,parents:[head]})).sha;
+    await gh(r+'/git/refs/heads/main',{sha},'PATCH');
+    job={r,sha,t:Date.now()};localStorage.setItem(J,JSON.stringify(job));follow();
+  }catch(e){if(id===run)status(0,'Niet verstuurd','',e.message==='app'?'Deze zip hoort niet bij '+n+'.':e.message==='zip'?'De zip kon niet gelezen worden.':reden(+e.message||0))}}
+/* volgt op GitHub de publicatie van de pagina */
 async function follow(){
-  const{r,sha,t}=job,id=++run,n=NAMES[r];let unz=null,step=1;$('pct').textContent='';
+  const{r,sha,t}=job,id=++run,n=NAMES[r];$('pct').textContent='';
   while(id===run){
-    status(step,step===1?n+' uitpakken':n+' publiceren','Je mag UPDATER sluiten, GitHub werkt verder.');
+    status(2,n+' publiceren','Je mag UPDATER sluiten, GitHub werkt verder.');
     try{
-      const runs=(await api(r+'/actions/runs?per_page=20')).workflow_runs;if(id!==run)return;
-      if(step===1){unz=runs.find(x=>x.head_sha===sha&&x.name==='Zip uitpakken');
-        if(unz&&unz.status==='completed'){if(unz.conclusion!=='success')return status(1,'Uitpakken mislukt','','Past deze zip wel bij '+n+'? Bekijk de details op GitHub.');step=2;continue}
-        if(!unz&&Date.now()-t>90000)return status(1,'Niet gestart','','Staat uitpakken.yml in '+n+'?')}
-      else{const p=runs.find(x=>x.name==='pages build and deployment'&&x.head_sha!==sha&&Date.parse(x.created_at)>=Date.parse(unz.created_at));
-        if(p&&p.status==='completed'&&p.conclusion!=='cancelled')return p.conclusion==='success'?status(3,n+' is bijgewerkt','Open de app om de nieuwe versie te zien.'):status(2,'Publiceren mislukt','','Bekijk de details op GitHub.')}
-    }catch(e){if(+e.message===401)return status(step,'Status onbekend','',reden(401))}
-    if(Date.now()-t>300000)return status(step,'Duurt langer dan verwacht','','Bekijk de details op GitHub.');
-    await new Promise(k=>setTimeout(k,4000))}}
+      const p=(await api(r+'/actions/runs?head_sha='+sha)).workflow_runs.find(x=>x.name==='pages build and deployment');if(id!==run)return;
+      if(p&&p.status==='completed')return p.conclusion==='success'?status(3,n+' is bijgewerkt','Open de app om de nieuwe versie te zien.'):status(2,'Publiceren mislukt','','Bekijk de details op GitHub.');
+    }catch(e){if(+e.message===401)return status(2,'Status onbekend','',reden(401))}
+    if(Date.now()-t>300000)return status(2,'Duurt langer dan verwacht','','Bekijk de details op GitHub.');
+    await new Promise(k=>setTimeout(k,3000))}}
 $('save').onclick=()=>{const v=$('key').value.trim();if(v){localStorage.setItem(K,v);$('key').value='';show('pick')}};
 for(const b of $('apps').children)b.onclick=()=>kies(b.dataset.r);
 $('file').onchange=e=>pick(e.target.files[0]);
