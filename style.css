@@ -589,7 +589,7 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 /* Maand: een donker kader rond de vier velden; open en dicht even groot zodat niets verspringt */
 #v-cats .vier{background:var(--card);border-radius:22px;box-shadow:var(--sh);padding:5px;margin-top:14px}
 #v-cats .card.sec{padding:5px;border-radius:19px;margin:0}
-#v-cats .card.sec:not(.open){background:none;box-shadow:none}
+#v-cats .card.sec:not(.open){background:var(--card);box-shadow:var(--sh)}
 #v-cats .card.sec+.card.sec{margin-top:8px}
 #v-cats .card.sec.open{padding-bottom:10px}
 /* + en synchroniseren: onzichtbaar zolang je scrolt */
@@ -614,3 +614,22 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 .mdet>b{padding:0 10px;line-height:22px}
 .mdet .mrij{padding:0 10px;line-height:22px}
 .mdet span{font-weight:700}
+/* Maand: losse velden; alleen het geopende veld krijgt een volle gekleurde titel.
+   Open en dicht is de titel even hoog en breed, dus er verspringt niets. */
+#v-cats .vier{background:none;box-shadow:none;padding:0}
+#v-cats .card.sec{padding:0;border-radius:20px;background:var(--card);box-shadow:var(--sh);overflow:hidden}
+#v-cats .card.sec.open{padding-bottom:6px;box-shadow:var(--sh)}
+#v-cats .card.sec.dim{filter:none;opacity:1}
+#v-cats .card.sec h3.htot{border-radius:0;min-height:56px;padding:8px 62px 8px 16px;font-size:18px;justify-content:flex-start;gap:10px}
+#v-cats .card.sec h3.htot::before{content:'';flex:none;width:10px;height:10px;border-radius:50%;background:var(--veld)}
+#v-cats .card.sec h3.htot span{font-size:18px}
+#v-cats .s-inc{--veld:var(--pos)}#v-cats .s-exp{--veld:var(--neg)}#v-cats .s-bel{--veld:var(--bel)}#v-cats .s-sav{--veld:var(--spr)}
+#v-cats .card.sec:not(.open) h3.htot{background:none;color:var(--fg);padding:8px 62px 8px 16px;border-radius:0}
+#v-cats .card.sec:not(.open) h3.htot span{color:var(--fg)}
+#v-cats .card.sec.open h3.htot::before{background:#000}
+#v-cats .card.sec.open .crow{display:grid;grid-template-columns:minmax(0,1fr) 36px;column-gap:10px;align-items:center;margin:0 16px;padding:9px 0}
+#v-cats .crow .h{grid-area:1/1}
+#v-cats .crow .lijn{display:contents}
+#v-cats .crow .pc{grid-area:1/2}
+#v-cats .crow .bar{grid-area:2/1/3/3;background:none;height:3px;margin-top:6px}
+#v-cats .crow .bar i{min-width:3px}
