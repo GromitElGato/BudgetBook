@@ -13,17 +13,24 @@ button,label.k,input{box-sizing:border-box;width:100%;display:block;padding:15px
 input{background:var(--in);color:var(--fg)}
 button,label.k{background:linear-gradient(135deg,#55555e,#6b6b74);color:#fff;border-radius:99px;cursor:pointer}
 #forget{background:none;color:var(--mut)}
-[hidden]{display:none!important}a{display:inline-block;padding:12px;color:var(--mut);font-weight:700}</style></head><body>
-<h1>BudgetBook updaten</h1>
+[hidden]{display:none!important}a{display:inline-block;padding:12px;color:var(--mut);font-weight:700}#apps{display:flex;gap:8px}#apps button{background:var(--in);color:var(--mut)}#apps button.on{background:#3b5bfd;color:#fff}</style></head><body>
+<h1>Apps updaten</h1>
 <div id="setup" hidden><p>Plak hier eenmalig je GitHub-sleutel.</p><input id="key" type="password" autocomplete="off"><button id="save">Bewaren</button></div>
-<div id="main" hidden><label class="k">Kies zip<input id="file" type="file" accept=".zip,application/zip" hidden></label>
+<div id="main" hidden><div id="apps"><button data-r="BudgetBook">BudgetBook</button><button data-r="Weekmenu">Weekmenu</button></div><label class="k">Kies zip<input id="file" type="file" accept=".zip,application/zip" hidden></label>
 <button id="go" hidden></button><button id="forget">Sleutel wissen</button></div>
-<p id="msg"></p><a href="https://github.com/gromitelgato/BudgetBook/actions">Status bekijken</a>
+<p id="msg"></p><a id="status">Status bekijken</a>
 <script>
 const $=id=>document.getElementById(id),K='updateKey',say=t=>$('msg').textContent=t;
-let file=null;
+let file=null,app=localStorage.getItem('updateApp')||'BudgetBook';
+/* de gekozen app staat ook op de uploadknop, zodat je je niet vergist */
+const label=()=>{for(const b of $('apps').children)b.className=b.dataset.r===app?'on':'';
+  $('status').href='https://github.com/gromitelgato/'+app+'/actions';if(file)$('go').textContent='Uploaden naar '+app+': '+file.name};
+const kies=r=>{app=r;localStorage.setItem('updateApp',r);label()};
+for(const b of $('apps').children)b.onclick=()=>{kies(b.dataset.r);say('')};
 const view=()=>{const k=localStorage.getItem(K);$('setup').hidden=!!k;$('main').hidden=!k};
-const pick=f=>{file=f;$('go').hidden=!f;if(f)$('go').textContent='Uploaden: '+f.name;say('')};
+const pick=f=>{file=f;$('go').hidden=!f;say('');
+  /* begint de naam met een appnaam (weekmenu-148.zip), dan staat die meteen goed */
+  const m=f&&[...$('apps').children].find(b=>f.name.toLowerCase().startsWith(b.dataset.r.toLowerCase()));if(m)kies(m.dataset.r);else label()};
 $('save').onclick=()=>{const v=$('key').value.trim();if(v){localStorage.setItem(K,v);$('key').value='';view()}};
 $('forget').onclick=()=>{localStorage.removeItem(K);view()};
 $('file').onchange=e=>pick(e.target.files[0]);
@@ -32,14 +39,14 @@ $('go').onclick=async()=>{
   $('go').disabled=true;say('Bezig…');
   try{
     const data=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=no;r.readAsDataURL(file)});
-    const res=await fetch('https://api.github.com/repos/gromitelgato/BudgetBook/contents/update-'+Date.now()+'.zip',{method:'PUT',
+    const res=await fetch('https://api.github.com/repos/gromitelgato/'+app+'/contents/update-'+Date.now()+'.zip',{method:'PUT',
       headers:{Authorization:'Bearer '+localStorage.getItem(K),Accept:'application/vnd.github+json'},
       body:JSON.stringify({message:'Update via telefoon',content:data})});
-    if(!res.ok)throw new Error(res.status===401?'de sleutel is ongeldig of verlopen':res.status===403||res.status===404?'de sleutel heeft geen schrijfrechten op BudgetBook':'fout '+res.status);
-    pick(null);say('Gelukt! GitHub verwerkt de update nu.');
+    if(!res.ok)throw new Error(res.status===401?'de sleutel is ongeldig of verlopen':res.status===403||res.status===404?'de sleutel heeft geen schrijfrechten op '+app:'fout '+res.status);
+    pick(null);say('Gelukt! GitHub verwerkt de update van '+app+' nu.');
   }catch(e){say('Niet gelukt: '+e.message)}
   $('go').disabled=false};
-view();
+view();label();
 navigator.serviceWorker&&navigator.serviceWorker.register('sw.js');
 (async()=>{const c=await caches.open('update-gedeeld'),r=await c.match('zip');if(!r)return;
   await c.delete('zip');pick(new File([await r.blob()],decodeURIComponent(r.headers.get('x-naam'))))})();
