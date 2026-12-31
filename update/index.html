@@ -13,10 +13,10 @@ button,label.k,input{box-sizing:border-box;width:100%;display:block;padding:15px
 input{background:var(--in);color:var(--fg)}
 button,label.k{background:linear-gradient(135deg,#55555e,#6b6b74);color:#fff;border-radius:99px;cursor:pointer}
 #forget{background:none;color:var(--mut)}
-[hidden]{display:none!important}a{display:inline-block;padding:12px;color:var(--mut);font-weight:700}#apps{display:flex;gap:8px}#apps button{background:var(--in);color:var(--mut)}#apps button.on{background:#3b5bfd;color:#fff}</style></head><body>
+[hidden]{display:none!important}a{display:inline-block;padding:12px;color:var(--mut);font-weight:700}#apps{display:flex;gap:8px}#apps button{min-width:0;padding:14px 2px;font-size:14px}#apps button{background:var(--in);color:var(--mut)}#apps button.on{background:#3b5bfd;color:#fff}</style></head><body>
 <h1>Apps updaten</h1>
 <div id="setup" hidden><p>Plak hier eenmalig je GitHub-sleutel.</p><input id="key" type="password" autocomplete="off"><button id="save">Bewaren</button></div>
-<div id="main" hidden><div id="apps"><button data-r="BudgetBook">BudgetBook</button><button data-r="Weekmenu">Weekmenu</button></div><label class="k">Kies zip<input id="file" type="file" accept=".zip,application/zip" hidden></label>
+<div id="main" hidden><div id="apps"><button data-r="BudgetBook">BudgetBook</button><button data-r="Weekmenu">Weekmenu</button><button data-r="w-sync">W-Sync</button></div><label class="k">Kies zip<input id="file" type="file" accept=".zip,application/zip" hidden></label>
 <button id="go" hidden></button><button id="forget">Sleutel wissen</button></div>
 <p id="msg"></p><a id="status">Status bekijken</a>
 <script>
