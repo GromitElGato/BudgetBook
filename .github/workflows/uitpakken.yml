@@ -1,7 +1,7 @@
 name: Zip uitpakken
 on:
   push:
-    paths: ['update*.zip']
+    paths: ['*.zip']
 permissions:
   contents: write
   pages: write
@@ -15,7 +15,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           fout=0
-          for z in update*.zip; do
+          for z in *.zip; do
             [ -f "$z" ] || continue
             t=$(mktemp -d)
             unzip -q "$z" -d "$t"
