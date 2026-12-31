@@ -1,10 +1,10 @@
 <!doctype html><html lang="nl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self';worker-src 'self';script-src 'unsafe-inline';style-src 'unsafe-inline';connect-src https://api.github.com 'self'">
-<meta name="theme-color" content="#0e1017"><meta name="application-name" content="UPDATER"><title>UPDATER</title><link rel="manifest" href="manifest-3.json"><link rel="icon" href="kat-192.png">
+<meta name="theme-color" content="#000000"><meta name="application-name" content="UPDATER"><title>UPDATER</title><link rel="manifest" href="manifest-3.json"><link rel="icon" href="kat2-192.png">
 <style>@font-face{font-family:Inter;src:url(../fonts/inter.woff2) format('woff2');font-weight:100 900}
 :root{color-scheme:light dark;--bg:#f4f5f9;--card:#fff;--fg:#14161f;--mut:#626880;--line:#dfe1ea;--acc:#3b5bfd;--ok:#159a68;--no:#d63d55}
-@media(prefers-color-scheme:dark){:root{--bg:#0e1017;--card:#171a24;--fg:#f2f3f8;--mut:#a7adc4;--line:#2b3040;--acc:#4d6aff;--ok:#2dd4a0;--no:#ff7b8e}}
+@media(prefers-color-scheme:dark){:root{--bg:#000;--card:#232838;--fg:#fff;--mut:#d5d9e8;--line:#7a83a3;--acc:#4766ff;--ok:#2dd4a0;--no:#ff7b8e}}
 *,*::before,*::after{box-sizing:border-box}
 *{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}input{-webkit-user-select:text;user-select:text}:focus:not(:focus-visible){outline:none}[hidden]{display:none!important}
 body{margin:0 auto;max-width:460px;min-height:100dvh;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 24px) 18px calc(env(safe-area-inset-bottom) + 18px);font:600 16px/1.4 Inter,system-ui,sans-serif;background:var(--bg);color:var(--fg)}
@@ -27,7 +27,7 @@ li span{margin-left:auto;font-variant-numeric:tabular-nums}
 li.busy{color:var(--fg)}li.busy i{border-top-color:var(--acc);animation:r .9s linear infinite}
 li.done{color:var(--fg)}li.done i{background:var(--ok);border-color:var(--ok);color:var(--bg)}li.done i::after{content:'✓'}
 li.fail i{background:var(--no);border-color:var(--no);color:var(--bg)}li.fail i::after{content:'✕'}
-@keyframes r{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){li.busy i{animation:none}}</style></head><body>
+@keyframes r{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){li.busy i{animation:none}}@media(prefers-color-scheme:dark){#apps button:not(.on),.plain{border-color:var(--line)}.go:disabled{background:var(--card);color:var(--mut)}}</style></head><body>
 <h1>UPDATER</h1>
 <section id="setup" hidden><p>Plak hier eenmalig je GitHub-sleutel.</p><input id="key" type="password" autocomplete="off"><button class="go" id="save">Sleutel bewaren</button></section>
 <section id="pick" hidden>
