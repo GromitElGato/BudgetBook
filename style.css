@@ -641,3 +641,17 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 #v-cats .crow .bar{grid-area:2/1;margin-top:4px}
 /* Maand: wat lucht tussen de titelbalk en de eerste categorie */
 #v-cats .card.sec.open h3.htot+*{margin-top:8px}
+
+/* inlogscherm: zelfde opbouw als Weekmenu (zwart, wit en een themakleur) */
+#login{background:#000;padding:20px}
+#login .lbox{display:flex;flex-direction:column;width:100%;max-width:340px;box-sizing:border-box;padding:36px 26px 32px;border-radius:33px;background:linear-gradient(180deg,#1c1d24,#15161b);border:1px solid #262830;box-shadow:0 16px 40px #000c;text-align:center;color:#fff}
+#login .lbox[hidden]{display:none}
+#login .lbox .lic{display:block;width:88px;height:88px;border-radius:24px;margin:0 auto 24px}
+#login .lbox h2{margin:0 0 30px;font-size:30px;line-height:1.2;font-weight:800;color:#fff}
+#login .lpw{position:relative;margin:0}
+#login #lcode{width:100%;height:68px;box-sizing:border-box;margin:0;padding:0 56px 0 18px;border:2px solid #2c2f38;border-radius:19px;background:#0a0b0e;color:#fff;font-size:20px;font-weight:600;outline:0}
+#login #lcode:focus{border-color:#745cf2;box-shadow:0 0 0 4px color-mix(in srgb,#745cf2 30%,transparent)}
+#login #leye{position:absolute;top:50%;right:6px;transform:translateY(-50%);width:44px;height:44px;color:#c3c6d1}
+#login #lerr{order:1;margin:0;min-height:20px;padding:11px 0;font-size:15px;line-height:20px;font-weight:700;color:#ffb3b3}
+#login #lbtn{order:2;width:100%;height:65px;margin:0;border:0;border-radius:19px;background:linear-gradient(135deg,color-mix(in srgb,#745cf2 85%,#fff),#745cf2);color:#fff;font-size:20px;font-weight:800;box-shadow:0 10px 30px color-mix(in srgb,#745cf2 45%,transparent)}
+#login #lerr{display:block;box-sizing:content-box}

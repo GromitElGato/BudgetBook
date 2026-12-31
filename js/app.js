@@ -708,10 +708,10 @@ async function api(fn,args){
   if(j.code==='auth'){setTok('');try{localStorage.removeItem(CK)}catch(x){}e.auth=true;showLogin()}
   throw e}
 const EYE={on:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3"/></svg>',off:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10.5 10.5 0 0112 5c6.5 0 10.5 7 10.5 7a17 17 0 01-3.2 3.9M6.5 6.6A16.6 16.6 0 001.5 12S5.5 19 12 19c1.7 0 3.2-.4 4.5-1M9.9 9.9a3 3 0 004.2 4.2"/></svg>'};
-function showCode(on){const i=$('lcode'),b=$('leye');i.type=on?'text':'password';b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Verberg toegangscode':'Toon toegangscode');b.innerHTML=on?EYE.off:EYE.on}
+function showCode(on){const i=$('lcode'),b=$('leye');i.type=on?'text':'password';b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Verberg paswoord':'Toon paswoord');b.innerHTML=on?EYE.off:EYE.on}
 $('leye').addEventListener('pointerdown',e=>e.preventDefault());/* het toetsenbord blijft open */
 $('leye').onclick=()=>{const i=$('lcode'),p=i.selectionStart;showCode(i.type==='password');i.focus();try{i.setSelectionRange(p,p)}catch(e){}};
-function showLogin(msg){showCode(false);$('login').classList.remove('hide');$('lerr').textContent=msg||'';setTimeout(()=>$('lcode').focus(),50)}
+function showLogin(msg){showCode(false);$('login').classList.remove('hide');$('lerr').textContent=String(msg||'').replace(/onjuiste toegangscode/i,'Onjuist paswoord').replace(/de toegangscode/gi,'het paswoord').replace(/toegangscode/gi,'paswoord');setTimeout(()=>$('lcode').focus(),50)}
 async function doLogin(){
   const code=$('lcode').value,btn=$('lbtn');if(btn.disabled)return;
   if(!code){const i=$('lcode');i.classList.remove('shake');void i.offsetWidth;i.classList.add('shake');i.focus();return}/* leeg veld: schudden */
@@ -721,7 +721,7 @@ async function doLogin(){
     if(!j.ok)throw new Error(j.error||'Inloggen mislukt');
     setTok(j.token);$('lcode').value='';showCode(false);$('login').classList.add('hide');
     if(ops.length)sync();else load()}
-  catch(e){$('lerr').textContent=e.message||String(e)}
+  catch(e){$('lerr').textContent=String(e.message||e).replace(/onjuiste toegangscode/i,'Onjuist paswoord').replace(/de toegangscode/gi,'het paswoord').replace(/toegangscode/gi,'paswoord')}
   finally{document.body.classList.remove('busy');const b=$('lbtn');b.disabled=false;b.classList.remove('wait');b.textContent='Inloggen'}}
 $('lbtn').onclick=doLogin;$('lcode').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
 async function logout(){
