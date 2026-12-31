@@ -5,7 +5,7 @@
 <style>@font-face{font-family:Inter;src:url(../fonts/inter.woff2) format('woff2');font-weight:100 900}
 :root{color-scheme:light dark;--bg:#f4f5f9;--card:#fff;--fg:#14161f;--mut:#626880;--line:#dfe1ea;--acc:#3b5bfd;--ok:#159a68;--no:#d63d55}
 @media(prefers-color-scheme:dark){:root{--bg:#0e1017;--card:#171a24;--fg:#f2f3f8;--mut:#a7adc4;--line:#2b3040;--acc:#4d6aff;--ok:#2dd4a0;--no:#ff7b8e}}
-*{box-sizing:border-box}[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0 auto;max-width:460px;min-height:100dvh;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 24px) 18px calc(env(safe-area-inset-bottom) + 18px);font:600 16px/1.4 Inter,system-ui,sans-serif;background:var(--bg);color:var(--fg)}
 h1{margin:0 0 20px;font-size:30px;font-weight:900}h2{margin:0 0 4px;font-size:22px}p{margin:0;color:var(--mut)}
 section{flex:1;display:flex;flex-direction:column;gap:12px}
