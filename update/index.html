@@ -1,7 +1,7 @@
 <!doctype html><html lang="nl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self';worker-src 'self';script-src 'unsafe-inline';style-src 'unsafe-inline';connect-src https://api.github.com 'self'">
-<meta name="theme-color" content="#000000"><meta name="application-name" content="UPDATER"><title>UPDATER</title><link rel="manifest" href="manifest-3.json"><link rel="icon" href="kat2-192.png">
+<meta name="theme-color" content="#000000"><meta name="application-name" content="UPDATER"><title>UPDATER</title><link rel="manifest" href="manifest-3.json"><link rel="icon" href="kat3-192.png">
 <style>@font-face{font-family:Inter;src:url(../fonts/inter.woff2) format('woff2');font-weight:100 900}
 :root{color-scheme:light dark;--bg:#f4f5f9;--card:#fff;--fg:#14161f;--mut:#626880;--line:#dfe1ea;--acc:#3b5bfd;--ok:#159a68;--no:#d63d55}
 @media(prefers-color-scheme:dark){:root{--bg:#000;--card:#232838;--fg:#fff;--mut:#d5d9e8;--line:#7a83a3;--acc:#4766ff;--ok:#2dd4a0;--no:#ff7b8e}}
@@ -33,7 +33,7 @@ li.fail i{background:var(--no);border-color:var(--no);color:var(--bg)}li.fail i:
 <section id="pick" hidden>
  <div id="apps"><button data-r="BudgetBook">BudgetBook</button><button data-r="Weekmenu">Weekmenu</button><button data-r="w-sync">W-Sync</button></div>
  <label class="file" id="drop"><span id="fname">Kies je zipbestand</span><small id="finfo">Uit je downloads</small><input id="file" type="file" accept=".zip,application/zip" hidden></label>
- <div class="bottom"><button class="go" id="go" disabled></button><button class="plain" id="forget">Sleutel wissen</button></div></section>
+ <div class="bottom"><button class="go" id="go" disabled></button></div></section>
 <section id="run" hidden aria-live="polite"><h2 id="title"></h2><p id="sub"></p>
  <ol><li><i></i>Versturen<span id="pct"></span></li><li><i></i>Uitpakken</li><li><i></i>Publiceren</li></ol>
  <div class="bottom"><button class="go" id="open">App openen</button><button class="plain" id="log">Details op GitHub</button><button class="plain" id="again">Nieuwe update</button></div></section>
@@ -52,7 +52,7 @@ const home=()=>{run++;job=null;localStorage.removeItem(J);pick(null);$('file').v
 const status=(step,title,sub,fout)=>{show('run');document.querySelectorAll('li').forEach((l,i)=>l.className=i<step?'done':i===step?(fout?'fail':'busy'):'');
   $('title').textContent=title;$('sub').textContent=fout||sub;$('open').hidden=step<3;$('again').hidden=step<3&&!fout;$('log').hidden=step<1};
 const api=async path=>{const r=await fetch('https://api.github.com/repos/gromitelgato/'+path,{cache:'no-store',headers:{Authorization:'Bearer '+localStorage.getItem(K)}});if(!r.ok)throw new Error(r.status);return r.json()};
-const reden=s=>s===401?'De sleutel is ongeldig of verlopen.':s===403||s===404?'De sleutel heeft geen schrijfrechten op dit project.':s?'GitHub gaf fout '+s+'.':'Geen verbinding.';
+const reden=s=>s===401&&!localStorage.removeItem(K)?'De sleutel is ongeldig of verlopen.':s===403||s===404?'De sleutel heeft geen schrijfrechten op dit project.':s?'GitHub gaf fout '+s+'.':'Geen verbinding.';
 function send(){
   if(!/\.zip$/i.test(file.name))return alert('Dit is geen zipbestand.');
   const r=app,n=NAMES[r],id=++run,fr=new FileReader();
@@ -84,7 +84,6 @@ async function follow(){
     if(Date.now()-t>300000)return status(step,'Duurt langer dan verwacht','','Bekijk de details op GitHub.');
     await new Promise(k=>setTimeout(k,4000))}}
 $('save').onclick=()=>{const v=$('key').value.trim();if(v){localStorage.setItem(K,v);$('key').value='';show('pick')}};
-$('forget').onclick=()=>{if($('forget').dataset.ok){localStorage.removeItem(K);delete $('forget').dataset.ok;$('forget').textContent='Sleutel wissen';home()}else{$('forget').dataset.ok=1;$('forget').textContent='Nog eens tikken om te wissen'}};
 for(const b of $('apps').children)b.onclick=()=>kies(b.dataset.r);
 $('file').onchange=e=>pick(e.target.files[0]);
 $('go').onclick=send;$('again').onclick=home;
