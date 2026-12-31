@@ -50,6 +50,7 @@ const pick=f=>{file=f||null;const m=f&&Object.keys(NAMES).find(r=>f.name.toLower
 const home=()=>{run++;job=null;localStorage.removeItem(J);pick(null);$('file').value='';show(localStorage.getItem(K)?'pick':'setup')};
 /* step: welke stap loopt (0-2), 3 = klaar; fout: tekst als die stap mislukte */
 const status=(step,title,sub,fout)=>{show('run');document.querySelectorAll('li').forEach((l,i)=>l.className=i<step?'done':i===step?(fout?'fail':'busy'):'');
+  if(step===3||fout)localStorage.removeItem(J);
   $('title').textContent=title;$('sub').textContent=fout||sub;$('open').hidden=step<3;$('again').hidden=step<3&&!fout;$('log').hidden=step<1};
 const api=async path=>{const r=await fetch('https://api.github.com/repos/gromitelgato/'+path,{cache:'no-store',headers:{Authorization:'Bearer '+localStorage.getItem(K)}});if(!r.ok)throw new Error(r.status);return r.json()};
 const reden=s=>s===401&&!localStorage.removeItem(K)?'De sleutel is ongeldig of verlopen.':s===403||s===404?'De sleutel heeft geen schrijfrechten op dit project.':s?'GitHub gaf fout '+s+'.':'Geen verbinding.';
