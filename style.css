@@ -609,10 +609,8 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 /* dunnere, zachtere gekleurde rand */
 .card.sec.open.s-inc{box-shadow:0 0 0 1px color-mix(in srgb,var(--pos) 55%,transparent)}.card.sec.open.s-exp{box-shadow:0 0 0 1px color-mix(in srgb,var(--neg) 55%,transparent)}
 .card.sec.open.s-bel{box-shadow:0 0 0 1px color-mix(in srgb,var(--bel) 55%,transparent)}.card.sec.open.s-sav{box-shadow:0 0 0 1px color-mix(in srgb,var(--spr) 55%,transparent)}
-/* Jaar: detailveld en maandregels in dezelfde opmaak als Maand */
-.card.jveld.sec{padding:5px 5px 10px;border-radius:19px}
-.card.jveld.sec h3.htot{cursor:default}
+/* Jaar: maandregels uitgelijnd met de tekst in de tegels */
 .mdet{font-size:16px}
-.mdet>b{padding:0 14px;line-height:22px}
-.mdet .mrij{padding:0 14px;line-height:22px}
+.mdet>b{padding:0 10px;line-height:22px}
+.mdet .mrij{padding:0 10px;line-height:22px}
 .mdet span{font-weight:700}
