@@ -83,7 +83,7 @@ async function selDel(){
   await new Promise(r=>setTimeout(r,calmMo()?0:320));
   actMany(list.map(e=>['deleteEntry',[e.id,'one']]),()=>{selStop();okFx(list.length+(list.length===1?' transactie verwijderd':' transacties verwijderd'),'del')})}
 let LKS=new Set();/* transacties in een koppeling */
-const item=(e,sd)=>`<div class="item${selMode&&sel.has(e.id)?' sel':''}" data-id="${esc(e.id)}">${dot(e.category)}<div class="t"><b>${esc(cap(e.title))}${e.seriesId?' <span class="rep">↻</span>':''}${LKS.has(e.id)?' <span class="rep">⇄</span>':''}</b><span>${sd?esc(fmt(e.date))+' · ':''}${esc(e.category)}</span></div><div class="val ${vc(e)}">${typ(e)==='Income'?'+':typ(e)==='Saving'?'':'−'}${eur(e.amount)}</div></div>`;
+const item=(e,sd)=>`<div class="item${selMode&&sel.has(e.id)?' sel':''}" data-id="${esc(e.id)}">${e.seriesId?`<div class="dwrap">${dot(e.category)}<i class="rbadge" role="img" aria-label="Herhalend">↻</i></div>`:dot(e.category)}<div class="t"><b>${esc(cap(e.title))}${LKS.has(e.id)?' <span class="rep">⇄</span>':''}</b><span>${sd?esc(fmt(e.date))+' · ':''}${esc(e.category)}</span></div><div class="val ${vc(e)}">${typ(e)==='Income'?'+':typ(e)==='Saving'?'':'−'}${eur(e.amount)}</div></div>`;
 
 /* tik op een transactie (geen inline onclick met data uit de sheet) */
 let lpT=null,heldItem=false,lpX=0,lpY=0;/* lang indrukken op een transactie start het selecteren */
@@ -643,7 +643,9 @@ function actMany(list,done){
 /* stuurt de wachtrij in porties van SYNC_CHUNK wijzigingen door: elke aanroep blijft kort, en wat al gelukt is blijft bewaard als een latere portie mislukt */
 const SYNC_CHUNK=10;
 function sync(auto){
-  if(syncing)return;syncing=true;
+  if(syncing)return;
+  if(!navigator.onLine){if(!auto)ask('Je bent offline. Je wijzigingen blijven bewaard; synchroniseer zodra je weer internet hebt.',[{label:'OK',v:'ok',cls:'pri'}]);return}
+  syncing=true;
   setSync('done spin');document.body.classList.add('busy');
   const parked=[];   /* wijzigingen die de server weigerde: {fn,args,err}. De rest van de wachtrij gaat gewoon door. */
   const end=()=>{syncing=false;document.body.classList.remove('busy')};
@@ -731,7 +733,11 @@ async function logout(){
   ops=[];saveOps();setTok('');try{localStorage.removeItem(CK)}catch(e){}
   location.reload()}
 function netState(){$('offline').classList.toggle('hide',navigator.onLine)}
-window.addEventListener('online',netState);window.addEventListener('offline',netState);netState();
+window.addEventListener('online',netState);
+/* verbinding terug: wachtende wijzigingen doorsturen, anders de nieuwste gegevens ophalen */
+window.addEventListener('online',()=>{if(!getTok())return;$('stale').classList.add('hide');if(ops.length)openSync();else refresh()});
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
+window.addEventListener('offline',netState);netState();
 if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;let rl=false;
   /* nooit herladen midden in een invoer: open formulier, zoeken, instellingen of nog niet verzonden wijzigingen */
   const veilig=()=>!ops.length&&!document.body.classList.contains('open')&&view!=='search'&&view!=='settings';
@@ -757,6 +763,7 @@ function loadCache(){try{const s=localStorage.getItem(CK);const d=s&&JSON.parse(
 
 /* toont meteen de laatst opgeslagen gegevens en haalt op de achtergrond de nieuwste op */
 function refresh(){
+  if(!navigator.onLine)return;   /* offline: de bewaarde gegevens blijven staan, de offline-melding volstaat */
   const g=++gen;document.body.classList.add('busy');
   api('getAll',[]).then(d=>{
       document.body.classList.remove('busy');

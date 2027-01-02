@@ -7,7 +7,7 @@ const FILES = ['./', 'index.html', 'style.css', 'fonts/inter.woff2', 'js/app.js'
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('budget-static-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 /* eerst de cache (snel), en op de achtergrond verversen: wijzigingen verschijnen bij de volgende keer openen */
 self.addEventListener('fetch', e => {

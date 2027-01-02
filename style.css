@@ -26,6 +26,9 @@ h3{margin:0 0 12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut
 .item{display:flex;align-items:center;background:var(--card);border-radius:16px;margin-bottom:6px;box-shadow:var(--sh);cursor:pointer}
 .item:active{transform:scale(.99)}
 .dot{border-radius:13px;display:grid;place-items:center;color:#fff;flex:none}
+/* herhalende transactie: klein teken op het bolletje, zodat het geen plaats inneemt in de titel */
+.dwrap{position:relative;flex:none}
+.rbadge{position:absolute;right:-4px;bottom:-3px;width:19px;height:19px;border-radius:50%;display:grid;place-items:center;font:800 13px/1 system-ui,sans-serif;background:var(--card);color:var(--acct);border:1px solid var(--line)}
 .item .t{flex:1;min-width:0}.item .t b{display:block;overflow:hidden;text-overflow:ellipsis}.rep{font-weight:700}
 .neg{color:var(--neg)}.pos{color:var(--pos)}.val{font-variant-numeric:tabular-nums}
 .crow{padding:10px 0;border-bottom:1px solid var(--line)}.crow:last-child{border:0}
