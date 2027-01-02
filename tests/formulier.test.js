@@ -411,7 +411,7 @@ test('koppelen: een uitgave die niet bij de voorstellen staat vind je met zoeken
 
 test('jaar: doorklikken op een categorie toont het hele jaar', { skip: SKIP }, async () => {
   const p = await open();
-  await p.evaluate(m => { D.entries.push({ id: 'j1', title: 'vroeger', category: 'Auto', type: 'Expense', amount: 7, date: m.slice(0, 4) + '-01-02', created: 1 }); render(); }, maand);
+  await p.evaluate(m => { D.entries.push({ id: 'j1', title: 'vroeger', category: 'Auto', type: 'Expense', amount: 7, date: m.slice(0, 4) + '-01-01', created: 1 }); render(); }, maand);
   await p.click('#b-report');
   assert.equal(await p.locator('#v-report .crow').count(), 0);
   await p.click('#v-report .texp'); await p.click('#v-report .crow[data-cat="Auto"]'); await p.waitForSelector('#v-drill .item');
